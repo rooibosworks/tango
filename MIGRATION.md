@@ -31,7 +31,7 @@ Mac (stays awake, starts everything after a reboot)
 - [ ] **AI:** Cloudflare Workers AI only (the reading passages are being removed, so Azure OpenAI isn't needed).
 - [ ] **Sign-up:** invite-only (a list of emails in Terraform) or open.
 - [ ] **Splash name:** Cloudflare's email code gives only the email. Add a name field in 設定 (mockup first) or drop the name.
-- [ ] PowerShell on the Mac (`brew install powershell`), so `irm … | iex` works.
+- [ ] PowerShell on the Mac (the installer from PowerShell's GitHub releases), so `irm … | iex` works.
 
 ## 3. Get everything out of Azure (do this first, while Azure still works)
 
@@ -60,7 +60,7 @@ Mac (stays awake, starts everything after a reboot)
 One command, safe to run again (it only changes what's missing):
 
 1. Checks it's a Mac (Intel or Apple silicon), with Homebrew and PowerShell.
-2. Installs what's missing: `colima`, `incus` (the client), `terraform`, `git`.
+2. Installs what's missing from the official releases (not Homebrew, see section 11): Colima and Lima, the `incus` command, Terraform. `git` comes with macOS's command-line tools.
 3. Asks once for the secrets (Cloudflare token and account, domain, backup token, owner email) and keeps them in the **macOS Keychain**.
 4. Starts Colima with Incus (2 CPUs, 2 GB memory, 30 GB disk) and adds a **login item** (launchd) that starts it after every reboot.
 5. Adds a second login item that keeps the Mac awake **while the VM runs** (`caffeinate -i -s -w <VM process>`).
@@ -127,3 +127,19 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 - **macOS updates reboot the Mac:** fine with automatic login; stuck at the password screen with FileVault.
 - **The disk dies:** snapshots are on the same disk, so the daily GitHub backup (and MEGA) is what saves you.
 - **Claude can't reach the Mac from a cloud session:** for logs and checks, connect the Mac with Remote Control, or run Claude Code on it.
+
+## 11. Also consider
+
+- **Intel iMac support is running out.** macOS Tahoe 26 is the last macOS for Intel Macs; security updates are expected to end around 2028. **Homebrew** stops building for Intel Macs and plans to stop working on them in September 2027. So script 1 should download Colima, Lima, the incus command, Terraform and PowerShell **straight from their official releases** (fixed versions), not through Homebrew.
+- **Plan the next machine now.** Everything is scripts and Terraform in this repo, so moving later is easy. A small Linux PC runs Incus directly (no VM) and would be simpler than the iMac.
+- **Know when it's down.** The container pings a free "dead man's switch" service (for example healthchecks.io) every 5 minutes; if the pings stop, you get an email.
+- **Keep software updated by itself:** automatic security updates in the Debian container (cloudflared included); macOS updates on the iMac (it logs in again by itself); Colima, Incus and Terraform updated by running script 1 again now and then.
+- **Short power cuts:** a small UPS (battery box) keeps the iMac and router running through blips.
+- **Lock the screen while staying logged in:** with automatic login, also set "require password after the display turns off". Tango keeps running, but nobody at the keyboard gets in.
+- **GitHub account = deploy rights.** The updater runs whatever is on `main`, so keep two-step login on for GitHub. The container limits what bad code could reach.
+- **Drop the no-accounts mode.** With Cloudflare sign-in always on, Tango no longer needs to read and write decks in this repo (`db.json` and friends, `GITHUB_TOKEN`). Less code and one secret fewer.
+- **Electricity:** an iMac left on with its display asleep uses roughly 30–50 W, about the cost of the Azure plan or a bit less, depending on your rates.
+- **Cloudflare:** Zero Trust's free plan covers up to 50 people, but may ask for a payment card. The email codes come from Cloudflare; tell other users to check their spam folder the first time.
+- **A way back:** keep Azure stopped (not deleted) for 1–2 weeks after moving day. If the iMac setup fails, starting the web app again brings the old Tango back (it needs a paid subscription).
+- **First run will need fixes.** Claude can't run Incus or a Mac in the cloud, so script 1 is first really tested on the iMac. Expect a round or two of fixes; connecting the iMac with Remote Control makes that quick.
+
