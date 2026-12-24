@@ -33,16 +33,16 @@ Mac (stays awake, starts everything after a reboot)
 - [ ] **AI:** Cloudflare Workers AI only (the reading passages were removed, so Azure OpenAI isn't needed).
 - [ ] **Sign-up:** invite-only (a list of emails in Terraform) or open.
 - [x] **Splash name:** done 2026-12-24 (option C): new people are asked once on Home (スキップ is fine); everyone changes it in 設定. People from Azure are asked once too (their first names weren't in the export).
-- [ ] PowerShell on the Mac (`brew install powershell`), so `irm … | iex` works.
+- [ ] Run `mac/0-install-tools.sh` in Terminal first: Apple's command-line tools (git), PowerShell and `~/tango`. On an Apple silicon Mac with Homebrew it uses Homebrew; on the Intel iMac it uses Microsoft's own installer (Homebrew has no ready-made Intel versions any more).
 - [ ] Update the iMac to macOS Tahoe 26 (the last macOS for Intel Macs, so it gets security updates the longest).
 
 ## 3. Get everything out of Azure (do this first, while Azure still works)
 
 - [ ] Make the subscription active again (pay-as-you-go) if it was disabled.
-- [ ] `az login`, then run `dev/scripts/export_azure.py` (the exact commands are at the top of the script; it needs its own Python with the Azure libraries, since Tango no longer has them). Check the counts it prints. Copy the `tango-export-<date>/` folder to two places.
+- [ ] Run `bash ~/tango/mac/export-from-azure.sh`: it installs its own Python and Azure tool in `~/tango-export-env` (Homebrew on Apple silicon; on Intel, uv from GitHub and the Azure tool from PyPI), signs you in to Azure and runs `dev/scripts/export_azure.py`. Check the counts it prints. Copy the `tango-export-<date>/` folder to two places.
 - [ ] Write down the app settings (`az webapp config appsettings list -n tangoapp-d3c0 -g tango-d3c0`): owner email, allowed emails, sign-up mode, GitHub repo and paths.
 - [ ] Secrets: make **new** ones (Cloudflare AI token, GitHub token) instead of copying them out of Key Vault, then revoke the old ones after the move.
-- [ ] First names: export the users from External ID (Entra admin center → Users → Download) if the splash should keep greeting people by name.
+- [x] First names: not needed. Tango asks each person once on Home (splash name, option C).
 - [ ] Ask everyone to open Tango once while online before the move, so their study log is synced to their account. Things kept only on the phone (mascot, goal, sounds) belong to the old web address and don't come along.
 
 ## 4. Changes in Tango's code (in this repo, before the move)
@@ -66,15 +66,15 @@ Mac (stays awake, starts everything after a reboot)
 
 One command, safe to run again (it only changes what's missing):
 
-1. Checks it's a Mac (Intel or Apple silicon), with Homebrew and PowerShell.
-2. Installs what's missing with Homebrew: `colima`, `incus` (the client), `terraform` (from HashiCorp's tap). `git` comes with macOS's command-line tools, which Homebrew needs anyway (see section 11 about Homebrew on Intel Macs).
+1. Checks it's a Mac (Intel or Apple silicon) with git (from `0-install-tools.sh`), and picks where the programs come from: **Homebrew** on an Apple silicon Mac that has it, the **makers' own downloads** otherwise (the Intel iMac: Homebrew has no ready-made Intel versions since September 2026, so it would build everything from source).
+2. Installs or updates `colima`, `lima`, `incus` (the client) and `terraform`. With Homebrew: `brew install` (Terraform from HashiCorp's tap). Without: the newest releases from GitHub (Colima, Lima, Incus) and HashiCorp's download site (Terraform), into `/usr/local/bin` (asks for the Mac password); `~/.tango/tools.json` remembers the versions, so a run downloads only what's newer.
 3. Asks once for the secrets (Cloudflare token and account, domain, backup token, owner email) and keeps them in the **macOS Keychain**.
-4. Adds a **login item** (launchd, `~/Library/LaunchAgents/com.komorebidev.tango.colima.plist`) that starts Colima with Incus (2 CPUs, 2 GB memory, 30 GB disk) after every login, and again if it crashes.
+4. Adds a **login item** (launchd, `~/Library/LaunchAgents/com.komorebidev.tango.colima.plist`) that starts Colima with Incus (Apple's own virtual machines, `--vm-type vz`, so no QEMU is needed; 2 CPUs, 2 GB memory, 30 GB disk) after every login, and again if it crashes.
 5. The same login item keeps the Mac awake **exactly while the VM runs**: it starts Colima through `caffeinate -i -s` (one item instead of two).
 6. Downloads or updates this repo into `~/tango`.
 7. Runs Terraform (`terraform/`, state in `~/.tango/`), which creates everything in section 7.
 8. With `-Import <export folder>` (run the downloaded copy: `pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-<date>`): copies the export into the container's data folder. The export is already in the file layout Tango reads (`tables.json` + `blobs/`); the SQLite step (section 4) loads it from there. Data already there is kept aside as `data.before-import`.
-9. Checks it works: Tango answers inside the container, the tunnel says connected, the address shows Cloudflare's sign-in page.
+9. Checks it works: Tango answers inside the container, the tunnel says connected, the address's `/login` shows Cloudflare's sign-in page.
 
 `irm … | iex` runs whatever is on `main`, so only run it from this repo. The script never contains secrets.
 
@@ -141,7 +141,7 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 
 ## 11. Also consider
 
-- **Intel iMac support is running out (to work on later).** macOS Tahoe 26 is the last macOS for Intel Macs; security updates are expected to end around 2028. **Homebrew** builds no new packages for Intel Macs since September 2026 (old versions still install) and plans to stop running on Intel Macs in September 2027, whatever the macOS version. Programs already installed keep working; what stops is installing or updating with `brew`, so running `2-install-tango.ps1` on a fresh Intel Mac would fail after that. The owner chose to use Homebrew anyway and fix this later: before September 2027, switch `2-install-tango.ps1` to download the tools from their official releases, or move to the next machine.
+- **Intel iMac support is running out.** macOS Tahoe 26 is the last macOS for Intel Macs; security updates are expected to end around 2028, so plan the next machine by then. **Homebrew** already has no ready-made Intel versions (checked 2026-12-24: PowerShell, Colima, Lima, Incus, Python and git have Apple silicon and Linux builds only), so `brew install` on the iMac builds from source or fails (PowerShell needs .NET built first). Fixed 2026-12-24: the scripts use the makers' own downloads on Intel Macs and keep Homebrew for Apple silicon (`0-install-tools.sh`, `export-from-azure.sh`, `2-install-tango.ps1`).
 - **Plan the next machine now.** Everything is scripts and Terraform in this repo, so moving later is easy. A small Linux PC runs Incus directly (no VM) and would be simpler than the iMac.
 - **Know when it's down (optional, built).** The container pings a free "dead man's switch" service (for example healthchecks.io) every 5 minutes; if the pings stop, you get an email. `2-install-tango.ps1` asks for the ping address and lets you skip it; how to set it up is in `mac/README.md`.
 - **Keep software updated by itself:** automatic security updates in the Debian container (cloudflared included); macOS updates on the iMac (it logs in again by itself); Colima, Incus and Terraform updated by running `2-install-tango.ps1` again now and then.

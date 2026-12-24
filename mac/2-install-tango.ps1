@@ -5,7 +5,14 @@
 #   irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/2-install-tango.ps1 | iex
 #
 # Safe to run again: it only changes what's missing or different. Run it again
-# to update Colima, Incus and Terraform, or after changing anything in terraform/.
+# to update Colima, Lima, Incus and Terraform, or after changing anything in terraform/.
+#
+# Where those programs come from:
+#   - an Apple silicon Mac with Homebrew: Homebrew
+#   - an Intel Mac, or a Mac without Homebrew: the makers' own downloads (GitHub and
+#     HashiCorp), put in /usr/local/bin. Homebrew has no ready-made Intel versions
+#     any more, so it would try to build them from source.
+# Run mac/0-install-tools.sh first (git and PowerShell).
 #
 # Options (use the downloaded copy in ~/tango to pass them):
 #   pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-2026-12-24
@@ -30,6 +37,9 @@ $TangoDir     = Join-Path $HOME ".tango"
 $SettingsFile = Join-Path $TangoDir "settings.json"
 $AgentLabel   = "com.komorebidev.tango.colima"
 $AgentFile    = Join-Path $HOME "Library/LaunchAgents/$AgentLabel.plist"
+$ToolBin      = "/usr/local/bin"                    # where the makers' downloads go
+$ToolsFile    = Join-Path $TangoDir "tools.json"    # which version of each download is there
+$UseHomebrew  = $false                              # decided in Test-ThisMac
 
 # Size of the Colima VM (the iMac has 8 GB; macOS keeps the rest).
 $VmCpus     = 2
@@ -88,35 +98,46 @@ function Read-Answer($question, $current) {
 
 # --------------------------------------------------------------------------- 1. this Mac
 
-# Checks this is a Mac with Homebrew, and makes Homebrew's programs findable.
+# Checks this is a Mac, and decides where the programs come from: Homebrew on an
+# Apple silicon Mac that has it, the makers' own downloads otherwise.
 function Test-ThisMac {
     Write-Step "Checking this Mac"
     if (-not $IsMacOS) { throw "This script is for macOS." }
     $chip = (& uname -m).Trim()
     Write-Host "Chip: $chip (x86_64 = Intel, arm64 = Apple silicon)"
-
-    # Homebrew lives in /usr/local on Intel Macs and /opt/homebrew on Apple silicon.
-    foreach ($folder in @("/opt/homebrew/bin", "/usr/local/bin")) {
-        if ((Test-Path "$folder/brew") -and ($env:PATH -notlike "*$folder*")) {
-            $env:PATH = "$folder" + ":" + $env:PATH
+    foreach ($program in @("git", "curl")) {
+        if (-not (Get-Command $program -ErrorAction SilentlyContinue)) {
+            throw "$program is missing. Run mac/0-install-tools.sh first."
         }
     }
-    if (-not (Get-Command brew -ErrorAction SilentlyContinue)) {
-        Write-Host "Homebrew isn't installed. Install it first (see https://brew.sh), then run this again:"
-        Write-Host '  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
-        throw "Homebrew is missing."
-    }
-    if ($chip -eq "x86_64") {
-        Write-Host "Note: Homebrew plans to stop working on Intel Macs in September 2027 (see MIGRATION.md section 11)." -ForegroundColor Yellow
+
+    # Homebrew lives in /opt/homebrew on Apple silicon.
+    $script:UseHomebrew = ($chip -eq "arm64") -and (Test-Path "/opt/homebrew/bin/brew")
+    if ($script:UseHomebrew) {
+        if ($env:PATH -notlike "*/opt/homebrew/bin*") { $env:PATH = "/opt/homebrew/bin:" + $env:PATH }
+        Write-Host "Using Homebrew."
+    } else {
+        if ($env:PATH -notlike "*$ToolBin*") { $env:PATH = "$($ToolBin):" + $env:PATH }
+        Write-Host "Using the makers' own downloads (no Homebrew)."
     }
 }
 
 
 # --------------------------------------------------------------------------- 2. programs
 
-# Installs Colima, Incus (the command) and Terraform with Homebrew, or updates them.
+# Installs Colima, Lima, Incus (the command) and Terraform, or updates them.
 function Install-Programs {
-    Write-Step "Installing Colima, Incus and Terraform"
+    if ($UseHomebrew) { Install-WithHomebrew } else { Install-FromMakers }
+    foreach ($program in @("colima", "limactl", "incus", "terraform", "git")) {
+        if (-not (Get-Command $program -ErrorAction SilentlyContinue)) {
+            throw "$program is still missing after installing."
+        }
+    }
+}
+
+# Homebrew's way (Apple silicon). Colima brings Lima with it.
+function Install-WithHomebrew {
+    Write-Step "Installing Colima, Incus and Terraform with Homebrew"
     $brewBin = Split-Path (Get-Command brew).Source
 
     # Terraform comes from HashiCorp's own Homebrew "tap".
@@ -132,11 +153,81 @@ function Install-Programs {
             Invoke-Checked brew install $formula
         }
     }
-    foreach ($program in @("colima", "incus", "terraform", "git")) {
-        if (-not (Get-Command $program -ErrorAction SilentlyContinue)) {
-            throw "$program is still missing after installing."
-        }
+}
+
+# The newest release of a project on GitHub: its version, and the address of the
+# file whose name matches $pattern (for example colima-Darwin-x86_64).
+function Get-GitHubDownload($project, $pattern) {
+    $release = Invoke-RestMethod "https://api.github.com/repos/$project/releases/latest"
+    $file = $release.assets | Where-Object { $_.name -match $pattern } | Select-Object -First 1
+    if (-not $file) {
+        throw "Couldn't find a file like $pattern in $project's newest release. Ask Claude, with this message."
     }
+    return @{ version = $release.tag_name; url = $file.browser_download_url }
+}
+
+# The newest Terraform, from HashiCorp's own download site.
+function Get-TerraformDownload($arch) {
+    $release = Invoke-RestMethod "https://api.releases.hashicorp.com/v1/releases/terraform/latest"
+    $build = $release.builds | Where-Object { $_.os -eq "darwin" -and $_.arch -eq $arch } | Select-Object -First 1
+    if (-not $build) { throw "Couldn't find Terraform for macOS ($arch). Ask Claude, with this message." }
+    return @{ version = $release.version; url = $build.url }
+}
+
+# The makers' own downloads (Intel Macs, or no Homebrew), into /usr/local/bin.
+# Each one is downloaded again only when there is a newer version.
+function Install-FromMakers {
+    Write-Step "Installing Colima, Lima, Incus and Terraform from their makers"
+    # Each maker spells the chip its own way.
+    if ((& uname -m).Trim() -eq "x86_64") {
+        $chip = @{ mac = "x86_64"; incus = "x86_64"; terraform = "amd64" }
+    } else {
+        $chip = @{ mac = "arm64"; incus = "aarch64"; terraform = "arm64" }
+    }
+    $downloads = [ordered]@{
+        colima    = Get-GitHubDownload "abiosoft/colima" "^colima-Darwin-$($chip.mac)$"
+        lima      = Get-GitHubDownload "lima-vm/lima" "^lima-[0-9.]+-Darwin-$($chip.mac)\.tar\.gz$"
+        incus     = Get-GitHubDownload "lxc/incus" "^bin\.macos\.incus\.$($chip.incus)$"
+        terraform = Get-TerraformDownload $chip.terraform
+    }
+    # The command each download gives (Lima's is limactl).
+    $command = @{ colima = "colima"; lima = "limactl"; incus = "incus"; terraform = "terraform" }
+
+    # Which versions are there already (from the last run).
+    $installed = @{}
+    if (Test-Path $ToolsFile) {
+        (Get-Content $ToolsFile -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $installed[$_.Name] = $_.Value }
+    }
+
+    $work = Join-Path ([IO.Path]::GetTempPath()) "tango-downloads"
+    New-Item -ItemType Directory -Force -Path $work | Out-Null
+    Write-Host "Your Mac password may be asked (to write to $ToolBin); nothing shows while you type it."
+    Invoke-Checked sudo mkdir -p $ToolBin
+
+    foreach ($name in $downloads.Keys) {
+        $download = $downloads[$name]
+        if (($installed[$name] -eq $download.version) -and (Test-Path "$ToolBin/$($command[$name])")) {
+            Write-Host "$name $($download.version) is already there."
+            continue
+        }
+        Write-Host "Downloading $name $($download.version)"
+        $file = Join-Path $work $name
+        Invoke-WebRequest -Uri $download.url -OutFile $file
+        if ($name -eq "lima") {
+            # Lima comes as a folder (bin/ and share/), unpacked into /usr/local as its makers say.
+            Invoke-Checked sudo tar -xzf $file -C (Split-Path $ToolBin)
+        } elseif ($name -eq "terraform") {
+            # Terraform comes zipped.
+            Invoke-Checked unzip -o -q $file -d "$work/terraform-zip"
+            Invoke-Checked sudo install -m 755 "$work/terraform-zip/terraform" "$ToolBin/terraform"
+        } else {
+            # Colima and Incus are single programs.
+            Invoke-Checked sudo install -m 755 $file "$ToolBin/$($command[$name])"
+        }
+        $installed[$name] = $download.version
+        $installed | ConvertTo-Json | Set-Content $ToolsFile
+    }
+    Remove-Item -Recurse -Force $work
 }
 
 
@@ -217,7 +308,8 @@ function Get-Settings {
 function Install-ColimaAgent {
     Write-Step "Colima (the Linux VM with Incus), started at every login"
     $colima = (Get-Command colima).Source
-    $brewBin = Split-Path (Get-Command brew).Source
+    # Colima needs limactl, which sits in the same folder (Homebrew's, or /usr/local/bin).
+    $programsBin = Split-Path $colima
     $uid = (& id -u).Trim()
     $logFile = Join-Path $TangoDir "colima.log"
 
@@ -237,6 +329,8 @@ function Install-ColimaAgent {
         <string>$colima</string>
         <string>start</string>
         <string>--foreground</string>
+        <string>--vm-type</string>
+        <string>vz</string>
         <string>--runtime</string>
         <string>incus</string>
         <string>--cpu</string>
@@ -249,7 +343,7 @@ function Install-ColimaAgent {
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key>
-        <string>$($brewBin):/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <string>$($programsBin):/usr/bin:/bin:/usr/sbin:/sbin</string>
     </dict>
     <key>RunAtLoad</key>
     <true/>
@@ -432,20 +526,20 @@ function Test-Everything($config) {
         $ok = $false
     }
 
-    # From outside, the address leads to Cloudflare's sign-in page.
+    # From outside, the sign-in page (/login) leads to Cloudflare's email-code sign-in.
     # (A brand-new address can take a few minutes to work.)
     $signIn = $false
     for ($try = 1; $try -le 12 -and -not $signIn; $try++) {
         try {
-            $reply = Invoke-WebRequest -Uri $address -MaximumRedirection 0 -SkipHttpErrorCheck -ErrorAction Stop
+            $reply = Invoke-WebRequest -Uri "$address/login" -MaximumRedirection 0 -SkipHttpErrorCheck -ErrorAction Stop
             $signIn = ("$($reply.Headers.Location)" -like "*cloudflareaccess.com*")
         } catch { }
         if (-not $signIn) { Start-Sleep -Seconds 10 }
     }
     if ($signIn) {
-        Write-Host "  ok    $address shows Cloudflare's sign-in"
+        Write-Host "  ok    $address/login shows Cloudflare's sign-in"
     } else {
-        Write-Host "  FAIL  $address doesn't show Cloudflare's sign-in yet (try again in a few minutes)" -ForegroundColor Red
+        Write-Host "  FAIL  $address/login doesn't show Cloudflare's sign-in yet (try again in a few minutes)" -ForegroundColor Red
         $ok = $false
     }
 

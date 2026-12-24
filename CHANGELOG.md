@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Mac setup without Homebrew on Intel
+- **Idea:** on the Intel iMac, Homebrew's PowerShell and Azure tool didn't work: Homebrew has no ready-made Intel versions any more.
+- **Asked for:** install PowerShell (and git) from a script too; use the makers' downloads on the Intel iMac, but keep Homebrew for other Macs.
+- **Changed:** new `mac/0-install-tools.sh` (run first, in Terminal: git, PowerShell, `~/tango`) and `mac/export-from-azure.sh` (its own Python and Azure tool, sign-in, export). `2-install-tango.ps1` gets Colima, Lima, Incus and Terraform from GitHub and HashiCorp on Intel Macs, Homebrew on Apple silicon; Colima uses Apple's own virtual machines; the last check looks at `/login`, which is now the only page behind Cloudflare.
+
+---
+
 ## 2026-12-24 · Stay signed in 90 days, and a name for the greeting
 - **Idea:** Cloudflare signs people out after a month at most, and it only gives Tango the email, so the opening greeting had no name.
 - **Asked for:** keep the 90-day sign-in; splash name option C (asked once, change it later in 設定).

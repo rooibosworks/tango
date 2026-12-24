@@ -10,12 +10,11 @@ the first time it starts with it (SqliteStore in accounts.py; 2-install-tango.ps
 Nothing in Azure is changed except one thing: you are given permission to READ
 the data (until now only the web app itself could).
 
-How to run it, on your own computer (on the Mac: brew install azure-cli python first):
-  1. az login        (sign in with the account that owns the subscription)
-  2. Once, a separate Python with the Azure libraries (Tango itself no longer needs them):
-       python3 -m venv ~/tango-export-env
-       ~/tango-export-env/bin/pip install azure-identity azure-data-tables azure-storage-blob requests
-  3. cd ~ && ~/tango-export-env/bin/python ~/tango/dev/scripts/export_azure.py
+How to run it, on the Mac: bash ~/tango/mac/export-from-azure.sh
+(after mac/0-install-tools.sh). That installs a separate Python with the Azure
+tool and libraries in ~/tango-export-env (Tango itself no longer needs them),
+signs you in with az login (the account that owns the subscription), and runs
+this script from your home folder.
 
 The subscription must still be active. If it was disabled when the credits ran
 out, switch it to pay-as-you-go first (Azure portal → Subscriptions), run this,

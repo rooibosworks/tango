@@ -140,14 +140,13 @@ az webapp config show -n tangoapp-d3c0 -g tango-d3c0 --query alwaysOn
 
 ## Copy all data out of Azure
 
-Before deleting anything (or when the credits run out), copy every account, deck, word and study log to your computer. The subscription must be active.
+Before deleting anything (or when the credits run out), copy every account, deck, word and study log to your computer. The subscription must be active. On the Mac, after `mac/0-install-tools.sh`:
 
-```powershell
-az login
-python3 -m venv ~/tango-export-env
-~/tango-export-env/bin/pip install azure-identity azure-data-tables azure-storage-blob requests
-cd ~; ~/tango-export-env/bin/python ~/tango/dev/scripts/export_azure.py
+```bash
+bash ~/tango/mac/export-from-azure.sh
 ```
+
+It installs its own Python and Azure tool in `~/tango-export-env` (Homebrew on Apple silicon; uv and PyPI on Intel Macs, which Homebrew no longer has ready-made versions for), signs you in with `az login`, and runs `dev/scripts/export_azure.py`.
 
 It gives you read access, then writes `tango-export-<date>/` (`tables.json` + `blobs/`). Tango on the Mac loads that folder into its SQLite file the first time (`mac/2-install-tango.ps1 -Import`). Tango itself no longer has the Azure libraries, so the export uses its own Python (`~/tango-export-env`).
 
