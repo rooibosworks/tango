@@ -1,5 +1,7 @@
 # bicep
 
+> **Since 2026-12-24 the code on `main` no longer uses Cosmos DB, Blob storage or App Service sign-in.** Tango is moving to the owner's Mac (SQLite + Cloudflare sign-in, `MIGRATION.md`). These files only describe the old Azure setup, kept until Azure is deleted. Don't deploy new code to Azure.
+
 * entra.bicep is separated because it needs to be deploy at tenant level
 * Deploy main.bicep first and then entra.bicep
 

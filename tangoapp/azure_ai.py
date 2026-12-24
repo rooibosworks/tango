@@ -14,6 +14,11 @@ logger = logging.getLogger(__name__)
 AZURE_AI_API_VERSION = "2024-10-21"
 
 
+def is_configured():
+    """Is Azure's AI set up? (Not on the Mac: there, Cloudflare's AI is the only one.)"""
+    return bool(os.getenv("AZURE_AI_ENDPOINT") and os.getenv("AZURE_AI_DEPLOYMENT"))
+
+
 def run_azure_ai(messages: list[dict], json_mode: bool = False, max_completion_tokens: int = 2000, read_timeout: int = 60) -> dict:
     """Return an Azure OpenAI chat-completions response matching Cloudflare's shape."""
     endpoint = os.getenv("AZURE_AI_ENDPOINT", "").rstrip("/")

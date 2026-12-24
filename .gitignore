@@ -1,3 +1,4 @@
 tangoapp/.accounts-local/
 tangoapp/__pycache__/accounts.cpython-*.pyc
 tangoapp/__pycache__/i18n.cpython-*.pyc
+dev/scripts/__pycache__/

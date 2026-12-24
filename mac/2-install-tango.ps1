@@ -178,7 +178,8 @@ function Get-Settings {
         $s.open_signup = ($open -eq "yes")
         $s.backup_repo = Read-Answer "Private GitHub repo for backups, as owner/name (or -  for none)" $s.backup_repo
         if ($s.backup_repo -eq "-") { $s.backup_repo = "" }
-        $s.healthcheck_url = Read-Answer "Alert ping address, for example from healthchecks.io (or -  for none)" $s.healthcheck_url
+        # Optional: an alert service that emails you when Tango stops (see mac/README.md).
+        $s.healthcheck_url = Read-Answer "Optional: alert ping address from healthchecks.io (Enter or -  to skip)" $s.healthcheck_url
         if ($s.healthcheck_url -eq "-") { $s.healthcheck_url = "" }
         $s | ConvertTo-Json | Set-Content $SettingsFile
     }
@@ -422,9 +423,9 @@ function Test-Everything($config) {
         }
     }
 
-    # Tango answers inside the container.
-    $code = (& incus exec tango -- curl -s -o /dev/null -w "%{http_code}" -m 10 http://127.0.0.1:8000/)
-    if ($code -match "^[1-4]\d\d$") {
+    # Tango answers its health page inside the container.
+    $code = (& incus exec tango -- curl -s -o /dev/null -w "%{http_code}" -m 10 http://127.0.0.1:8000/api/health)
+    if ($code -eq "200") {
         Write-Host "  ok    Tango answers inside the container ($code)"
     } else {
         Write-Host "  FAIL  Tango doesn't answer inside the container ($code)" -ForegroundColor Red

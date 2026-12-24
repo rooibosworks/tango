@@ -73,7 +73,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ---
 
-## 4. Accounts and sign-in (Entra External ID)
+## 4. Accounts and sign-in (Entra External ID, then Cloudflare Access)
 
 - **Creating the External ID tenant is manual** (portal); write the steps down the first time. *Getting it right took a lot of back and forth.* Tango's steps and every problem hit are in `bicep/ACCOUNTS-SETUP.md`.
 - **Ask only for the claims you use** (Tango: `email`, `given_name`). Keep names in the identity tenant, not a settings field.
@@ -81,6 +81,8 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 - **Cosmos DB for Table role assignments need a newer preview API** (`2024-12-01-preview`); the old one fails with *BadRequest … too old for RBAC*. Serverless Cosmos plus the free 7-day backup is enough for a small app.
 - **Future work to plan for early:** sign-in with a client secret (code flow) instead of ID tokens only.
 - **Without a client secret, the built-in sign-in lapses after a few hours** (no refresh token), so a Home Screen app asks for the email code again and again. *Fix without a secret:* the app sets its own signed login cookie (90 days) whenever the built-in sign-in recognises you, and accepts it when that sign-in has lapsed. Keep the signing key in storage, made by the app on first use, so there is nothing to renew.
+- **Behind Cloudflare Access, an expired session looks like being offline.** *Cloudflare answers with a redirect to its sign-in page, which `fetch` can't follow (it's another site), so the request just fails. Ask once more with `redirect: "manual"`: a response of type `opaqueredirect` means "signed out", so send the whole app (`window.top`) to a page that isn't cached by the service worker.*
+- **Match accounts by email when moving sign-in providers.** *Azure gave each person an object ID; Cloudflare gives only the email. Looking the email up in the users table keeps everyone's old ID, so no data has to be rewritten.*
 
 ---
 

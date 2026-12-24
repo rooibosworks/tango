@@ -15,7 +15,7 @@ The sections below, in order:
  10. Reading practice
  11. Health check
 
-With accounts on (ACCOUNTS_ENABLED=true, as on Azure), decks and progress belong
+With accounts on (ACCOUNTS_ENABLED=true, as on the Mac), decks and progress belong
 to each person and live in accounts.py. With accounts off, Tango is the original
 one-person app: decks come from GitHub or local JSON files.
 """
@@ -32,14 +32,6 @@ from pathlib import Path
 from urllib.parse import quote
 
 import requests
-from azure.core import MatchConditions
-from azure.core.exceptions import (
-    ResourceExistsError,
-    ResourceModifiedError,
-    ResourceNotFoundError,
-)
-from azure.identity import DefaultAzureCredential
-from azure.storage.blob import BlobClient
 from flask import Flask, jsonify, render_template, request, send_from_directory
 
 import accounts
@@ -73,15 +65,6 @@ DECK_FILES = {
 DECK_NAMES = {"main": "My vocabulary", "common": "Common", "school": "School", "stations": "駅名"}
 
 JISHO_API_URL = "https://jisho.org/api/v1/search/words"
-
-# Blob storage on Azure (for the session counter). Not set = use visits.json on disk.
-AZURE_STORAGE_ACCOUNT_URL = os.getenv("AZURE_STORAGE_ACCOUNT_URL")
-AZURE_STORAGE_CONTAINER_NAME = os.getenv("AZURE_STORAGE_CONTAINER_NAME")
-storage_credential = (
-    DefaultAzureCredential()  # the app's own Azure identity; no password needed
-    if AZURE_STORAGE_ACCOUNT_URL and AZURE_STORAGE_CONTAINER_NAME
-    else None
-)
 
 # Locks stop two requests from changing the same thing at the same moment.
 visits_lock = threading.Lock()
@@ -124,17 +107,7 @@ def service_worker():
 
 
 # =========================================================================== 3. Session counter (accounts off)
-# Counts finished study sessions for everyone together. Kept in visits.json:
-# on disk locally, or in Blob storage on Azure.
-
-def _visits_blob():
-    return BlobClient(
-        account_url=AZURE_STORAGE_ACCOUNT_URL,
-        container_name=AZURE_STORAGE_CONTAINER_NAME,
-        blob_name="visits.json",
-        credential=storage_credential,
-    )
-
+# Counts finished study sessions for everyone together, in visits.json next to app.py.
 
 def _read_local_visits():
     try:
@@ -148,59 +121,19 @@ def _read_local_visits():
 
 def read_visit_count():
     """The number of finished sessions so far."""
-    if storage_credential is None:
-        with visits_lock:
-            return _read_local_visits()
-    blob = _visits_blob()
-    try:
-        return int(json.loads(blob.download_blob().readall()).get("count", 0))
-    except ResourceNotFoundError:
-        return 0
-    except (ValueError, TypeError, AttributeError):
-        app.logger.exception("Could not parse visits.json")
-        return 0
-    finally:
-        blob.close()
+    with visits_lock:
+        return _read_local_visits()
 
 
 def increment_visit_count():
     """Add one finished session and return the new total."""
-    if storage_credential is None:
-        with visits_lock:
-            count = _read_local_visits() + 1
-            try:
-                VISITS_FILE.write_text(json.dumps({"count": count}, indent=2), encoding="utf-8")
-            except OSError:
-                app.logger.exception("Could not update local visits.json")
-            return count
-
-    blob = _visits_blob()
-    try:
-        # Read the count, then write count + 1 only if nobody changed it in between
-        # (the "etag" is the version we read). If somebody did, read again and retry.
-        for attempt in range(10):
-            try:
-                downloader = blob.download_blob()
-                count = int(json.loads(downloader.readall()).get("count", 0)) + 1
-                blob.upload_blob(
-                    json.dumps({"count": count}, indent=2),
-                    overwrite=True,
-                    etag=downloader.properties.etag,
-                    match_condition=MatchConditions.IfNotModified,
-                    content_type="application/json",
-                )
-                return count
-            except ResourceNotFoundError:
-                # The very first session: create the counter, then go round again.
-                try:
-                    blob.upload_blob(json.dumps({"count": 0}), overwrite=False, content_type="application/json")
-                except ResourceExistsError:
-                    pass  # another request just created it
-            except ResourceModifiedError:
-                app.logger.debug("visits.json changed at the same moment; retry %s", attempt + 1)
-        raise RuntimeError("Could not update visits.json after repeated concurrent changes.")
-    finally:
-        blob.close()
+    with visits_lock:
+        count = _read_local_visits() + 1
+        try:
+            VISITS_FILE.write_text(json.dumps({"count": count}, indent=2), encoding="utf-8")
+        except OSError:
+            app.logger.exception("Could not update local visits.json")
+        return count
 
 
 # =========================================================================== 4. Decks from GitHub or files (accounts off)
@@ -1082,7 +1015,7 @@ def reading_status(job_id):
 
 @app.route("/api/health")
 def api_health():
-    """Azure and the deploy check this to see that the app is running."""
+    """The Mac's updater and alert ping check this to see that Tango is running."""
     return jsonify({"status": "ok"})
 
 

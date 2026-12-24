@@ -9,9 +9,8 @@ if [ -z "${HEALTHCHECK_URL:-}" ]; then
     exit 0
 fi
 
-# Is Tango answering, and is the tunnel running?
-code=$(curl -s -o /dev/null -w "%{http_code}" -m 10 http://127.0.0.1:8000/ || true)
-if [ "$code" != "000" ] && [ "$code" -lt 500 ] && systemctl is-active --quiet cloudflared.service; then
+# Is Tango answering on its health page, and is the tunnel running?
+if curl -fs -o /dev/null -m 10 http://127.0.0.1:8000/api/health && systemctl is-active --quiet cloudflared.service; then
     curl -fsS -m 10 --retry 3 -o /dev/null "$HEALTHCHECK_URL"
 else
     # Tell the alert service right away that something is wrong.

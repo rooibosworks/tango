@@ -12,7 +12,7 @@ They were written in a temporary cloud workspace, so many still have that machin
 |---|---|---|
 | `serve.py` | Tango without accounts, port 5055 | `python dev/scripts/serve.py` |
 | `serve_acct.py` | Tango with accounts, one user per port | `python dev/scripts/serve_acct.py 5071 owner@example.com` (also 5072 `friend@example.com`, 5073 a stranger). Uses a temporary copy of `dev/test-data/acct-store` |
-| `serve_auth.py`, `serve_old.py` | Older variants | |
+| `serve_old.py` | Older variant | |
 
 Restart the server after editing templates (they are cached).
 
@@ -33,7 +33,7 @@ Restart the server after editing templates (they are cached).
 | `modeprev.py` | Renders the change-mode options A/B/C on the real summary screen |
 | `apptest.py` | The Flask app on its own (accounts off, temporary words file, AI faked): pages, deck reading, adding words, duplicates, search, Jisho, AI jobs, removed endpoints. Runs without a server: `python dev/scripts/apptest.py` |
 | `mywordstest.py` | With accounts on, 検索 and 読解 use your own My vocabulary (not the old GitHub `db.json`), and your first deck if My vocabulary was deleted. Runs without a server |
-| `logincookietest.py` | Tango's own 90-day login cookie: set when Azure signs you in, accepted when Azure forgets, refused if tampered, old or from a removed person, removed by ログアウト. Runs without a server |
+| `cloudflaretest.py` | Cloudflare sign-in and the SQLite store: only Cloudflare-signed tokens for this app are accepted; Azure accounts found by email; new accounts; logout; the Azure export loads once; data survives a restart; import, undo, delete. Runs without a server (`cf_token.py` makes the test tokens) |
 | `missedswipe.py` | The answer card after a miss (カード and 読み modes) can be swiped away straight away, a tap still stops the countdown, a small drag springs back, an untouched card fades by itself. Needs `python dev/scripts/serve.py` |
 | `spatest.py` | One-page app: tabs open in frames without reloading Home, back/edge swipe/history, ホーム fades like the other tabs, refresh after changes, haptics, pressed buttons (accounts server on 5071; `python dev/scripts/spatest.py http://127.0.0.1:5071 en-US` for English) |
 | `speedtest.py` | Tabs open from the phone's copy in under 0.6 s while the server takes 2.5 s per request, and swiping between tabs. Needs `python dev/scripts/serve_slow.py 5074 owner@example.com` (slow while `/tmp/tango-slow` exists; the test creates it) |

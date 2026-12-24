@@ -34,7 +34,7 @@ const NETWORK_TIMEOUT_MS = 4000;
 // The JavaScript on these pages reads the address itself, so one saved copy serves them all.
 const SAME_PAGE_ANY_QUERY = new Set(["/", "/add-vocabulary", "/stats", "/settings", "/mascot", "/reading"]);
 // Never answered from the saved set: sign-in and sign-out.
-const ALWAYS_NETWORK = /^\/(\.auth|login|logout|not-invited|sw\.js)/;
+const ALWAYS_NETWORK = /^\/(cdn-cgi|login|logout|not-invited|sw\.js)/;
 
 async function fetchFresh(url) {
     const response = await fetch(new Request(url, { cache: "reload", credentials: "same-origin" }));

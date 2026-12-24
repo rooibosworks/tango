@@ -3,7 +3,7 @@ import logging
 
 import requests
 from cloudflare_ai import run_ai
-from azure_ai import run_azure_ai
+from azure_ai import is_configured, run_azure_ai
 
 logger = logging.getLogger(__name__)
 
@@ -13,6 +13,9 @@ def run_ai_with_fallback(
     max_completion_tokens=None
 ) -> dict:
     """Use Azure only for Cloudflare timeouts, rate limits, and server errors."""
+    # No Azure AI set up: Cloudflare's answer (or its error) is the only one.
+    if not is_configured():
+        return run_ai(messages, read_timeout=read_timeout)
     try:
         return run_ai(messages, read_timeout=read_timeout)
     except requests.Timeout:

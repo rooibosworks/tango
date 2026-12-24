@@ -3,29 +3,31 @@
 Turned on with ACCOUNTS_ENABLED=true. Without it, Tango works exactly as before
 (one person, decks read from GitHub or local JSON files).
 
-Who you are comes from App Service's built-in sign-in ("Easy Auth"), which puts
-the signed-in person's ID in the X-MS-CLIENT-PRINCIPAL header. The browser can
-never choose the ID: the header is only trusted when App Service sign-in is on.
+Who you are comes from Cloudflare Access, which signs people in with a code sent
+to their email before a request ever reaches Tango. Cloudflare adds a signed
+token (Cf-Access-Jwt-Assertion) to every request; Tango checks the signature and
+reads the email from it, so the browser can never choose who it is.
 
-Where data lives:
-  * Decks and words: Azure Cosmos DB for Table (COSMOS_TABLE_ENDPOINT), or a
-    local JSON file for development.
+Where data lives: one SQLite file, tango.db, in the data folder (ACCOUNTS_LOCAL_DIR).
+  * Decks and words, in three "tables" (kept from the Azure days):
       decks  PartitionKey = user ID, RowKey = deck ID
       words  PartitionKey = "<user ID>_<deck ID>", RowKey = hash of the word
       users  PartitionKey = "user", RowKey = user ID
-  * Progress (study log, settings, mascot...): one JSON file per person in Blob
-    storage, users/<user ID>/progress.json. Undo copies of imports sit next to it.
+  * Files (what Blob storage held on Azure): each person's progress
+    (users/<user ID>/progress.json: study log, settings, mascot...) and undo
+    copies of imports next to it.
 """
-import base64
 import hashlib
 from i18n import t
 import json
 import os
 import re
 import secrets
+import sqlite3
 import threading
 import time
 import unicodedata
+from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
 from urllib.parse import quote
@@ -40,7 +42,7 @@ from flask import (
     render_template,
     request,
 )
-from itsdangerous import BadSignature, URLSafeTimedSerializer
+import jwt
 
 ACCOUNTS_ENABLED = os.getenv("ACCOUNTS_ENABLED", "").strip().lower() in ("1", "true", "yes")
 OWNER_EMAIL = os.getenv("OWNER_EMAIL", "").strip().lower()
@@ -51,13 +53,17 @@ ALLOWED_EMAILS = {
 }
 if OWNER_EMAIL:
     ALLOWED_EMAILS.add(OWNER_EMAIL)
-# "open": anyone who signs up in the External ID tenant gets their own Tango profile.
+# "open": anyone who can sign in through Cloudflare gets their own Tango profile.
 # "invite": only OWNER_EMAIL and ALLOWED_EMAILS (everyone else sees 招待されていません).
-# Missing or unknown = "invite", so nothing opens up by accident; setup-accounts.ps1 sets it.
+# Missing or unknown = "invite", so nothing opens up by accident. Terraform sets it.
 SIGNUP_MODE = "open" if os.getenv("ACCOUNTS_SIGNUP_MODE", "").strip().lower() == "open" else "invite"
-# Local development only: pretend this email is signed in (never set on Azure).
+# Local development only: pretend this email is signed in (never set on the Mac).
 DEV_USER_EMAIL = os.getenv("DEV_USER_EMAIL", "").strip().lower()
-COSMOS_TABLE_ENDPOINT = os.getenv("COSMOS_TABLE_ENDPOINT", "").strip()
+# Cloudflare Access: the team's sign-in address (yourteam.cloudflareaccess.com) and
+# this app's "audience" tag. Terraform sets both. Not set = Cloudflare sign-in off.
+CF_ACCESS_TEAM_DOMAIN = os.getenv("CF_ACCESS_TEAM_DOMAIN", "").strip()
+CF_ACCESS_AUD = os.getenv("CF_ACCESS_AUD", "").strip()
+# The data folder: tango.db lives here (and an export from Azure is loaded from here).
 LOCAL_STORE_DIR = Path(os.getenv("ACCOUNTS_LOCAL_DIR", Path(__file__).resolve().parent / ".accounts-local"))
 
 DECK_COLORS = ("sakura", "peach", "sand", "cocoa")
@@ -78,134 +84,64 @@ _lock = threading.RLock()
 
 
 # --------------------------------------------------------------------------- who is signed in
+# Cloudflare Access signs people in before a request reaches Tango, and stays
+# signed in for a month. It then adds a signed token to every request. Tango
+# checks that Cloudflare really signed it, for this app, and reads the email.
+# (cloudflared in the container checks it too; checking twice costs nothing.)
 
-def _decode_principal(header_value):
-    """Azure's X-MS-CLIENT-PRINCIPAL header (base64 JSON) as a simple {claim name: value} dict."""
-    try:
-        padded = header_value + "=" * (-len(header_value) % 4)
-        data = json.loads(base64.b64decode(padded).decode("utf-8"))
-    except (ValueError, UnicodeDecodeError):
-        return {}
-    claims = {}
-    for claim in data.get("claims") or []:
-        typ, val = claim.get("typ"), claim.get("val")
-        if typ and val is not None:
-            claims.setdefault(typ, val)
-    return claims
+_cloudflare_keys = None
 
 
 def current_user():
     """The signed-in person as {"id", "email", "given_name"}, or None.
 
-    given_name is the first name saved on the account in the External ID tenant
-    (optional claim on the ID token). It is "" when the account has none."""
+    given_name is the first name saved on the account ("" when it has none)."""
     if "tango_user" in g:
         return g.tango_user
     user = None
-    # App Service sets WEBSITE_AUTH_ENABLED when its sign-in is on; only then are the
-    # X-MS-CLIENT-PRINCIPAL headers written by Azure rather than by the browser.
-    if _azure_sign_in_on():
-        claims = _decode_principal(request.headers.get("X-MS-CLIENT-PRINCIPAL", ""))
-        user_id = (
-            claims.get("http://schemas.microsoft.com/identity/claims/objectidentifier")
-            or claims.get("oid")
-            or request.headers.get("X-MS-CLIENT-PRINCIPAL-ID", "")
-        )
-        email = (
-            claims.get("emails")
-            or claims.get("email")
-            or claims.get("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")
-            or claims.get("preferred_username")
-            or request.headers.get("X-MS-CLIENT-PRINCIPAL-NAME", "")
-        )
-        given_name = (
-            claims.get("given_name")
-            or claims.get("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname")
-            or ""
-        )
-        if user_id:
-            user = {"id": _safe_key(user_id), "email": str(email or "").strip().lower(),
-                    "given_name": _clean_name(given_name)}
+    if _cloudflare_sign_in_on():
+        email = _email_from_cloudflare()
+        if email:
+            user = _user_for_email(email)
     elif DEV_USER_EMAIL:
         user = {"id": "dev-" + hashlib.sha1(DEV_USER_EMAIL.encode()).hexdigest()[:16], "email": DEV_USER_EMAIL,
                 "given_name": _clean_name(os.getenv("DEV_USER_GIVEN_NAME", ""))}
-    # Azure didn't say who this is: try Tango's own login cookie (see below).
-    if user is None and _azure_sign_in_on():
-        user = _user_from_login_cookie()
     g.tango_user = user
     return user
 
 
-def _azure_sign_in_on():
-    # App Service sets this when its sign-in is switched on.
-    return os.getenv("WEBSITE_AUTH_ENABLED", "").lower() == "true"
+def _cloudflare_sign_in_on():
+    # Terraform sets both values when Tango runs behind Cloudflare Access.
+    return bool(CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD)
 
 
-# --------------------------------------------------------------------------- staying signed in
-# Azure's sign-in can forget you after a few hours. So whenever Azure does know you,
-# Tango also gives your browser its own login cookie, signed so nobody can fake or
-# change it. If Azure forgets you, Tango reads that cookie instead. Each visit
-# starts the 90 days again. Logging out deletes it.
-
-LOGIN_COOKIE = "tango_login"
-LOGIN_DAYS = 90
-_login_signer = None
-
-
-def _get_login_signer():
-    """The tool that signs and checks the cookie. Its secret key is made once and
-    kept in storage, so every server restart uses the same key."""
-    global _login_signer
-    if _login_signer is None:
-        key_file = "app/login-cookie-key.txt"
-        key, _ = store().blob_get(key_file)
-        if key is None:
-            try:
-                store().blob_put(key_file, secrets.token_hex(32).encode("utf-8"), "new")
-            except ConflictError:
-                pass  # another request made the key at the same moment; use that one
-            key, _ = store().blob_get(key_file)
-        _login_signer = URLSafeTimedSerializer(key.decode("utf-8"), salt="tango-login")
-    return _login_signer
-
-
-def _user_from_login_cookie():
-    """The person in Tango's login cookie, or None if there is none, or it's
-    too old, or it was changed."""
-    value = request.cookies.get(LOGIN_COOKIE)
-    if not value:
-        return None
+def _email_from_cloudflare():
+    """The email in Cloudflare's sign-in token, or "" if there is no valid token."""
+    global _cloudflare_keys
+    token = request.headers.get("Cf-Access-Jwt-Assertion", "")
+    if not token:
+        return ""
     try:
-        saved = _get_login_signer().loads(value, max_age=LOGIN_DAYS * 24 * 60 * 60)
-    except BadSignature:  # changed by hand, signed with another key, or too old
-        return None
-    except Exception:  # storage not reachable: act as signed out rather than crash
-        current_app.logger.exception("Could not check the login cookie")
-        return None
-    if not isinstance(saved, dict) or not saved.get("id"):
-        return None
-    return {"id": _safe_key(saved["id"]), "email": str(saved.get("email") or "").lower(),
-            "given_name": _clean_name(saved.get("given_name"))}
+        if _cloudflare_keys is None:
+            # Cloudflare's public keys, which prove a token is really from Cloudflare.
+            # Fetched once; the library fetches them again when Cloudflare changes them.
+            _cloudflare_keys = jwt.PyJWKClient(f"https://{CF_ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs")
+        key = _cloudflare_keys.get_signing_key_from_jwt(token)
+        claims = jwt.decode(token, key.key, algorithms=["RS256"], audience=CF_ACCESS_AUD,
+                            issuer=f"https://{CF_ACCESS_TEAM_DOMAIN}")
+    except jwt.PyJWTError as exc:  # not signed by Cloudflare, for another app, too old, or keys not reachable
+        current_app.logger.warning("Cloudflare sign-in token not accepted: %s", exc)
+        return ""
+    return str(claims.get("email") or "").strip().lower()
 
 
-def remember_login(response):
-    """after_request: give (or renew) the login cookie to anyone signed in and allowed."""
-    if not ACCOUNTS_ENABLED or not _azure_sign_in_on():
-        return response
-    if request.path == "/logout":  # logging out deletes the cookie; don't put it back
-        return response
-    user = g.get("tango_user")
-    if not user or not is_allowed(user):
-        return response
-    try:
-        value = _get_login_signer().dumps(user)
-    except Exception:  # storage not reachable: skip it this time
-        current_app.logger.exception("Could not make the login cookie")
-        return response
-    # httponly: page scripts can't read it. secure: only sent over https.
-    response.set_cookie(LOGIN_COOKIE, value, max_age=LOGIN_DAYS * 24 * 60 * 60,
-                        httponly=True, secure=True, samesite="Lax")
-    return response
+def _user_for_email(email):
+    """The account for this email. People who used Tango on Azure keep their old
+    account ID (found by their email); someone new gets an ID made from their email."""
+    for row in store().query("users", "user"):
+        if str(row.get("email") or "").strip().lower() == email:
+            return {"id": row["RowKey"], "email": email, "given_name": _clean_name(row.get("given_name"))}
+    return {"id": "cf-" + hashlib.sha1(email.encode("utf-8")).hexdigest()[:16], "email": email, "given_name": ""}
 
 
 def _clean_name(value):
@@ -258,182 +194,117 @@ def gate():
 
 # --------------------------------------------------------------------------- storage backends
 
-class LocalStore:
-    """Development stand-in for Cosmos DB and Blob storage: JSON files on disk."""
+class SqliteStore:
+    """All of Tango's data in one SQLite file, tango.db, in the data folder.
+
+    rows:  the three tables (users, decks, words), each row saved as JSON text.
+    files: what Blob storage held on Azure (progress, undo copies), as text.
+    The first time, it loads an export from Azure (tables.json and blobs/ in the
+    same folder), then moves the export into imported/."""
 
     def __init__(self, folder):
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
-        self.table_file = self.folder / "tables.json"
+        self.path = self.folder / "tango.db"
+        with self._db() as db:
+            # WAL lets pages read while a save is being written.
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("CREATE TABLE IF NOT EXISTS rows "
+                       "(tbl TEXT, pk TEXT, rk TEXT, data TEXT, PRIMARY KEY (tbl, pk, rk))")
+            db.execute("CREATE TABLE IF NOT EXISTS files (name TEXT PRIMARY KEY, data TEXT)")
+        self._load_export()
 
-    def _load(self):
-        if self.table_file.exists():
-            return json.loads(self.table_file.read_text(encoding="utf-8"))
-        return {}
+    @contextmanager
+    def _db(self):
+        """Open tango.db, run the block, save its changes (or none if it failed), close it."""
+        db = sqlite3.connect(self.path, timeout=30)
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
 
-    def _save(self, data):
-        tmp = self.table_file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(self.table_file)
+    def _load_export(self):
+        """Load an export from Azure into an empty tango.db (never into one that has data)."""
+        tables_file = self.folder / "tables.json"
+        blobs = self.folder / "blobs"
+        if not tables_file.exists():
+            return
+        with self._db() as db:
+            if db.execute("SELECT COUNT(*) FROM rows").fetchone()[0] > 0:
+                return
+        # tables.json is {table: {PartitionKey: {RowKey: row}}}.
+        tables = json.loads(tables_file.read_text(encoding="utf-8"))
+        for table, partitions in tables.items():
+            for rows in partitions.values():
+                self.upsert_many(table, rows.values())
+        # blobs/ has the files under their Blob names, e.g. blobs/users/<id>/progress.json.
+        if blobs.is_dir():
+            for path in sorted(blobs.rglob("*")):
+                if path.is_file():
+                    self.blob_put(path.relative_to(blobs).as_posix(), path.read_bytes())
+        # Move the export aside, so it's clear it has been loaded.
+        done = self.folder / "imported"
+        done.mkdir(exist_ok=True)
+        tables_file.rename(done / "tables.json")
+        if blobs.is_dir():
+            blobs.rename(done / "blobs")
 
     def get(self, table, pk, rk):
-        with _lock:
-            return self._load().get(table, {}).get(pk, {}).get(rk)
+        with self._db() as db:
+            found = db.execute("SELECT data FROM rows WHERE tbl = ? AND pk = ? AND rk = ?",
+                               (table, pk, rk)).fetchone()
+        return json.loads(found[0]) if found else None
 
     def query(self, table, pk):
-        with _lock:
-            return list(self._load().get(table, {}).get(pk, {}).values())
+        with self._db() as db:
+            found = db.execute("SELECT data FROM rows WHERE tbl = ? AND pk = ? ORDER BY rk",
+                               (table, pk)).fetchall()
+        return [json.loads(data) for (data,) in found]
 
     def upsert_many(self, table, entities):
-        with _lock:
-            data = self._load()
-            for entity in entities:
-                data.setdefault(table, {}).setdefault(entity["PartitionKey"], {})[entity["RowKey"]] = dict(entity)
-            self._save(data)
+        rows = [(table, entity["PartitionKey"], entity["RowKey"], json.dumps(dict(entity), ensure_ascii=False))
+                for entity in entities]
+        with _lock, self._db() as db:
+            db.executemany("INSERT OR REPLACE INTO rows (tbl, pk, rk, data) VALUES (?, ?, ?, ?)", rows)
 
     def delete_many(self, table, pk, rks):
-        with _lock:
-            data = self._load()
-            rows = data.get(table, {}).get(pk, {})
-            for rk in rks:
-                rows.pop(rk, None)
-            self._save(data)
+        with _lock, self._db() as db:
+            db.executemany("DELETE FROM rows WHERE tbl = ? AND pk = ? AND rk = ?",
+                           [(table, pk, rk) for rk in rks])
+
+    @staticmethod
+    def _version(text):
+        # A fingerprint of a file's contents (what Azure called an "etag").
+        return hashlib.sha1(text.encode("utf-8")).hexdigest()
 
     def blob_get(self, name):
-        path = self.folder / "blobs" / name
-        if not path.exists():
+        with self._db() as db:
+            found = db.execute("SELECT data FROM files WHERE name = ?", (name,)).fetchone()
+        if not found:
             return None, None
-        raw = path.read_bytes()
-        return raw, hashlib.sha1(raw).hexdigest()
+        return found[0].encode("utf-8"), self._version(found[0])
 
     def blob_put(self, name, raw, etag=None):
         """etag None = overwrite; "new" = only if absent; otherwise must match."""
-        with _lock:
-            path = self.folder / "blobs" / name
-            current = path.read_bytes() if path.exists() else None
-            if etag == "new" and current is not None:
+        text = raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
+        with _lock, self._db() as db:
+            found = db.execute("SELECT data FROM files WHERE name = ?", (name,)).fetchone()
+            if etag == "new" and found:
                 raise ConflictError()
-            if etag not in (None, "new") and (current is None or hashlib.sha1(current).hexdigest() != etag):
+            if etag not in (None, "new") and (not found or self._version(found[0]) != etag):
                 raise ConflictError()
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(raw)
-            return hashlib.sha1(raw).hexdigest()
+            db.execute("INSERT OR REPLACE INTO files (name, data) VALUES (?, ?)", (name, text))
+        return self._version(text)
 
     def blob_delete(self, name):
-        path = self.folder / "blobs" / name
-        if path.exists():
-            path.unlink()
+        with _lock, self._db() as db:
+            db.execute("DELETE FROM files WHERE name = ?", (name,))
 
     def check(self):
-        return "local files"
-
-
-class AzureStore:
-    """Cosmos DB for Table + Blob storage, signed in with the app's managed identity."""
-
-    def __init__(self):
-        from azure.data.tables import TableServiceClient
-        from azure.identity import DefaultAzureCredential
-
-        self.credential = DefaultAzureCredential()
-        self.service = TableServiceClient(endpoint=COSMOS_TABLE_ENDPOINT, credential=self.credential)
-        self.blob_account = os.getenv("AZURE_STORAGE_ACCOUNT_URL")
-        self.blob_container = os.getenv("AZURE_STORAGE_CONTAINER_NAME")
-        self._tables = {}
-
-    def _table(self, name):
-        if name not in self._tables:
-            self._tables[name] = self.service.get_table_client(name)
-        return self._tables[name]
-
-    @staticmethod
-    def _plain(entity):
-        return {key: value for key, value in dict(entity).items()}
-
-    def get(self, table, pk, rk):
-        from azure.core.exceptions import ResourceNotFoundError
-        try:
-            return self._plain(self._table(table).get_entity(partition_key=pk, row_key=rk))
-        except ResourceNotFoundError:
-            return None
-
-    def query(self, table, pk):
-        rows = self._table(table).query_entities("PartitionKey eq @pk", parameters={"pk": pk})
-        return [self._plain(row) for row in rows]
-
-    def upsert_many(self, table, entities):
-        from azure.data.tables import UpdateMode
-        client = self._table(table)
-        by_pk = {}
-        for entity in entities:
-            by_pk.setdefault(entity["PartitionKey"], []).append(entity)
-        for group in by_pk.values():
-            for start in range(0, len(group), 100):  # a transaction holds at most 100 rows
-                client.submit_transaction(
-                    [("upsert", entity, {"mode": UpdateMode.REPLACE}) for entity in group[start:start + 100]]
-                )
-
-    def delete_many(self, table, pk, rks):
-        client = self._table(table)
-        rks = list(rks)
-        for start in range(0, len(rks), 100):
-            client.submit_transaction(
-                [("delete", {"PartitionKey": pk, "RowKey": rk}) for rk in rks[start:start + 100]]
-            )
-
-    def _blob(self, name):
-        from azure.storage.blob import BlobClient
-        return BlobClient(
-            account_url=self.blob_account,
-            container_name=self.blob_container,
-            blob_name=name,
-            credential=self.credential,
-        )
-
-    def blob_get(self, name):
-        from azure.core.exceptions import ResourceNotFoundError
-        blob = self._blob(name)
-        try:
-            downloader = blob.download_blob()
-            return downloader.readall(), downloader.properties.etag
-        except ResourceNotFoundError:
-            return None, None
-        finally:
-            blob.close()
-
-    def blob_put(self, name, raw, etag=None):
-        from azure.core import MatchConditions
-        from azure.core.exceptions import ResourceExistsError, ResourceModifiedError
-        blob = self._blob(name)
-        try:
-            if etag == "new":
-                result = blob.upload_blob(raw, overwrite=False, content_type="application/json")
-            elif etag:
-                result = blob.upload_blob(
-                    raw, overwrite=True, content_type="application/json",
-                    etag=etag, match_condition=MatchConditions.IfNotModified,
-                )
-            else:
-                result = blob.upload_blob(raw, overwrite=True, content_type="application/json")
-            return result.get("etag")
-        except (ResourceExistsError, ResourceModifiedError) as exc:
-            raise ConflictError() from exc
-        finally:
-            blob.close()
-
-    def blob_delete(self, name):
-        from azure.core.exceptions import ResourceNotFoundError
-        blob = self._blob(name)
-        try:
-            blob.delete_blob()
-        except ResourceNotFoundError:
-            pass
-        finally:
-            blob.close()
-
-    def check(self):
-        self.query("users", "health-check")
-        return "Cosmos DB"
+        with self._db() as db:
+            db.execute("SELECT COUNT(*) FROM rows").fetchone()
+        return "SQLite (tango.db)"
 
 
 class ConflictError(Exception):
@@ -444,10 +315,11 @@ _store = None
 
 
 def store():
-    """Where data lives: Azure when COSMOS_TABLE_ENDPOINT is set, local files otherwise."""
+    """Where data lives: tango.db in the data folder (opened once, on first use)."""
     global _store
-    if _store is None:
-        _store = AzureStore() if COSMOS_TABLE_ENDPOINT else LocalStore(LOCAL_STORE_DIR)
+    with _lock:
+        if _store is None:
+            _store = SqliteStore(LOCAL_STORE_DIR)
     return _store
 
 
@@ -713,8 +585,10 @@ def _deck_or_404(user, deck_id):
 def login_page():
     if ACCOUNTS_ENABLED and current_user() and is_allowed(current_user()):
         return redirect(_safe_next(request.args.get("next")))
+    # Cloudflare shows its email-code page whenever someone isn't signed in, so the
+    # button only has to open the page again. (Reached when sign-in didn't work.)
     next_path = _safe_next(request.args.get("next"))
-    return render_template("login.html", login_url="/.auth/login/aad?post_login_redirect_uri=" + quote(next_path, safe=""))
+    return render_template("login.html", login_url=next_path)
 
 
 @bp.route("/deck/<deck_id>")
@@ -737,10 +611,10 @@ def not_invited_page():
 
 @bp.route("/logout")
 def logout():
-    # Sign out of Azure, and delete Tango's own login cookie too.
-    response = redirect("/.auth/logout?post_logout_redirect_uri=/login")
-    response.delete_cookie(LOGIN_COOKIE)
-    return response
+    # Sign out of Cloudflare: its next visit asks for a new email code.
+    if _cloudflare_sign_in_on():
+        return redirect("/cdn-cgi/access/logout")
+    return redirect("/login")
 
 
 def _safe_next(value):
@@ -777,7 +651,7 @@ def api_health_accounts():
     """Setup check: are accounts on, and can Tango reach its storage?"""
     report = {"accounts": ACCOUNTS_ENABLED, "owner_set": bool(OWNER_EMAIL), "signup_mode": SIGNUP_MODE,
               "allowed_emails": len(ALLOWED_EMAILS),
-              "sign_in": _azure_sign_in_on()}
+              "sign_in": _cloudflare_sign_in_on()}
     try:
         report["storage"] = store().check()
         report["storage_ok"] = True
@@ -789,18 +663,16 @@ def api_health_accounts():
 
 @bp.route("/api/health/whoami")
 def api_health_whoami():
-    """Setup check: what sign-in tells Tango about you (claim names, not their values)."""
-    if not _azure_sign_in_on():
+    """Setup check: who Cloudflare's sign-in says you are."""
+    if not _cloudflare_sign_in_on():
         return jsonify({"sign_in": False})
-    claims = _decode_principal(request.headers.get("X-MS-CLIENT-PRINCIPAL", ""))
     user = current_user()
     return jsonify({
         "sign_in": True,
+        "token_sent": bool(request.headers.get("Cf-Access-Jwt-Assertion")),
         "signed_in": user is not None,
         "email": (user or {}).get("email", ""),
-        "given_name": (user or {}).get("given_name", ""),
         "allowed": is_allowed(user),
-        "claim_types": sorted(claims.keys()),
     })
 
 
@@ -1113,12 +985,11 @@ def api_delete_account(user):
 
 
 def init_app(app, legacy_reader):
-    """Called once by app.py: add these routes, the sign-in check and the login cookie."""
+    """Called once by app.py: add these routes and the sign-in check."""
     global _legacy_reader
     _legacy_reader = legacy_reader
     app.register_blueprint(bp)
     app.before_request(gate)
-    app.after_request(remember_login)
 
     # Every page template can use accounts_enabled and given_name (for the splash greeting).
     @app.context_processor

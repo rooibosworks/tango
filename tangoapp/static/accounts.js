@@ -37,6 +37,25 @@
         try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (error) { return null; }
     }
 
+    // Is Cloudflare's sign-in over (after a month)? Then Cloudflare answers every
+    // request with a jump to its sign-in page, which fetch can't follow, so it
+    // looks like being offline. Asking without following the jump tells them apart.
+    async function signInExpired() {
+        if (!navigator.onLine) return false;
+        try {
+            const response = await fetch("/api/me", { cache: "no-store", credentials: "same-origin", redirect: "manual" });
+            return response.type === "opaqueredirect";
+        } catch (error) {
+            return false;
+        }
+    }
+
+    // Open Cloudflare's email-code page for the whole app (not inside a frame).
+    function goToSignIn() {
+        const page = window.top || window;
+        page.location.href = "/login?next=" + encodeURIComponent(page.location.pathname);
+    }
+
     // Ask the server who is signed in. Not signed in: go to the login page.
     async function loadMe() {
         try {
@@ -48,6 +67,7 @@
             else rawRemoveItem.call(localStorage, CACHE_KEY);
             return me;
         } catch (error) {
+            if (await signInExpired()) { goToSignIn(); return null; }
             // Offline: use what we knew last time so the decks still show.
             const cached = readCache();
             state.offline = true;

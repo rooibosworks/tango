@@ -1,5 +1,4 @@
 Flask
 requests
+PyJWT[crypto]
 azure-identity
-azure-storage-blob
-azure-data-tables>=12.6.0

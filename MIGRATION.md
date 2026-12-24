@@ -47,14 +47,16 @@ Mac (stays awake, starts everything after a reboot)
 
 ## 4. Changes in Tango's code (in this repo, before the move)
 
-1. **SQLite storage** (`tango.db`): the three tables plus a table for the files Blob held (study logs, deck backups, undo). Replaces the Azure storage code. An import step reads the export folder.
-2. **Sign-in from Cloudflare:** cloudflared checks Cloudflare's sign-in token; Tango reads the email from it and finds the account **by email** (Azure's account IDs don't carry over).
+**Done 2026-12-24:** 1, 2, 3, 4, 5, 7 (storage libraries), 8, 9, 10. **Still to do:** 6 (remove 読解, then Azure OpenAI and `azure-identity`; with ニュース) and the splash name (Cloudflare gives only the email, so the greeting has no name until 設定 gets a name field; mockup first).
+
+1. **SQLite storage** (`tango.db` in the data folder): a `rows` table for the three tables and a `files` table for what Blob held (study logs, undo copies), all as text. Replaces the Azure storage code and the JSON files. The first time, it loads an export found in the same folder (`tables.json` + `blobs/`) and moves it to `imported/`.
+2. **Sign-in from Cloudflare:** cloudflared checks Cloudflare's sign-in token, and Tango checks it again (PyJWT, Cloudflare's public keys) and reads the email from it. Tango finds the account **by email**, so people from Azure keep their old account ID and all their data; new people get an ID made from their email.
 3. **Login and logout:** Tango's login page goes (Cloudflare shows its own). ログアウト → `/cdn-cgi/access/logout`.
 4. **Remove Tango's 90-day cookie:** Cloudflare stops requests before Tango, so it can't help. Cloudflare's session is set to the maximum, 1 month.
-5. **Expired session while the app is open:** requests then fail instead of saying "not signed in"; Tango must notice and reopen the sign-in.
+5. **Expired session while the app is open:** requests then fail instead of saying "not signed in". `accounts.js` asks once more without following the redirect: a redirect means "signed out", so it opens the sign-in for the whole app; otherwise it's offline as before.
 6. **Remove 読解 (AI reading passages)** and Azure OpenAI. The tab stays for ニュース (NHK headlines, option A), built after the move.
 7. **Remove the Azure libraries;** `visits.json` becomes a local file.
-8. **A health page** (`/health`) so the setup script and the updater can check Tango is running.
+8. **A health page** (`/api/health`, which already existed) so the setup script, the updater and the alert ping can check Tango is running.
 9. **Deploys:** delete the GitHub Actions Azure workflow; the container's updater takes over.
 10. Tests for all of the above; docs: README, CLAUDE.md (Bicep and deploy rules), LEARNINGS, HANDOVER; `bicep/` replaced by `terraform/`.
 
@@ -142,7 +144,7 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 
 - **Intel iMac support is running out (to work on later).** macOS Tahoe 26 is the last macOS for Intel Macs; security updates are expected to end around 2028. **Homebrew** builds no new packages for Intel Macs since September 2026 (old versions still install) and plans to stop running on Intel Macs in September 2027, whatever the macOS version. Programs already installed keep working; what stops is installing or updating with `brew`, so running `2-install-tango.ps1` on a fresh Intel Mac would fail after that. The owner chose to use Homebrew anyway and fix this later: before September 2027, switch `2-install-tango.ps1` to download the tools from their official releases, or move to the next machine.
 - **Plan the next machine now.** Everything is scripts and Terraform in this repo, so moving later is easy. A small Linux PC runs Incus directly (no VM) and would be simpler than the iMac.
-- **Know when it's down.** The container pings a free "dead man's switch" service (for example healthchecks.io) every 5 minutes; if the pings stop, you get an email.
+- **Know when it's down (optional, built).** The container pings a free "dead man's switch" service (for example healthchecks.io) every 5 minutes; if the pings stop, you get an email. `2-install-tango.ps1` asks for the ping address and lets you skip it; how to set it up is in `mac/README.md`.
 - **Keep software updated by itself:** automatic security updates in the Debian container (cloudflared included); macOS updates on the iMac (it logs in again by itself); Colima, Incus and Terraform updated by running `2-install-tango.ps1` again now and then.
 - **Short power cuts:** a small UPS (battery box) keeps the iMac and router running through blips.
 - **Lock the screen while staying logged in:** with automatic login, also set "require password after the display turns off". Tango keeps running, but nobody at the keyboard gets in.

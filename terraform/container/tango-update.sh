@@ -18,11 +18,10 @@ git_tango() {
     as_tango git -C "$APP" "$@"
 }
 
-# Does Tango answer? (Any answer below 500 counts: the sign-in redirect is fine.)
+# Does Tango answer on its health page? (Tries for a minute while it starts.)
 tango_answers() {
     for _ in $(seq 1 20); do
-        code=$(curl -s -o /dev/null -w "%{http_code}" -m 5 http://127.0.0.1:8000/ || true)
-        if [ "$code" != "000" ] && [ "$code" -lt 500 ]; then
+        if curl -fs -o /dev/null -m 5 http://127.0.0.1:8000/api/health; then
             return 0
         fi
         sleep 3
@@ -32,15 +31,7 @@ tango_answers() {
 
 # Switch the code to one commit and restart Tango.
 use_version() {
-    # Keep the session counter (until Tango stores it in the data folder).
-    if [ -f "$APP/tangoapp/visits.json" ]; then
-        cp "$APP/tangoapp/visits.json" /var/lib/tango/visits.json.keep
-    fi
     git_tango reset --quiet --hard "$1"
-    if [ -f /var/lib/tango/visits.json.keep ]; then
-        cp /var/lib/tango/visits.json.keep "$APP/tangoapp/visits.json"
-        chown tango:tango "$APP/tangoapp/visits.json"
-    fi
     as_tango /opt/tango/venv/bin/pip install --quiet -r "$APP/tangoapp/requirements.txt" gunicorn
     systemctl restart tango.service
 }

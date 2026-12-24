@@ -1,5 +1,7 @@
 # Turning on Tango accounts
 
+> **Old setup (Azure).** Since 2026-12-24 Tango's code signs people in with Cloudflare Access and keeps data in SQLite on the owner's Mac (`MIGRATION.md`, `mac/`, `terraform/`). This guide only describes the Azure setup, kept until Azure is deleted.
+
 > [!WARNING]
 > ## ⚠️ FUTURE WORK: sign-in has NO client secret
 >
