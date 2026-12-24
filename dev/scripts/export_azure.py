@@ -154,6 +154,30 @@ def read_blobs(tango, folder):
     print(f"  blob files: {count}")
 
 
+# Asks for read access. A disabled or cancelled subscription is read-only and refuses
+# (ReadOnlyDisabledSubscription); then say so and go on with the access you already have.
+def try_to_allow(step, tango, me):
+    try:
+        step(tango, me)
+        return True
+    except RuntimeError as error:
+        if "ReadOnlyDisabledSubscription" not in str(error):
+            raise
+        print("  The subscription is read-only (disabled), so no access can be added. Trying to read anyway.")
+        return False
+
+
+# Reads once, with the access you already have; on failure, says why and what to do.
+def read_once(what, step, *args):
+    try:
+        return step(*args)
+    except Exception as error:
+        print(f"  Couldn't read the {what}: {type(error).__name__}: {str(error)[:300]}")
+        print("  Reactivate the subscription (MIGRATION.md section 3), or back up the iPhone's")
+        print("  copy (dev/scripts/phone-backup.js).")
+        return None
+
+
 # New permissions take a few minutes to work, so try a step again until it does (max ~10 min).
 def keep_trying(step, *args):
     for attempt in range(20):
@@ -171,16 +195,22 @@ def main():
     tango = find_tango()
     me = my_object_id()
     print("Giving you read access (only needed once)...")
-    allow_me_to_read_cosmos(tango, me)
-    allow_me_to_read_blobs(tango, me)
+    can_tables = try_to_allow(allow_me_to_read_cosmos, tango, me)
+    can_files = try_to_allow(allow_me_to_read_blobs, tango, me)
 
     folder = Path(f"tango-export-{datetime.date.today().isoformat()}")
     folder.mkdir(exist_ok=True)
     print("Copying the tables...")
-    tables = keep_trying(read_tables, tango)
+    # With new access, wait for it to work; without, try once.
+    tables = keep_trying(read_tables, tango) if can_tables else read_once("tables", read_tables, tango)
+    if tables is None:
+        sys.exit("No tables could be read, so nothing was exported.")
     (folder / "tables.json").write_text(json.dumps(tables, ensure_ascii=False), encoding="utf-8")
     print("Copying the files...")
-    keep_trying(read_blobs, tango, folder)
+    if can_files:
+        keep_trying(read_blobs, tango, folder)
+    else:
+        read_once("files (study logs, backups)", read_blobs, tango, folder)
 
     people = len(tables.get("users", {}).get("user", {}))
     print(f"\nDone: {people} account(s) saved in {folder.resolve()}")

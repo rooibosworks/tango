@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Azure export tries to read even when the subscription is read-only
+- **Idea:** a cancelled subscription refuses the export's first step (adding read access), but reading might still work.
+- **Asked for:** a way to at least export the Cosmos DB contents (Cloud Shell signs in as the same account, so it can't do more).
+- **Changed:** `export_azure.py` carries on after the refusal and tries to read once with the access you already have; the tables are saved even if the files can't be read, and a clear message says what to do next. `phone-backup.js` for the iPhone copy.
+
+---
+
 ## 2026-12-24 · Back up the words from the iPhone
 - **Idea:** the Azure subscription is cancelled, so the export can't give itself read access; the iPhone's Home Screen app keeps copies of the word lists for offline use.
 - **Asked for:** another way to get the database data.
