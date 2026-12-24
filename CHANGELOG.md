@@ -9,6 +9,27 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Stay signed in 90 days, and a name for the greeting
+- **Idea:** Cloudflare signs people out after a month at most, and it only gives Tango the email, so the opening greeting had no name.
+- **Asked for:** keep the 90-day sign-in; splash name option C (asked once, change it later in 設定).
+- **Changed:** Cloudflare's email code now guards only `/login`; after it, Tango gives its own signed cookie that lasts 90 days and starts again on each visit (logout deletes it). New people are asked once on Home what to call you (はじめる or スキップ), with a preview of the greeting; 設定's account card shows the name on top (tap to change) with the email and sync status under it. Short sheets on pages with the tab bar now sit above it.
+
+---
+
+## 2026-12-24 · Splash name mockups, export script fix
+- **Idea:** pick how the greeting gets a name; the export script needed the Azure libraries that left `requirements.txt`.
+- **Asked for:** the splash name (mockups first), then the export and iMac setup.
+- **Changed:** mockups A/B/C in `dev/mockups/splash-name/`. `export_azure.py` now installs its own libraries in a separate folder on the Mac (steps in its first lines and in `bicep/README.md`).
+
+---
+
+## 2026-12-24 · ニュース replaces 読解
+- **Idea:** the AI reading passages weren't used, and they needed Azure OpenAI.
+- **Asked for:** a ニュース tab with NHK headlines (option A), and remove the reading passages.
+- **Changed:** new ニュース tab: NHK headlines by category, fitting the screen without scrolling; words from your decks are dotted; tap a headline for its summary, long-press a word to look it up and add it. 読解 and Azure OpenAI are gone; Cloudflare Workers AI is Tango's only AI. Old `/reading` links go to `/news`.
+
+---
+
 ## 2026-12-24 · Keep the Azure version on a branch
 - **Idea:** keep a copy of Tango exactly as it was on Azure, before the move.
 - **Asked for:** a branch (or a tango-azure repo) with the setup, code and everything from before the migration.

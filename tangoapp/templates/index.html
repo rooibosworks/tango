@@ -1952,7 +1952,7 @@
             try { seen = sessionStorage.getItem("tango-splash-seen") === "1"; } catch (e) {}
             if (seen) { splash.remove(); return; }
             try { sessionStorage.setItem("tango-splash-seen", "1"); } catch (e) {}
-            // First name from the External ID account (given_name claim), greeted by time of day.
+            // The name you gave Tango (asked once on Home, changed in 設定), greeted by time of day.
             const greet = document.getElementById("splash-greet");
             if (greet && greet.dataset.name) {
                 const hour = new Date().getHours();
@@ -5707,6 +5707,18 @@
                     renderDeckCards();
                 }
             });
+            // New here (no name yet): ask once what to call you, after the opening screen.
+            // スキップ counts as an answer; closing the sheet another way asks again next time.
+            function askNameOnce() {
+                const me = TangoAccount.me;
+                if (!me || !me.allowed || !me.askName || TangoAccount.state.offline) return;
+                const tryNow = () => {
+                    if (document.getElementById("splash")) { setTimeout(tryNow, 300); return; }   // wait for the splash to go
+                    if (document.body.classList.contains("in-session") || document.querySelector(".tg-sheet")) return;
+                    TangoAccount.nameSheet({ first: true });
+                };
+                tryNow();
+            }
             TangoDecksUI.render();          // from the last known list, so the decks show at once
             // The mascot and its goal ring only need this phone's saved progress: show them now,
             // with a loading line in the bubble, instead of waiting for the account.
@@ -5716,6 +5728,7 @@
                 rebuildDeckNames();
                 TangoDecksUI.render();
                 startHome();
+                askNameOnce();
             });
             window.addEventListener("tango:synced", () => {
                 updateHomeStats();

@@ -39,7 +39,9 @@ The answer for the 読み (reading) and 意味→読み modes. **One plain text 
 
 ## Splash
 
-Shown once per visit, then fades after 1.5s, or straight away when tapped. Full-screen `brand-fill` with `on-brand-fill` text: 単 / 語 in 128px Noto Sans JP 900, たんご spaced underneath, and "Tango" near the bottom. When the account has a first name (the `given_name` claim from External ID), the top line says おはよう (4:00–10:59), こんにちは (11:00–17:59) or こんばんは, followed by 〇〇さん. Long names are cut short with an ellipsis.
+Shown once per visit, then fades after 1.5s, or straight away when tapped. Full-screen `brand-fill` with `on-brand-fill` text: 単 / 語 in 128px Noto Sans JP 900, たんご spaced underneath, and "Tango" near the bottom. When the person has given Tango a name (asked once on Home, changed in 設定), the top line says おはよう (4:00–10:59), こんにちは (11:00–17:59) or こんばんは, followed by 〇〇さん. Long names are cut short with an ellipsis.
+
+**Name question (once, 2026-12-24):** a new person is asked after the splash has gone, in a bottom sheet over Home: なんと呼べばいいですか？ (19px heading), a 13px `ink-muted` line (アプリを開いたときのあいさつに使います。あとで設定で変えられます。), a 50px text field (17px Noto Sans JP, `sakura` ring when focused), a `surface-sunken` preview box (12px あいさつの表示 label, then the greeting as it will look, e.g. こんばんは、ロブさん; empty: （名前なし：あいさつは出ません）), a full-width `inverse` はじめる and a ghost スキップ. スキップ counts as an answer. A save error shows in `miss-ink` above the button.
 
 ## Missed-word card
 
@@ -71,7 +73,7 @@ Home's deck rows show a white `surface` pill 「今日 34枚」 (ink, 13px bold)
 
 ## Deck ⋯ menu and sheets
 
-With accounts on, each deck card has a 36px ⋯ button (a translucent white disc, or a stronger one on `deck-cocoa`). It opens a bottom **sheet**: a `surface` panel with a grab handle, a 19px heading and menu rows.
+With accounts on, each deck card has a 36px ⋯ button (a translucent white disc, or a stronger one on `deck-cocoa`). It opens a bottom **sheet**: a `surface` panel with a grab handle, a 19px heading and menu rows. On a page with the tab bar, a short sheet (ニュース, 設定's 名前) sits 4px above the tab bar (`.tg-sheet.above-tabbar`), so its buttons are never under it; tall sheets (the deck page's 単語を編集) keep their own room at the bottom instead.
 
 - **Menu row:** 56px tall, a 34px `sakura-soft` icon tile, a 15px label and an optional `caption` note.
 - **Destructive row:** `miss-ink` text on a `tint-missing` icon tile.
@@ -116,7 +118,9 @@ The tab that replaced 読解 (2026-12-24). The page never scrolls: it shows as m
 
 ## 設定 (settings)
 
-An account card (email, sync status, ログアウト), then cards of rows with segmented controls. The study settings share one card, one row each with the name on the left and the choices on the right: 1日の目標, 1日の新しい単語 (5/10/20/30), まちがえた単語の表示時間. アカウントを削除 is a `miss-ink` text link that opens a dialog, where you have to type 削除 before it continues. The whole page fits without scrolling. On short phones, card subtitles hide and the delete link moves into the header row.
+An account card (your name, email, sync status, ログアウト), then cards of rows with segmented controls. The study settings share one card, one row each with the name on the left and the choices on the right: 1日の目標, 1日の新しい単語 (5/10/20/30), まちがえた単語の表示時間. アカウントを削除 is a `miss-ink` text link that opens a dialog, where you have to type 削除 before it continues. The whole page fits without scrolling. On short phones, card subtitles hide and the delete link moves into the header row.
+
+- **Name:** the account card's first line is your name in 17px bold Noto Sans JP with a 15px `ink-muted` pen icon; without one it says ＋ 名前を設定 in `sakura-ink` (15px, no pen). Tapping it opens the same sheet as the name question, titled 名前, with 保存 and no スキップ. Below the name: the email (13px semibold `ink-muted`), then the sync status.
 
 ## Login
 

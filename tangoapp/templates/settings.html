@@ -150,6 +150,8 @@
             <div class="account-row">
                 <span class="account-avatar" id="account-avatar" aria-hidden="true">?</span>
                 <div style="flex:1;min-width:0">
+                    <!-- The name the opening screen greets you with: tap to change it -->
+                    <button type="button" class="account-name" id="account-name" aria-label="{{ t("name.edit") }}"><span id="account-name-text">…</span><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
                     <p class="account-email" id="account-email">…</p>
                     <span class="account-sync" id="account-sync">{{ t("settings.syncing") }}</span>
                 </div>
@@ -231,6 +233,11 @@
                 const me = TangoAccount.me;
                 if (!me || !me.email) return;
                 document.getElementById("account-email").textContent = me.email;
+                // The name, or "＋ 名前を設定" when there is none (the pen only shows with a name).
+                const nameButton = document.getElementById("account-name");
+                nameButton.classList.toggle("is-empty", !me.givenName);
+                nameButton.querySelector("svg").style.display = me.givenName ? "" : "none";
+                document.getElementById("account-name-text").textContent = me.givenName || t("name.set");
                 document.getElementById("account-avatar").textContent = me.email.slice(0, 1).toUpperCase();
                 const st = TangoAccount.state;
                 syncLabel.classList.toggle("is-ok", Boolean(st.lastSync) && !st.offline);
@@ -238,6 +245,7 @@
                     : st.lastSync ? t("settings.synced", { when: TangoAccount.ui.relativeTime(st.lastSync) }) : t("settings.syncing");
             }
             TangoAccount.ready.then(renderAccount);
+            document.getElementById("account-name").addEventListener("click", () => TangoAccount.nameSheet());
             TangoAccount.onChange(renderAccount);
             setInterval(renderAccount, 30000);
             window.addEventListener("tango:synced", () => {

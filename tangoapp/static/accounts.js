@@ -37,25 +37,6 @@
         try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (error) { return null; }
     }
 
-    // Is Cloudflare's sign-in over (after a month)? Then Cloudflare answers every
-    // request with a jump to its sign-in page, which fetch can't follow, so it
-    // looks like being offline. Asking without following the jump tells them apart.
-    async function signInExpired() {
-        if (!navigator.onLine) return false;
-        try {
-            const response = await fetch("/api/me", { cache: "no-store", credentials: "same-origin", redirect: "manual" });
-            return response.type === "opaqueredirect";
-        } catch (error) {
-            return false;
-        }
-    }
-
-    // Open Cloudflare's email-code page for the whole app (not inside a frame).
-    function goToSignIn() {
-        const page = window.top || window;
-        page.location.href = "/login?next=" + encodeURIComponent(page.location.pathname);
-    }
-
     // Ask the server who is signed in. Not signed in: go to the login page.
     async function loadMe() {
         try {
@@ -67,7 +48,6 @@
             else rawRemoveItem.call(localStorage, CACHE_KEY);
             return me;
         } catch (error) {
-            if (await signInExpired()) { goToSignIn(); return null; }
             // Offline: use what we knew last time so the decks still show.
             const cached = readCache();
             state.offline = true;
@@ -340,6 +320,70 @@
         toastTimer = setTimeout(() => { element.classList.remove("is-open"); setTimeout(() => element.remove(), 300); }, action ? 8000 : 4000);
     }
 
+    // The greeting on the opening screen, by time of day: "こんばんは、ロブさん".
+    function greeting(name) {
+        const hour = new Date().getHours();
+        const key = hour >= 4 && hour < 11 ? "splash.morning" : hour >= 11 && hour < 18 ? "splash.afternoon" : "splash.evening";
+        return t(key, { name });
+    }
+
+    // The 名前 sheet: the name the opening screen greets you with.
+    // first: asked once on Home (with スキップ); otherwise changed from 設定.
+    function nameSheet({ first = false } = {}) {
+        const current = (state.me && state.me.givenName) || "";
+        const { element, close } = sheet(`
+            <h2>${escapeHtml(t(first ? "name.askTitle" : "name.editTitle"))}</h2>
+            <p class="tg-sheet-sub">${escapeHtml(t(first ? "name.askSub" : "name.editSub"))}</p>
+            <input class="tg-input tg-name-input" id="name-input" maxlength="20" autocomplete="given-name"
+                   placeholder="${escapeHtml(t("name.placeholder"))}" value="${escapeHtml(current)}">
+            <div class="tg-name-preview"><small>${escapeHtml(t("name.preview"))}</small><span id="name-preview" lang="ja"></span></div>
+            <p class="tg-sheet-sub tg-name-error hidden" id="name-error" role="alert">${escapeHtml(t("name.saveFailed"))}</p>
+            <button type="button" class="tg-btn tg-btn-primary tg-btn-block" id="name-save">${escapeHtml(t(first ? "name.start" : "name.save"))}</button>
+            ${first ? `<button type="button" class="tg-btn tg-btn-ghost tg-btn-block" id="name-skip">${escapeHtml(t("name.skip"))}</button>` : ""}`,
+            { label: t(first ? "name.askTitle" : "name.editTitle") });
+        if (!first) element.classList.add("above-tabbar");   // 設定 has the tab bar under it
+        const input = element.querySelector("#name-input");
+        const preview = element.querySelector("#name-preview");
+        // Show the greeting as it will look while typing.
+        function showPreview() {
+            const name = input.value.trim();
+            preview.textContent = name ? greeting(name) : t("name.noGreeting");
+        }
+        input.addEventListener("input", showPreview);
+        showPreview();
+
+        // Save the name (or "" for none) and close the sheet.
+        async function save(name) {
+            element.querySelectorAll("button").forEach(button => { button.disabled = true; });
+            try {
+                const response = await fetch("/api/me/name", {
+                    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name })
+                });
+                if (!response.ok) throw new Error("not saved");
+                const data = await response.json();
+                if (state.me) {
+                    state.me.givenName = data.givenName;
+                    state.me.askName = false;
+                    rawSetItem.call(localStorage, CACHE_KEY, JSON.stringify(state.me));
+                }
+                close();
+                changed();
+            } catch (error) {
+                element.querySelector("#name-error").classList.remove("hidden");
+                element.querySelectorAll("button").forEach(button => { button.disabled = false; });
+            }
+        }
+        element.querySelector("#name-save").addEventListener("click", () => save(input.value.trim()));
+        input.addEventListener("keydown", event => { if (event.key === "Enter") save(input.value.trim()); });
+        if (first) element.querySelector("#name-skip").addEventListener("click", () => save(""));
+    }
+
+    // Tell the pages that the account changed (Home's listeners when inside a frame).
+    function changed() {
+        if (hostAccount && hostAccount.changed) hostAccount.changed();
+        else notify();
+    }
+
     // Save text as a file on the phone (deck export).
     function download(filename, text) {
         const blob = new Blob([text], { type: "application/json" });
@@ -378,6 +422,8 @@
             rawSetItem.call(localStorage, CACHE_KEY, JSON.stringify(state.me));
         },
         cachedMe: readCache,
+        changed,
+        nameSheet,
         ui: { sheet, dialog, toast, escapeHtml, download, relativeTime }
     };
 })();

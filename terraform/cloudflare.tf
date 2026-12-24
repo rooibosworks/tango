@@ -42,17 +42,20 @@ data "cloudflare_zero_trust_tunnel_cloudflared_token" "tango" {
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.tango.id
 }
 
-# Where the tunnel sends visitors: Tango inside the container. cloudflared also
-# checks Cloudflare's sign-in token on every request, so nothing reaches Tango
-# without signing in.
+# Where the tunnel sends visitors: Tango inside the container. On /login
+# cloudflared also checks Cloudflare's sign-in token, so nobody reaches the
+# login page without the email code. Every other page is checked by Tango
+# itself, with its 90-day login cookie (Cloudflare allows at most a month).
 resource "cloudflare_zero_trust_tunnel_cloudflared_config" "tango" {
   account_id = var.cloudflare_account_id
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.tango.id
 
   config = {
     ingress = [
+      # The login page: only with Cloudflare's sign-in token.
       {
         hostname = local.hostname
+        path     = "^/login"
         service  = "http://localhost:8000"
         origin_request = {
           access = {
@@ -61,6 +64,11 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "tango" {
             aud_tag   = [cloudflare_zero_trust_access_application.tango.aud]
           }
         }
+      },
+      # Every other page: Tango checks its own login cookie.
+      {
+        hostname = local.hostname
+        service  = "http://localhost:8000"
       },
       # Anything else: "not found".
       {
@@ -102,14 +110,16 @@ resource "cloudflare_zero_trust_access_policy" "tango" {
   ]
 }
 
-# The sign-in page in front of the web address.
+# The email-code page in front of Tango's /login page (only that page: Tango
+# keeps people signed in itself after that, for 90 days).
 resource "cloudflare_zero_trust_access_application" "tango" {
   account_id = var.cloudflare_account_id
   name       = "Tango"
   type       = "self_hosted"
-  domain     = local.hostname
+  domain     = "${local.hostname}/login"
 
-  # Stay signed in for a month (the longest Cloudflare allows).
+  # Cloudflare's own sign-in lasts a month (the longest it allows). While it lasts,
+  # signing in again after Tango's 90 days needs no new code.
   session_duration = "730h"
 
   # Go straight to the email-code page.

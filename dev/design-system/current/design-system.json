@@ -109,9 +109,9 @@
  ],
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-24T14:30:00Z",
+  "at": "2026-12-24T15:30:00Z",
   "via": "Claude Code",
-  "note": "ニュース replaces 読解: NHK headline list (category pills, dotted underline for your words, あなたの単語 N pill), a sheet with the first paragraph, word lookup with ＋ 追加 and NHKで続きを読む; tab bar label ニュース."
+  "note": "Splash name (option C): the name question sheet on Home, the name line in 設定's account card, and short sheets raised above the tab bar."
  },
  "layout": "files",
  "libraries": [

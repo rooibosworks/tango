@@ -2,8 +2,9 @@
 
 Checks: only tokens signed by Cloudflare's key, for this app, are accepted; people
 who used Tango on Azure keep their account (found by email); new people get one;
-logout goes to Cloudflare's; an export from Azure loads into tango.db once; saved
-data survives a restart. Usage: python dev/scripts/cloudflaretest.py"""
+after the email code on /login Tango's own 90-day cookie keeps you signed in, and
+can't be faked; logout deletes it and goes to Cloudflare's; an export from Azure
+loads into tango.db once; saved data survives a restart. Usage: python dev/scripts/cloudflaretest.py"""
 import json, os, shutil, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cf_token
@@ -25,7 +26,8 @@ def check(cond, msg):
     print(("PASS " if cond else "FAIL ") + msg)
     if not cond: fails.append(msg)
 
-client = tango.app.test_client()
+# use_cookies=False: each request sends only the cookies a check gives it.
+client = tango.app.test_client(use_cookies=False)
 
 # 1. The export loads into tango.db on first use, then moves to imported/.
 r = client.get("/api/me", headers=cf_token.cf_header("owner@example.com"))
@@ -69,12 +71,45 @@ check(r.status_code == 401, "Azure's old sign-in header is ignored")
 r = client.get("/api/me", headers=cf_token.cf_header("stranger@example.com"))
 check(r.status_code == 403, "an email that isn't invited gets 403")
 
-# 5. Logout goes to Cloudflare's logout.
-r = client.get("/logout", headers=cf_token.cf_header("owner@example.com"))
-check(r.status_code == 302 and r.headers["Location"] == "/cdn-cgi/access/logout", "logout goes to Cloudflare's logout")
-check("tango_login" not in r.headers.get("Set-Cookie", ""), "no 90-day login cookie any more")
+# 5. Tango's own 90-day login cookie (Cloudflare guards only /login).
+def login_cookie(response):
+    """The tango_login cookie a response sets, as "tango_login=…", or ""."""
+    for header in response.headers.getlist("Set-Cookie"):
+        if header.startswith("tango_login="):
+            return header.split(";")[0]
+    return ""
 
-# 6. A new invited person gets a new account, made from their email.
+r = client.get("/login?next=/stats", headers=cf_token.cf_header("owner@example.com"))
+set_cookie = next((h for h in r.headers.getlist("Set-Cookie") if h.startswith("tango_login=")), "")
+check(r.status_code == 302 and r.headers["Location"] == "/stats", "after the email code, /login goes back to the page")
+check("Max-Age=7776000" in set_cookie and "HttpOnly" in set_cookie and "Secure" in set_cookie,
+      f"/login gives a 90-day, script-proof, https-only cookie ({set_cookie[-60:]})")
+cookie = login_cookie(r)
+r = client.get("/api/me", headers={"Cookie": cookie})
+check(r.status_code == 200 and r.get_json().get("id") == "dev-66f171d88474476c", "the cookie alone signs you in (no Cloudflare token)")
+check(login_cookie(r) != "", "each visit renews the cookie (the 90 days start again)")
+r = client.get("/", headers={"Cookie": cookie})
+check(r.status_code == 200, "pages open with the cookie")
+name, value = cookie.split("=", 1)
+tampered = name + "=" + value[:-2] + ("AA" if not value.endswith("AA") else "BB")
+check(client.get("/api/me", headers={"Cookie": tampered}).status_code == 401, "a changed cookie is refused")
+forged = name + "=" + accounts.URLSafeTimedSerializer("not-the-key", salt="tango-login").dumps({"email": "owner@example.com"})
+check(client.get("/api/me", headers={"Cookie": forged}).status_code == 401, "a cookie signed with another key is refused")
+from unittest import mock
+real_time = __import__("time").time
+with mock.patch("itsdangerous.timed.time.time", return_value=real_time() + 91 * 24 * 3600):
+    r = client.get("/api/me", headers={"Cookie": cookie})
+check(r.status_code == 401, "after 90 days without a visit the cookie stops working")
+r = client.get("/login", headers=cf_token.cf_header("stranger@example.com"))
+check(login_cookie(r) == "", "someone not invited gets no cookie")
+
+# 6. Logout deletes the cookie and goes to Cloudflare's logout.
+r = client.get("/logout", headers={"Cookie": cookie})
+check(r.status_code == 302 and r.headers["Location"] == "/cdn-cgi/access/logout", "logout goes to Cloudflare's logout")
+check(any(h.startswith("tango_login=;") and "Expires=Thu, 01 Jan 1970" in h for h in r.headers.getlist("Set-Cookie")),
+      "logout deletes the login cookie")
+
+# 7. A new invited person gets a new account, made from their email.
 accounts.ALLOWED_EMAILS.add("newbie@example.com")
 r = client.get("/api/me", headers=cf_token.cf_header("newbie@example.com"))
 new = r.get_json()
@@ -83,7 +118,20 @@ r = client.get("/api/me", headers=cf_token.cf_header("newbie@example.com"))
 check(r.get_json()["id"] == new["id"], "and the same ID next time")
 check(any(d["id"] == "main" for d in new["decks"]), "a new person gets My vocabulary")
 
-# 7. Saving: a word added, progress saved, both still there after a restart.
+# 7b. The name for the splash: asked once (option C), saved, then greeted with it.
+newbie = cf_token.cf_header("newbie@example.com")
+check(new.get("askName") is True and new.get("givenName") == "", "a new person is asked for a name")
+r = client.post("/api/me/name", json={"name": "  ロブ\n "}, headers=newbie)
+check(r.status_code == 200 and r.get_json()["givenName"] == "ロブ", "the name is saved (spaces and line breaks removed)")
+me_now = client.get("/api/me", headers=newbie).get_json()
+check(me_now["givenName"] == "ロブ" and me_now["askName"] is False, "not asked again; /api/me has the name")
+check('data-name="ロブ"' in client.get("/", headers=newbie).get_data(as_text=True), "the splash greets with the name")
+client.post("/api/me/name", json={"name": ""}, headers=newbie)
+me_now = client.get("/api/me", headers=newbie).get_json()
+check(me_now["givenName"] == "" and me_now["askName"] is False, "スキップ (empty name): no name, and not asked again")
+check(client.post("/api/me/name", json={"name": "x"}).status_code == 401, "saving a name needs signing in")
+
+# 8. Saving: a word added, progress saved, both still there after a restart.
 owner = cf_token.cf_header("owner@example.com")
 r = client.post("/api/decks/main/words", json={"entry": {"word": "猫舌", "reading": "ねこじた", "meaning": "can't take hot food"}}, headers=owner)
 check(r.status_code in (200, 201), "owner adds a word")
@@ -96,7 +144,7 @@ words = [w["word"] for w in accounts.list_words("dev-66f171d88474476c", "main")]
 check("猫舌" in words, "the new word is still there after a restart")
 check(not os.path.exists(STORE + "/tables.json"), "a restart doesn't import again")
 
-# 8. Saving a file only if nobody changed it in between (the "etag" check).
+# 9. Saving a file only if nobody changed it in between (the "etag" check).
 store = accounts.store()
 first = store.blob_put("test/file.json", b'{"n": 1}', "new")
 try:
@@ -110,7 +158,7 @@ except accounts.ConflictError:
     check(True, "an old version is refused")
 check(json.loads(store.blob_get("test/file.json")[0]) == {"n": 2}, "the file has the right contents")
 
-# 9. Import a deck, undo it, export it, delete a deck, delete an account (newbie).
+# 10. Import a deck, undo it, export it, delete a deck, delete an account (newbie).
 newbie = cf_token.cf_header("newbie@example.com")
 incoming = [{"word": "林檎", "reading": "りんご", "meaning": "apple"}, {"word": "蜜柑", "reading": "みかん", "meaning": "mandarin"}]
 r = client.post("/api/decks/main/import/preview", json={"words": incoming}, headers=newbie)
@@ -131,7 +179,7 @@ check(r.status_code == 200 and r.get_json().get("deleted"), "account deleted")
 check(accounts.store().get("users", "user", new["id"]) is None, "the account row is gone")
 check(accounts.store().query("decks", new["id"]) == [], "its decks are gone")
 
-# 10. Health checks.
+# 11. Health checks.
 check(client.get("/api/health").get_json() == {"status": "ok"}, "/api/health answers without signing in")
 h = client.get("/api/health/accounts").get_json()
 check(h.get("storage_ok") and h.get("storage") == "SQLite (tango.db)" and h.get("sign_in"), "/api/health/accounts: SQLite and Cloudflare on")

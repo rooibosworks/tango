@@ -32,7 +32,7 @@ Mac (stays awake, starts everything after a reboot)
 - [ ] **GitHub:** a new **private** repo for backups, and a fine-grained token for only that repo (Contents: Read and write). Note when it expires.
 - [ ] **AI:** Cloudflare Workers AI only (the reading passages were removed, so Azure OpenAI isn't needed).
 - [ ] **Sign-up:** invite-only (a list of emails in Terraform) or open.
-- [ ] **Splash name:** Cloudflare's email code gives only the email. Add a name field in 設定 (mockup first) or drop the name.
+- [x] **Splash name:** done 2026-12-24 (option C): new people are asked once on Home (スキップ is fine); everyone changes it in 設定. People from Azure are asked once too (their first names weren't in the export).
 - [ ] PowerShell on the Mac (`brew install powershell`), so `irm … | iex` works.
 - [ ] Update the iMac to macOS Tahoe 26 (the last macOS for Intel Macs, so it gets security updates the longest).
 
@@ -47,13 +47,13 @@ Mac (stays awake, starts everything after a reboot)
 
 ## 4. Changes in Tango's code (in this repo, before the move)
 
-**Done 2026-12-24:** 1–10 (6: 読解 replaced by ニュース, Azure OpenAI and `azure-identity` removed). **Still to do:** the splash name (Cloudflare gives only the email, so the greeting has no name until 設定 gets a name field; mockup first).
+**Done 2026-12-24:** 1–10 (6: 読解 replaced by ニュース, Azure OpenAI and `azure-identity` removed), and the splash name (option C: asked once on Home, changed in 設定).
 
 1. **SQLite storage** (`tango.db` in the data folder): a `rows` table for the three tables and a `files` table for what Blob held (study logs, undo copies), all as text. Replaces the Azure storage code and the JSON files. The first time, it loads an export found in the same folder (`tables.json` + `blobs/`) and moves it to `imported/`.
 2. **Sign-in from Cloudflare:** cloudflared checks Cloudflare's sign-in token, and Tango checks it again (PyJWT, Cloudflare's public keys) and reads the email from it. Tango finds the account **by email**, so people from Azure keep their old account ID and all their data; new people get an ID made from their email.
-3. **Login and logout:** Tango's login page goes (Cloudflare shows its own). ログアウト → `/cdn-cgi/access/logout`.
-4. **Remove Tango's 90-day cookie:** Cloudflare stops requests before Tango, so it can't help. Cloudflare's session is set to the maximum, 1 month.
-5. **Expired session while the app is open:** requests then fail instead of saying "not signed in". `accounts.js` asks once more without following the redirect: a redirect means "signed out", so it opens the sign-in for the whole app; otherwise it's offline as before.
+3. **Login and logout:** Cloudflare's email code guards only `/login`. ログアウト deletes Tango's cookie and goes to `/cdn-cgi/access/logout`.
+4. **Keep Tango's 90-day cookie** (owner's choice, 2026-12-24; Cloudflare allows at most a month): after the email code, `/login` gives a signed `tango_login` cookie holding the email; every other page checks it, and each visit renews it. Cloudflare's own session (1 month) means signing in again within a month needs no new code.
+5. **Expired sign-in while the app is open:** Tango answers "not signed in" (401) as before, and the app opens `/login`.
 6. **Remove 読解 (AI reading passages)** and Azure OpenAI. Done 2026-12-24: the tab is now ニュース (NHK headlines, option A, from `news.web.nhk/n-data/conf/na/rss/catN.xml`); `/reading` sends old bookmarks to `/news`.
 7. **Remove the Azure libraries;** `visits.json` becomes a local file.
 8. **A health page** (`/api/health`, which already existed) so the setup script, the updater and the alert ping can check Tango is running.
@@ -115,7 +115,7 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 **Cloudflare** (provider `cloudflare/cloudflare`):
 - a tunnel and its route: `tango.<domain>` → Tango inside the container
 - the DNS record for that address
-- an Access app for that address: sign-in by email code, allowed emails, session 1 month, cloudflared checks the token
+- an Access app for `/login` on that address: sign-in by email code, allowed emails, session 1 month; cloudflared checks the token on `/login`, Tango's 90-day cookie covers the rest
 - the email-code sign-in itself; if the account already has one, `2-install-tango.ps1` adopts it (Cloudflare allows only one)
 
 ## 8. Moving day

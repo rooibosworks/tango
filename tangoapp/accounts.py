@@ -3,10 +3,11 @@
 Turned on with ACCOUNTS_ENABLED=true. Without it, Tango works exactly as before
 (one person, decks read from GitHub or local JSON files).
 
-Who you are comes from Cloudflare Access, which signs people in with a code sent
-to their email before a request ever reaches Tango. Cloudflare adds a signed
-token (Cf-Access-Jwt-Assertion) to every request; Tango checks the signature and
-reads the email from it, so the browser can never choose who it is.
+Who you are: Cloudflare Access guards the /login page with a code sent to your
+email, and adds a signed token (Cf-Access-Jwt-Assertion) to that request. Tango
+checks the signature, reads the email, and gives the browser its own login
+cookie for 90 days (Cloudflare allows at most a month). Every other page checks
+that cookie. Both are signed, so the browser can never choose who it is.
 
 Where data lives: one SQLite file, tango.db, in the data folder (ACCOUNTS_LOCAL_DIR).
   * Decks and words, in three "tables" (kept from the Azure days):
@@ -32,6 +33,7 @@ from functools import wraps
 from pathlib import Path
 from urllib.parse import quote
 
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 from flask import (
     Blueprint,
     Response,
@@ -84,10 +86,10 @@ _lock = threading.RLock()
 
 
 # --------------------------------------------------------------------------- who is signed in
-# Cloudflare Access signs people in before a request reaches Tango, and stays
-# signed in for a month. It then adds a signed token to every request. Tango
-# checks that Cloudflare really signed it, for this app, and reads the email.
-# (cloudflared in the container checks it too; checking twice costs nothing.)
+# Cloudflare Access asks for the email code on /login only, then adds a signed
+# token to that request. Tango checks that Cloudflare really signed it, for this
+# app, and reads the email. (cloudflared in the container checks it too.)
+# Everywhere else Tango reads its own 90-day login cookie (see below).
 
 _cloudflare_keys = None
 
@@ -95,17 +97,22 @@ _cloudflare_keys = None
 def current_user():
     """The signed-in person as {"id", "email", "given_name"}, or None.
 
-    given_name is the first name saved on the account ("" when it has none)."""
+    given_name is the name the person gave Tango for the splash ("" when none)."""
     if "tango_user" in g:
         return g.tango_user
     user = None
     if _cloudflare_sign_in_on():
-        email = _email_from_cloudflare()
+        # Tango's own cookie on every page; Cloudflare's token on /login.
+        email = _email_from_login_cookie() or _email_from_cloudflare()
         if email:
             user = _user_for_email(email)
     elif DEV_USER_EMAIL:
         user = {"id": "dev-" + hashlib.sha1(DEV_USER_EMAIL.encode()).hexdigest()[:16], "email": DEV_USER_EMAIL,
                 "given_name": _clean_name(os.getenv("DEV_USER_GIVEN_NAME", ""))}
+        # A name saved in Tango (asked on Home, changed in 設定) wins.
+        row = store().get("users", "user", user["id"])
+        if row and row.get("name_asked"):
+            user["given_name"] = _clean_name(row.get("given_name"))
     g.tango_user = user
     return user
 
@@ -142,6 +149,68 @@ def _user_for_email(email):
         if str(row.get("email") or "").strip().lower() == email:
             return {"id": row["RowKey"], "email": email, "given_name": _clean_name(row.get("given_name"))}
     return {"id": "cf-" + hashlib.sha1(email.encode("utf-8")).hexdigest()[:16], "email": email, "given_name": ""}
+
+
+# --------------------------------------------------------------------------- staying signed in
+# After Cloudflare's email code, Tango gives the browser its own login cookie,
+# signed so nobody can fake or change it. It holds only the email. Each visit
+# starts the 90 days again; logging out deletes it.
+
+LOGIN_COOKIE = "tango_login"
+LOGIN_DAYS = 90
+_login_signer = None
+
+
+def _get_login_signer():
+    """The tool that signs and checks the cookie. Its secret key is made once and
+    kept in tango.db, so every restart uses the same key."""
+    global _login_signer
+    if _login_signer is None:
+        key_file = "app/login-cookie-key.txt"
+        key, _ = store().blob_get(key_file)
+        if key is None:
+            try:
+                store().blob_put(key_file, secrets.token_hex(32).encode("utf-8"), "new")
+            except ConflictError:
+                pass  # another request made the key at the same moment; use that one
+            key, _ = store().blob_get(key_file)
+        _login_signer = URLSafeTimedSerializer(key.decode("utf-8"), salt="tango-login")
+    return _login_signer
+
+
+def _email_from_login_cookie():
+    """The email in Tango's login cookie, or "" if there is none, or it's too old, or it was changed."""
+    value = request.cookies.get(LOGIN_COOKIE)
+    if not value:
+        return ""
+    try:
+        saved = _get_login_signer().loads(value, max_age=LOGIN_DAYS * 24 * 60 * 60)
+    except BadSignature:  # changed by hand, signed with another key, or too old
+        return ""
+    except Exception:  # storage not reachable: act as signed out rather than crash
+        current_app.logger.exception("Could not check the login cookie")
+        return ""
+    return str(saved.get("email") or "").strip().lower() if isinstance(saved, dict) else ""
+
+
+def remember_login(response):
+    """after_request: give (or renew) the login cookie to anyone signed in and allowed."""
+    if not ACCOUNTS_ENABLED or not _cloudflare_sign_in_on():
+        return response
+    if request.path == "/logout":  # logging out deletes the cookie; don't put it back
+        return response
+    user = g.get("tango_user")
+    if not user or not is_allowed(user):
+        return response
+    try:
+        value = _get_login_signer().dumps({"email": user["email"]})
+    except Exception:  # storage not reachable: skip it this time
+        current_app.logger.exception("Could not make the login cookie")
+        return response
+    # httponly: page scripts can't read it. secure: only sent over https.
+    response.set_cookie(LOGIN_COOKIE, value, max_age=LOGIN_DAYS * 24 * 60 * 60,
+                        httponly=True, secure=True, samesite="Lax")
+    return response
 
 
 def _clean_name(value):
@@ -585,8 +654,8 @@ def _deck_or_404(user, deck_id):
 def login_page():
     if ACCOUNTS_ENABLED and current_user() and is_allowed(current_user()):
         return redirect(_safe_next(request.args.get("next")))
-    # Cloudflare shows its email-code page whenever someone isn't signed in, so the
-    # button only has to open the page again. (Reached when sign-in didn't work.)
+    # Cloudflare shows its email-code page in front of /login, so the button only
+    # has to open this page again. (Reached when sign-in didn't work.)
     next_path = _safe_next(request.args.get("next"))
     return render_template("login.html", login_url=next_path)
 
@@ -611,10 +680,11 @@ def not_invited_page():
 
 @bp.route("/logout")
 def logout():
-    # Sign out of Cloudflare: its next visit asks for a new email code.
-    if _cloudflare_sign_in_on():
-        return redirect("/cdn-cgi/access/logout")
-    return redirect("/login")
+    # Delete Tango's login cookie and sign out of Cloudflare, so the next
+    # sign-in asks for a new email code.
+    response = redirect("/cdn-cgi/access/logout" if _cloudflare_sign_in_on() else "/login")
+    response.delete_cookie(LOGIN_COOKIE)
+    return response
 
 
 def _safe_next(value):
@@ -633,7 +703,7 @@ def api_me():
         return jsonify({"accounts": True, "signedIn": False}), 401
     if not is_allowed(user):
         return jsonify({"accounts": True, "signedIn": True, "allowed": False, "email": user["email"]}), 403
-    ensure_user(user)
+    row = ensure_user(user)
     return jsonify({
         "accounts": True,
         "signedIn": True,
@@ -641,9 +711,25 @@ def api_me():
         "id": user["id"],
         "email": user["email"],
         "givenName": user.get("given_name", ""),
+        # Home asks once what to call you (unless you already have a name).
+        "askName": not row.get("name_asked") and not user.get("given_name"),
         "owner": is_owner(user),
         "decks": list_decks(user["id"], with_counts=True),
     })
+
+
+@bp.route("/api/me/name", methods=["POST"])
+@login_required
+def api_me_name(user):
+    """Save the name the splash greets you with ("" = no name, as after スキップ)."""
+    name = _clean_name((request.get_json(silent=True) or {}).get("name"))
+    with _lock:
+        row = ensure_user(user)
+        row["given_name"] = name
+        row["name_asked"] = True   # don't ask on Home again
+        store().upsert_many("users", [row])
+    user["given_name"] = name
+    return jsonify({"givenName": name})
 
 
 @bp.route("/api/health/accounts")
@@ -990,6 +1076,7 @@ def init_app(app, legacy_reader):
     _legacy_reader = legacy_reader
     app.register_blueprint(bp)
     app.before_request(gate)
+    app.after_request(remember_login)
 
     # Every page template can use accounts_enabled and given_name (for the splash greeting).
     @app.context_processor

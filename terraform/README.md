@@ -9,7 +9,7 @@ Don't run them by hand: `mac/2-install-tango.ps1` runs them with the right setti
 | `versions.tf` | which add-ons Terraform needs (Incus, Cloudflare, random) |
 | `variables.tf` | the questions: domain, emails, tokens (answered by `2-install-tango.ps1`) |
 | `incus.tf` | the `tango-data` volume (daily snapshots, kept 7 days) and the `tango` container (Debian 13, starts with Incus) |
-| `cloudflare.tf` | the tunnel, the web address, and the email-code sign-in in front of it (1 month) |
+| `cloudflare.tf` | the tunnel, the web address, and the email-code sign-in in front of `/login` (Tango keeps people signed in for 90 days after it) |
 | `outputs.tf` | prints the address at the end |
 | `container/` | the files copied into the container (below) |
 
