@@ -79,7 +79,7 @@ The code is written for a beginner programmer: plain and readable over clever or
 
 ## Prompts and handover
 
-`PROMPTS.md` has one line for every request made to Claude and what it did. `HANDOVER.md` says where things stand, for whoever picks up the work next. Test scripts, mockups and builders are in `dev/` (never deployed).
+`PROMPTS.md` has one line for every request made to Claude and what it did. `MIGRATION.md` is the plan for moving Tango off Azure to a Mac. `HANDOVER.md` says where things stand, for whoever picks up the work next. Test scripts, mockups and builders are in `dev/` (never deployed).
 
 ## Learnings
 

@@ -1,0 +1,121 @@
+# Moving Tango off Azure (plan)
+
+Planning only: nothing here is built yet. Tango moves from Azure to the owner's Mac, behind Cloudflare.
+
+## 1. What it will look like
+
+```
+iPhone ──► Cloudflare (email code sign-in) ──► tunnel ──┐
+                                                         ▼
+Mac (stays awake, starts everything after a reboot)
+└─ Colima: a small Linux VM, started at login
+   └─ Incus
+      ├─ container "tango" (Debian, starts with Incus)
+      │   ├─ Tango (gunicorn)            the app, as a background service
+      │   ├─ cloudflared                 the tunnel; only connects outwards, no ports opened
+      │   ├─ updater (every minute)      main changed on GitHub? download it, restart Tango
+      │   └─ backup (daily)              data as text → private GitHub repo
+      └─ volume "tango-data"             tango.db (SQLite); kept apart from the container
+```
+
+- **Why a VM:** Incus only runs on Linux. On a Mac it runs inside a small Linux VM. Colima makes one with Incus already in it (`colima start --runtime incus`). Colima passes Incus's connection through to the Mac and sets up the `incus` command there, so `incus` and `terraform` on the Mac talk to it. Tango is a container, not a VM, so any Apple silicon Mac works (Incus VMs inside Colima need an M3 or newer).
+- **Everything is code in this repo:** the setup scripts, the Terraform files and the container's setup. Secrets and Terraform's state file stay on the Mac only (`~/.tango/`), never in git.
+
+## 2. Before you start (decisions and accounts)
+
+- [ ] **Which Mac:** a desktop Mac (mini, Studio) is best. A MacBook sleeps when the lid closes unless it's on power with an external display.
+- [ ] **FileVault:** with FileVault on, after a reboot or power cut the Mac waits at the password screen and **nothing starts until someone logs in**. Either turn FileVault off and turn on automatic login, or accept that Tango is down until you log in.
+- [ ] **Domain** bought at Cloudflare (for example `tango.komorebi.dev`).
+- [ ] **Cloudflare:** Zero Trust turned on (free plan), one API token for Terraform (tunnel, DNS, Access).
+- [ ] **GitHub:** a new **private** repo for backups, and a token that can only write to it.
+- [ ] **AI:** Cloudflare Workers AI only (the reading passages are being removed, so Azure OpenAI isn't needed).
+- [ ] **Sign-up:** invite-only (a list of emails in Terraform) or open.
+- [ ] **Splash name:** Cloudflare's email code gives only the email. Add a name field in 設定 (mockup first) or drop the name.
+- [ ] PowerShell on the Mac (`brew install powershell`), so `irm … | iex` works.
+
+## 3. Get everything out of Azure (do this first, while Azure still works)
+
+- [ ] Make the subscription active again (pay-as-you-go) if it was disabled.
+- [ ] `az login`, then `python dev/scripts/export_azure.py`. Check the counts it prints. Copy the `tango-export-<date>/` folder to two places.
+- [ ] Write down the app settings (`az webapp config appsettings list -n tangoapp-d3c0 -g tango-d3c0`): owner email, allowed emails, sign-up mode, GitHub repo and paths.
+- [ ] Secrets: make **new** ones (Cloudflare AI token, GitHub token) instead of copying them out of Key Vault, then revoke the old ones after the move.
+- [ ] First names: export the users from External ID (Entra admin center → Users → Download) if the splash should keep greeting people by name.
+- [ ] Ask everyone to open Tango once while online before the move, so their study log is synced to their account. Things kept only on the phone (mascot, goal, sounds) belong to the old web address and don't come along.
+
+## 4. Changes in Tango's code (in this repo, before the move)
+
+1. **SQLite storage** (`tango.db`): the three tables plus a table for the files Blob held (study logs, deck backups, undo). Replaces the Azure storage code. An import step reads the export folder.
+2. **Sign-in from Cloudflare:** cloudflared checks Cloudflare's sign-in token; Tango reads the email from it and finds the account **by email** (Azure's account IDs don't carry over).
+3. **Login and logout:** Tango's login page goes (Cloudflare shows its own). ログアウト → `/cdn-cgi/access/logout`.
+4. **Remove Tango's 90-day cookie:** Cloudflare stops requests before Tango, so it can't help. Cloudflare's session is set to the maximum, 1 month.
+5. **Expired session while the app is open:** requests then fail instead of saying "not signed in"; Tango must notice and reopen the sign-in.
+6. **Remove 読解 (AI reading passages)** and Azure OpenAI. The tab stays for ニュース (NHK headlines, option A), built after the move.
+7. **Remove the Azure libraries;** `visits.json` becomes a local file.
+8. **A health page** (`/health`) so the setup script and the updater can check Tango is running.
+9. **Deploys:** delete the GitHub Actions Azure workflow; the container's updater takes over.
+10. Tests for all of the above; docs: README, CLAUDE.md (Bicep and deploy rules), LEARNINGS, HANDOVER; `bicep/` replaced by `terraform/`.
+
+## 5. Script 1: set up the Mac (`irm …/setup-mac.ps1 | iex`)
+
+One command, safe to run again (it only changes what's missing):
+
+1. Checks it's a Mac with Apple silicon, Homebrew and PowerShell.
+2. Installs what's missing: `colima`, `incus` (the client), `terraform`, `git`.
+3. Asks once for the secrets (Cloudflare token and account, domain, backup token, owner email) and keeps them in the **macOS Keychain**.
+4. Starts Colima with Incus (2 CPUs, 2 GB memory, 30 GB disk) and adds a **login item** (launchd) that starts it after every reboot.
+5. Adds a second login item that keeps the Mac awake **while the VM runs** (`caffeinate -i -s -w <VM process>`).
+6. Downloads or updates this repo into `~/tango`.
+7. Runs Terraform (`terraform/`, state in `~/.tango/`), which creates everything in section 7.
+8. On first run, with `-Import <export folder>`: copies the export into the container and loads it into `tango.db`.
+9. Checks it works: Tango answers inside the container, the tunnel says connected, the address shows Cloudflare's sign-in page.
+
+`irm … | iex` runs whatever is on `main`, so only run it from this repo. The script never contains secrets.
+
+## 6. Script 2: power settings (`irm …/mac-power.ps1 | iex`)
+
+Asks for your Mac password once (`sudo`), then:
+
+| Setting | Value | Why |
+|---|---|---|
+| `pmset -a sleep 0` | never sleep | Tango must keep answering |
+| `pmset -a powernap 0` | Power Nap off | no half-asleep state |
+| `pmset -a standby 0`, `disksleep 0` | off | no deep sleep, disks stay on |
+| `pmset -a displaysleep 10` | display sleeps after 10 min | saves power, doesn't stop Tango |
+| `pmset -c autorestart 1` | start after a power cut | desktop Macs. Some Apple silicon Mac minis ignore it: test it once by pulling the plug |
+| `pmset -a womp 1` | wake for network | a second safety net only; unreliable on Apple silicon, so staying awake is what counts |
+
+It prints `pmset -g` and `pmset -g assertions` afterwards, so you can see the settings and that the keep-awake from script 1 is active. Automatic login and FileVault can't be changed safely by a script: System Settings → Users & Groups → automatic login (needs FileVault off).
+
+## 7. What Terraform creates
+
+**Incus** (provider `lxc/incus`):
+- volume `tango-data` with daily snapshots, kept 7 days
+- container `tango` (Debian 12), set to start with Incus, 1 CPU and 1 GB memory
+- its setup (cloud-init): Python, git, cloudflared, Tango from GitHub, the services and timers in section 1, the secrets file (readable only by Tango)
+
+**Cloudflare** (provider `cloudflare/cloudflare`):
+- a tunnel and its route: `tango.<domain>` → Tango inside the container
+- the DNS record for that address
+- an Access app for that address: sign-in by email code, allowed emails, session 1 month, cloudflared checks the token
+
+## 8. Moving day
+
+1. Run script 2, then script 1 with a fresh export: everything is set up and tested on the new address while Azure still runs.
+2. Try it on your iPhone: sign in with the email code, study, check 記録.
+3. **Freeze:** stop the Azure web app. Run the export once more and import it (so nothing written since is lost).
+4. Add the new address to the Home Screen and delete the old Home Screen app. Tell the other users the new address.
+
+## 9. After the move
+
+- [ ] Keep Azure (stopped) for 1–2 weeks, then delete the resource group (`az group delete -n tango-d3c0`), the External ID tenant and app registration, and purge the Key Vault.
+- [ ] Remove the `AZURE_*` secrets from GitHub and the federated credential.
+- [ ] Revoke the old Cloudflare and GitHub tokens.
+- [ ] Try one restore from the GitHub backup (and from MEGA, if added).
+- [ ] Build ニュース (option A).
+
+## 10. What can go wrong
+
+- **The Mac is off, asleep, or has no internet:** Tango is down. Phones still study decks they've opened before; syncing and AI wait.
+- **macOS updates reboot the Mac:** fine with automatic login; stuck at the password screen with FileVault.
+- **The disk dies:** snapshots are on the same disk, so the daily GitHub backup (and MEGA) is what saves you.
+- **Claude can't reach the Mac from a cloud session:** for logs and checks, connect the Mac with Remote Control, or run Claude Code on it.
