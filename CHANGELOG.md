@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Note: export the database before the subscription cancels
+- **Idea:** Tango's words got stuck in a cancelled Azure for Students subscription.
+- **Asked for:** a note about how important it is to export Cosmos DB in case the subscription cancels.
+- **Changed:** a warning at the top of `LEARNINGS.md` section 1 (export regularly, give yourself a data read role while it works, keep a copy outside the cloud) and in `bicep/README.md`; an offline deck export idea parked in `HANDOVER.md`.
+
+---
+
 ## 2026-12-24 · Azure export tries to read even when the subscription is read-only
 - **Idea:** a cancelled subscription refuses the export's first step (adding read access), but reading might still work.
 - **Asked for:** a way to at least export the Cosmos DB contents (Cloud Shell signs in as the same account, so it can't do more).

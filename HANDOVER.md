@@ -67,6 +67,7 @@ All are in `CLAUDE.md`. The ones that bit before:
 - **Azure credits ran out (2026-12-24).** Get the data out first: make sure the subscription is active (pay-as-you-go if it was disabled), then on the iMac run `mac/0-install-tools.sh` and `bash ~/tango/mac/export-from-azure.sh` (it installs its own Python and Azure tool, signs in and exports). It writes `tango-export-<date>/`; copy that folder somewhere safe. Then decide the four questions under "Move off Azure" below.
 
 ## Ideas parked (not asked to build)
+- **Deck export that works offline:** the old app's ⋯ → export asks the server (`/api/decks/<id>/export`), so it fails when the server is down, even though the phone has the words saved. Building the JSON from the phone's saved copy would make it a real emergency backup (owner asked 2026-12-24 during the Azure lock-out).
 
 - **Always On** (free on B1): on by hand since 2026-12-12; `flask.bicep` still says `false`, so the next `setup-accounts.ps1` run turns it off. Offer to change the Bicep to `true`.
 - **Pictures in hints:** emoji in the hint text + a live Wikipedia picture lookup, nothing stored. Owner doesn't want to keep or maintain pictures.

@@ -140,6 +140,8 @@ az webapp config show -n tangoapp-d3c0 -g tango-d3c0 --query alwaysOn
 
 ## Copy all data out of Azure
 
+> **Do this before the credit runs out.** Azure for Students cancels itself when the credit is used up, and a cancelled subscription is read-only: the export's first step (giving you read access to Cosmos and Blob storage) is then refused, and nothing else can read the data, since keys are switched off. Moving resources or transferring billing also needs an active subscription. See `LEARNINGS.md` section 1.
+
 Before deleting anything (or when the credits run out), copy every account, deck, word and study log to your computer. The subscription must be active. On the Mac, after `mac/0-install-tools.sh`:
 
 ```bash
