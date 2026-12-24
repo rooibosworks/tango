@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Back up the words from the iPhone
+- **Idea:** the Azure subscription is cancelled, so the export can't give itself read access; the iPhone's Home Screen app keeps copies of the word lists for offline use.
+- **Asked for:** another way to get the database data.
+- **Changed:** new `dev/scripts/phone-backup.js`, pasted into Safari's Web Inspector on the Mac: it reads every saved deck word list and Tango's phone storage into one JSON file, without changing anything. Steps in `MIGRATION.md` section 3.
+
+---
+
 ## 2026-12-24 · Azure export: sign in with a code
 - **Idea:** the browser sign-in on the iMac failed with "AADSTS900144: … client_id".
 - **Asked for:** (the error).

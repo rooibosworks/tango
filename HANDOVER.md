@@ -63,6 +63,7 @@ All are in `CLAUDE.md`. The ones that bit before:
 
 - **GitHub → Azure deploys were broken (2026-12-24)** (AADSTS700213: no federated credential matches the new subject format `repo:rooibosworks@…/tango@…`), and the workflow was then removed with the code changes for the Mac. Azure keeps running the last deployed version.
 
+- **Azure for Students is cancelled (2026-12-24), so the export can't run:** the subscription is read-only and Cosmos only lets the web app read (Entra only, no keys). Waiting on the owner: an Azure billing support request to reactivate it, and a read-only backup of the iPhone's saved copies with `dev/scripts/phone-backup.js` (→ `~/tango-phone-backup.json`; a converter to the export layout is still to write once the file exists). Fallback: `db.json` (988 words, 2026-12-08).
 - **Azure credits ran out (2026-12-24).** Get the data out first: make sure the subscription is active (pay-as-you-go if it was disabled), then on the iMac run `mac/0-install-tools.sh` and `bash ~/tango/mac/export-from-azure.sh` (it installs its own Python and Azure tool, signs in and exports). It writes `tango-export-<date>/`; copy that folder somewhere safe. Then decide the four questions under "Move off Azure" below.
 
 ## Ideas parked (not asked to build)
