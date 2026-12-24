@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Azure export on the Intel iMac: ready-made libraries only
+- **Idea:** the export failed on the iMac: `bcrypt` 5.1 has no Intel Mac build, and building it needs Rust.
+- **Asked for:** (the error) `Failed to build bcrypt==5.1.0`.
+- **Changed:** `export-from-azure.sh` installs only libraries that come ready-made for the Mac (`--only-binary`), which picks slightly older versions on Intel; it also updates `~/tango` first, so later fixes arrive without another step.
+
+---
+
 ## 2026-12-24 · Mac setup without Homebrew on Intel
 - **Idea:** on the Intel iMac, Homebrew's PowerShell and Azure tool didn't work: Homebrew has no ready-made Intel versions any more.
 - **Asked for:** install PowerShell (and git) from a script too; use the makers' downloads on the Intel iMac, but keep Homebrew for other Macs.

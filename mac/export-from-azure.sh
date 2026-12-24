@@ -34,6 +34,9 @@ if [ ! -f "$REPO_DIR/dev/scripts/export_azure.py" ]; then
     exit 1
 fi
 
+# Get the newest version of Tango's repo (and of this script's helpers).
+git -C "$REPO_DIR" pull --quiet --ff-only || echo "Couldn't update $REPO_DIR. Using it as it is."
+
 # 1. Python and the Azure tool, in ~/tango-export-env
 step "Python and the Azure tool (in $ENV_DIR)"
 if use_homebrew; then
@@ -50,7 +53,11 @@ else
             | tar -xz -C "$ENV_DIR/uv" --strip-components 1
     fi
     [ -x "$PY_DIR/bin/python" ] || "$ENV_DIR/uv/uv" venv --quiet --python 3.13 "$PY_DIR"
-    "$ENV_DIR/uv/uv" pip install --quiet --python "$PY_DIR/bin/python" azure-cli azure-identity azure-data-tables azure-storage-blob requests
+    # --only-binary: take the newest versions that come ready-made for this Mac. Some
+    # libraries (bcrypt, cryptography) stopped making Intel Mac builds, and building
+    # them here would need Rust.
+    "$ENV_DIR/uv/uv" pip install --quiet --only-binary :all: --python "$PY_DIR/bin/python" \
+        azure-cli azure-identity azure-data-tables azure-storage-blob requests
 fi
 # The export script finds az through PATH.
 export PATH="$PY_DIR/bin:$PATH"

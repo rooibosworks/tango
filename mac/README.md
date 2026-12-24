@@ -6,7 +6,7 @@ Run them on the Mac in this order. The full plan is in `MIGRATION.md`.
 
 0. **`0-install-tools.sh`** — in **Terminal** (PowerShell isn't there yet). Apple's command-line tools (git), PowerShell, and a copy of Tango in `~/tango`. Safe to run again.
    `bash -c "$(curl -fsSL https://raw.githubusercontent.com/komorebidev/tango/main/mac/0-install-tools.sh)"`
-1. **`export-from-azure.sh`** — once, in Terminal, while Azure still works. Installs its own Python and Azure tool in `~/tango-export-env`, opens the Azure sign-in in your browser, and writes `~/tango-export-<date>/`. Delete `~/tango-export-env` once the export is safe.
+1. **`export-from-azure.sh`** — once, in Terminal, while Azure still works. Updates `~/tango`, installs its own Python and Azure tool in `~/tango-export-env` (on Intel Macs only versions that come ready-made, since some libraries stopped making Intel builds), opens the Azure sign-in in your browser, and writes `~/tango-export-<date>/`. Delete `~/tango-export-env` once the export is safe.
    `bash ~/tango/mac/export-from-azure.sh`
 2. **`1-prepare-mac.ps1`** — never sleep, no Power Nap, start again after a power cut (the display may still sleep); turns FileVault off and helps you turn on automatic login; turns on Screen Sharing (VNC, for use at home only). `-Undo` puts it all back.
    `pwsh ~/tango/mac/1-prepare-mac.ps1`
