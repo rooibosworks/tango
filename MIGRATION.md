@@ -39,7 +39,7 @@ Mac (stays awake, starts everything after a reboot)
 ## 3. Get everything out of Azure (do this first, while Azure still works)
 
 - [ ] Make the subscription active again (pay-as-you-go) if it was disabled.
-- [ ] `az login`, then `python dev/scripts/export_azure.py`. Check the counts it prints. Copy the `tango-export-<date>/` folder to two places.
+- [ ] `az login`, then run `dev/scripts/export_azure.py` (the exact commands are at the top of the script; it needs its own Python with the Azure libraries, since Tango no longer has them). Check the counts it prints. Copy the `tango-export-<date>/` folder to two places.
 - [ ] Write down the app settings (`az webapp config appsettings list -n tangoapp-d3c0 -g tango-d3c0`): owner email, allowed emails, sign-up mode, GitHub repo and paths.
 - [ ] Secrets: make **new** ones (Cloudflare AI token, GitHub token) instead of copying them out of Key Vault, then revoke the old ones after the move.
 - [ ] First names: export the users from External ID (Entra admin center → Users → Download) if the splash should keep greeting people by name.
@@ -131,7 +131,6 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 - [ ] Remove the `AZURE_*` secrets from GitHub and the federated credential.
 - [ ] Revoke the old Cloudflare and GitHub tokens.
 - [ ] Try one restore from the GitHub backup (and from MEGA, if added).
-- [ ] Build ニュース (option A).
 
 ## 10. What can go wrong
 

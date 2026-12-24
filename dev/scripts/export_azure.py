@@ -4,16 +4,18 @@ What it copies:
   - the Cosmos DB tables users, decks and words (every account, deck and word)
   - every file in Blob storage (study logs, deck backups, undo files, visits.json)
 
-What you get: a folder tango-export-<date>/ with tables.json and blobs/.
-That is exactly the format of Tango's file storage (LocalStore in accounts.py),
-so Tango can run straight from it later (ACCOUNTS_LOCAL_DIR=<that folder>).
+What you get: a folder tango-export-<date>/ (in the folder you run it from) with
+tables.json and blobs/. Tango on the Mac loads it into its SQLite file (tango.db)
+the first time it starts with it (SqliteStore in accounts.py; 2-install-tango.ps1 -Import).
 Nothing in Azure is changed except one thing: you are given permission to READ
 the data (until now only the web app itself could).
 
-How to run it, on your own computer:
-  1. az login                                   (sign in with the account that owns the subscription)
-  2. pip install -r tangoapp/requirements.txt   (once)
-  3. python dev/scripts/export_azure.py
+How to run it, on your own computer (on the Mac: brew install azure-cli python first):
+  1. az login        (sign in with the account that owns the subscription)
+  2. Once, a separate Python with the Azure libraries (Tango itself no longer needs them):
+       python3 -m venv ~/tango-export-env
+       ~/tango-export-env/bin/pip install azure-identity azure-data-tables azure-storage-blob requests
+  3. cd ~ && ~/tango-export-env/bin/python ~/tango/dev/scripts/export_azure.py
 
 The subscription must still be active. If it was disabled when the credits ran
 out, switch it to pay-as-you-go first (Azure portal → Subscriptions), run this,

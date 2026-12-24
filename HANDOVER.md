@@ -63,7 +63,7 @@ All are in `CLAUDE.md`. The ones that bit before:
 
 - **GitHub → Azure deploys were broken (2026-12-24)** (AADSTS700213: no federated credential matches the new subject format `repo:rooibosworks@…/tango@…`), and the workflow was then removed with the code changes for the Mac. Azure keeps running the last deployed version.
 
-- **Azure credits ran out (2026-12-24).** Get the data out first: make sure the subscription is active (pay-as-you-go if it was disabled), then `az login` and `python dev/scripts/export_azure.py` on your own computer. It writes `tango-export-<date>/`; copy that folder somewhere safe. Then decide the four questions under "Move off Azure" below.
+- **Azure credits ran out (2026-12-24).** Get the data out first: make sure the subscription is active (pay-as-you-go if it was disabled), then `az login` and `dev/scripts/export_azure.py` (commands at its top; it needs its own Python with the Azure libraries) on your own computer. It writes `tango-export-<date>/`; copy that folder somewhere safe. Then decide the four questions under "Move off Azure" below.
 
 ## Ideas parked (not asked to build)
 

@@ -144,11 +144,12 @@ Before deleting anything (or when the credits run out), copy every account, deck
 
 ```powershell
 az login
-pip install -r tangoapp/requirements.txt
-python dev/scripts/export_azure.py
+python3 -m venv ~/tango-export-env
+~/tango-export-env/bin/pip install azure-identity azure-data-tables azure-storage-blob requests
+cd ~; ~/tango-export-env/bin/python ~/tango/dev/scripts/export_azure.py
 ```
 
-It gives you read access, then writes `tango-export-<date>/` (`tables.json` + `blobs/`). Tango can run from that folder with its file storage.
+It gives you read access, then writes `tango-export-<date>/` (`tables.json` + `blobs/`). Tango on the Mac loads that folder into its SQLite file the first time (`mac/2-install-tango.ps1 -Import`). Tango itself no longer has the Azure libraries, so the export uses its own Python (`~/tango-export-env`).
 
 ## Cleanup
 
