@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · What to make at Cloudflare and GitHub first
+- **Idea:** the scripts need tokens the owner makes by hand.
+- **Asked for:** what Cloudflare keys are needed.
+- **Changed:** no change to the app. `MIGRATION.md`'s checklist now lists the Cloudflare account ID, both API tokens and the GitHub backup token.
+
+---
+
 ## 2026-12-24 · Scripts to run Tango on the iMac
 - **Idea:** move Tango off Azure to the owner's iMac (Colima + Incus, Cloudflare tunnel and email-code sign-in), set up with one command.
 - **Asked for:** the two `irm` scripts and the Terraform files; Screen Sharing in the power script; names that say what the scripts do.
