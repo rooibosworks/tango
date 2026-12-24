@@ -23,7 +23,7 @@ Mac (stays awake, starts everything after a reboot)
 
 ## 2. Before you start (decisions and accounts)
 
-- [x] **Which Mac:** the 2020 iMac (Intel). A desktop, so no lid or battery to worry about.
+- [x] **Which Mac:** the 2020 iMac (Intel). A desktop, so no lid or battery to worry about. It has 8 GB of memory: enough, because Tango uses about 100–200 MB. The Colima VM gets 2 GB (the container up to 1 GB), and macOS keeps the other 6 GB.
 - [x] **FileVault:** it's on now. With it on, after a reboot or power cut the Mac waits at the password screen and **nothing starts until someone logs in**. The owner decided: script 2 checks for it and turns it off, then turns on automatic login (section 6).
 - [ ] **Domain** bought at Cloudflare (for example `tango.komorebi.dev`).
 - [ ] **Cloudflare:** Zero Trust turned on (free plan), one API token for Terraform (tunnel, DNS, Access).
