@@ -32,5 +32,5 @@ House rules from the owner. Follow them on every request.
 - Before committing, restore `tangoapp/__pycache__/` and `tangoapp/visits.json` (`git checkout -- …`).
 - `bicep/main.bicep`, `bicep/blob.bicep` and `bicep/README.md` use CRLF line endings. Keep them that way.
 - Root `*.md` and `*.json` changes, and anything in `dev/`, `mac/` or `terraform/`, don't trigger a deploy. Everything else deploys the app through GitHub Actions.
-- `mac/` and `terraform/` set up the Mac that will run Tango (`MIGRATION.md`). Only the owner runs them, with `mac/setup-mac.ps1` and `mac/mac-power.ps1` on the Mac. Never run Terraform any other way.
+- `mac/` and `terraform/` set up the Mac that will run Tango (`MIGRATION.md`). Only the owner runs them, with `mac/2-install-tango.ps1` and `mac/1-prepare-mac.ps1` on the Mac. Never run Terraform any other way.
 - Bicep and Azure settings are deployed only by `bicep/setup-accounts.ps1`, which the owner runs. Never deploy `main.bicep` any other way.

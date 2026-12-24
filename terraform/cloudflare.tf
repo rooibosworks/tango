@@ -84,7 +84,7 @@ resource "cloudflare_dns_record" "tango" {
 # ---------------------------------------------------------------- sign-in
 
 # Sign-in by a code sent to your email (Cloudflare's "One-time PIN").
-# If your account already has one, setup-mac.ps1 adopts it instead of making a second.
+# If your account already has one, 2-install-tango.ps1 adopts it instead of making a second.
 resource "cloudflare_zero_trust_access_identity_provider" "email_code" {
   account_id = var.cloudflare_account_id
   name       = "Email code"

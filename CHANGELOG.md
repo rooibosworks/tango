@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Scripts to run Tango on the iMac
+- **Idea:** move Tango off Azure to the owner's iMac (Colima + Incus, Cloudflare tunnel and email-code sign-in), set up with one command.
+- **Asked for:** the two `irm` scripts and the Terraform files; Screen Sharing in the power script; names that say what the scripts do.
+- **Changed:** no change to the app. New `mac/1-prepare-mac.ps1` (never sleep, start after a power cut, FileVault off, automatic login, screen lock, Screen Sharing for the home network; `-Undo`), `mac/2-install-tango.ps1` (installs Colima, Incus and Terraform, starts Colima at every login and keeps the Mac awake while it runs, runs Terraform, `-Import` for the Azure export) and `terraform/` (data volume with daily snapshots; container with Tango, cloudflared, an updater that rolls back a broken version, a daily backup to a private GitHub repo and an alert ping; Cloudflare tunnel, address and sign-in). Checked with `terraform validate`, PowerShell runs with stand-in Mac commands, shellcheck and fake git repos; not yet run on a Mac. `mac/` and `terraform/` don't trigger a deploy. Docs: `MIGRATION.md`, `HANDOVER.md`, `CLAUDE.md`, `README.md`, `LEARNINGS.md`.
+
+---
+
 ## 2026-12-24 · Note: deploys to Azure no longer sign in
 - **Idea:** the deploy started by the previous push failed.
 - **Asked for:** push the remaining notes.

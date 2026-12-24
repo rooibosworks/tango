@@ -1,13 +1,15 @@
 # Power settings for the Mac that runs Tango: never sleep, no Power Nap,
 # start again after a power cut; the display may still sleep. Then turns off
 # FileVault and helps you turn on automatic login, so Tango starts again by
-# itself after a reboot.
+# itself after a reboot. Last, turns on Screen Sharing (the Mac's built-in
+# VNC server), to reach the Mac's screen from home.
 #
 # Run it in PowerShell (pwsh) on the Mac:
-#   irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/mac-power.ps1 | iex
+#   irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/1-prepare-mac.ps1 | iex
 #
-# To put everything back (normal sleep, FileVault on, no automatic login):
-#   pwsh ~/tango/mac/mac-power.ps1 -Undo
+# To put everything back (normal sleep, FileVault on, no automatic login,
+# Screen Sharing off):
+#   pwsh ~/tango/mac/1-prepare-mac.ps1 -Undo
 
 param(
     [switch]$Undo
@@ -29,9 +31,13 @@ $PowerSettings = @(
 # Your user name on this Mac.
 $Me = [Environment]::UserName
 
-# The two System Settings pages this script may open.
-$UsersSettings = "x-apple.systempreferences:com.apple.Users-Groups-Settings.extension"
-$LockSettings  = "x-apple.systempreferences:com.apple.Lock-Screen-Settings.extension"
+# The System Settings pages this script may open.
+$UsersSettings   = "x-apple.systempreferences:com.apple.Users-Groups-Settings.extension"
+$LockSettings    = "x-apple.systempreferences:com.apple.Lock-Screen-Settings.extension"
+$SharingSettings = "x-apple.systempreferences:com.apple.Sharing-Settings.extension"
+
+# macOS's own Screen Sharing service.
+$ScreenSharing = "/System/Library/LaunchDaemons/com.apple.screensharing.plist"
 
 
 # --------------------------------------------------------------------------- small helpers
@@ -81,7 +87,7 @@ function Show-PowerSettings {
     & pmset -g
     Write-Step "What keeps the Mac awake (pmset -g assertions)"
     & pmset -g assertions | Select-String -Pattern "caffeinate|PreventSystemSleep|PreventUserIdleSystemSleep"
-    Write-Host "Once setup-mac.ps1 has run, caffeinate (started with Colima) should be listed here."
+    Write-Host "Once 2-install-tango.ps1 has run, caffeinate (started with Colima) should be listed here."
 }
 
 
@@ -149,10 +155,50 @@ function Enable-AutoLogin {
 }
 
 
+# --------------------------------------------------------------------------- Screen Sharing (VNC)
+
+# Says whether Screen Sharing answers on its port (5900) on this Mac.
+function Test-ScreenSharing {
+    & nc -z -G 2 127.0.0.1 5900 *> $null
+    return ($LASTEXITCODE -eq 0)
+}
+
+# Turns on Screen Sharing. If macOS doesn't allow a script to, it opens the
+# Sharing page in System Settings for you to switch it on.
+function Enable-ScreenSharing {
+    Write-Step "Screen Sharing (see the Mac's screen from another device at home)"
+    if (-not (Test-ScreenSharing)) {
+        & sudo launchctl enable system/com.apple.screensharing 2> $null
+        & sudo launchctl load -w $ScreenSharing 2> $null
+        Start-Sleep -Seconds 3
+    }
+    if (-not (Test-ScreenSharing)) {
+        Write-Host "macOS didn't let the script turn it on. In the window that opens: Screen Sharing → on."
+        & open $SharingSettings
+        Read-Host "Press Enter when that's done"
+    }
+
+    if (Test-ScreenSharing) {
+        $name = "$(& scutil --get LocalHostName)".Trim()
+        Write-Host "Screen Sharing is on." -ForegroundColor Green
+        Write-Host "From another Mac at home: Finder → Go → Connect to Server → vnc://$name.local"
+        Write-Host "Sign in with your Mac user name and password."
+    } else {
+        Write-Host "Screen Sharing still looks off. You can run this script again to check." -ForegroundColor Yellow
+    }
+    # VNC open to the internet gets attacked all the time.
+    Write-Host "Use it only at home. Never forward port 5900 on your router." -ForegroundColor Yellow
+}
+
+
 # --------------------------------------------------------------------------- undo
 
-# Puts everything back: normal power settings, FileVault on, no automatic login.
+# Puts everything back: normal power settings, FileVault on, no automatic login,
+# Screen Sharing off.
 function Undo-Everything {
+    Write-Step "Screen Sharing off"
+    & sudo launchctl unload -w $ScreenSharing 2> $null
+    & sudo launchctl disable system/com.apple.screensharing 2> $null
     Write-Step "Normal power settings again"
     & sudo pmset restoredefaults
     Write-Step "Automatic login off"
@@ -184,6 +230,7 @@ if ($Undo) {
     Show-PowerSettings
     Disable-FileVault
     Enable-AutoLogin
+    Enable-ScreenSharing
     Write-Host ""
     Write-Host "Done. Restart the Mac once to try it: it should log in and start Tango by itself." -ForegroundColor Green
 }

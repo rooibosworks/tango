@@ -1,4 +1,4 @@
-# Everything Terraform needs to know. setup-mac.ps1 fills these in from
+# Everything Terraform needs to know. 2-install-tango.ps1 fills these in from
 # ~/.tango/settings.json and the Mac's Keychain (as TF_VAR_... variables),
 # so nothing private is ever written into this repo.
 

@@ -1,11 +1,11 @@
 # Which Terraform and which add-ons ("providers") these files need.
 # Terraform's memory of what it made (the state file) is kept on the Mac in
-# ~/.tango/, never in this repo: mac/setup-mac.ps1 tells Terraform where.
+# ~/.tango/, never in this repo: mac/2-install-tango.ps1 tells Terraform where.
 
 terraform {
   required_version = ">= 1.6"
 
-  # Keep the state file on this computer. setup-mac.ps1 passes the path.
+  # Keep the state file on this computer. 2-install-tango.ps1 passes the path.
   backend "local" {}
 
   required_providers {
@@ -30,7 +30,7 @@ terraform {
 # Incus: use the "colima" connection that Colima set up for the incus command.
 provider "incus" {}
 
-# Cloudflare: the token comes from the Mac's Keychain (setup-mac.ps1).
+# Cloudflare: the token comes from the Mac's Keychain (2-install-tango.ps1).
 provider "cloudflare" {
   api_token = var.cloudflare_api_token
 }

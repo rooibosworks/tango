@@ -1,4 +1,4 @@
-# What Terraform prints at the end (setup-mac.ps1 reads these too).
+# What Terraform prints at the end (2-install-tango.ps1 reads these too).
 
 output "address" {
   description = "Tango's web address."

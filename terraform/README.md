@@ -1,13 +1,13 @@
 # Terraform: Tango on the Mac
 
 These files create everything Tango needs on the Mac and at Cloudflare.
-Don't run them by hand: `mac/setup-mac.ps1` runs them with the right settings
+Don't run them by hand: `mac/2-install-tango.ps1` runs them with the right settings
 (see `MIGRATION.md`).
 
 | File | What it makes |
 |---|---|
 | `versions.tf` | which add-ons Terraform needs (Incus, Cloudflare, random) |
-| `variables.tf` | the questions: domain, emails, tokens (answered by `setup-mac.ps1`) |
+| `variables.tf` | the questions: domain, emails, tokens (answered by `2-install-tango.ps1`) |
 | `incus.tf` | the `tango-data` volume (daily snapshots, kept 7 days) and the `tango` container (Debian 13, starts with Incus) |
 | `cloudflare.tf` | the tunnel, the web address, and the email-code sign-in in front of it (1 month) |
 | `outputs.tf` | prints the address at the end |

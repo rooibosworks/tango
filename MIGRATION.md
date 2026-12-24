@@ -26,7 +26,7 @@ Mac (stays awake, starts everything after a reboot)
 ## 2. Before you start (decisions and accounts)
 
 - [x] **Which Mac:** the 2020 iMac (Intel). A desktop, so no lid or battery to worry about. It has 8 GB of memory: enough, because Tango uses about 100–200 MB. The Colima VM gets 2 GB (the container up to 1 GB), and macOS keeps the other 6 GB.
-- [x] **FileVault:** it's on now. With it on, after a reboot or power cut the Mac waits at the password screen and **nothing starts until someone logs in**. The owner decided: script 2 checks for it and turns it off, then turns on automatic login (section 6).
+- [x] **FileVault:** it's on now. With it on, after a reboot or power cut the Mac waits at the password screen and **nothing starts until someone logs in**. The owner decided: `1-prepare-mac.ps1` checks for it and turns it off, then turns on automatic login (section 6).
 - [ ] **Domain** bought at Cloudflare (for example `tango.komorebi.dev`).
 - [ ] **Cloudflare:** Zero Trust turned on (free plan), one API token for Terraform (tunnel, DNS, Access).
 - [ ] **GitHub:** a new **private** repo for backups, and a token that can only write to it.
@@ -58,9 +58,9 @@ Mac (stays awake, starts everything after a reboot)
 9. **Deploys:** delete the GitHub Actions Azure workflow; the container's updater takes over.
 10. Tests for all of the above; docs: README, CLAUDE.md (Bicep and deploy rules), LEARNINGS, HANDOVER; `bicep/` replaced by `terraform/`.
 
-## 5. Script 1: set up the Mac (`mac/setup-mac.ps1`, built)
+## 5. Second script: install Tango (`mac/2-install-tango.ps1`, built)
 
-`irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/setup-mac.ps1 | iex`
+`irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/2-install-tango.ps1 | iex`
 
 One command, safe to run again (it only changes what's missing):
 
@@ -71,14 +71,14 @@ One command, safe to run again (it only changes what's missing):
 5. The same login item keeps the Mac awake **exactly while the VM runs**: it starts Colima through `caffeinate -i -s` (one item instead of two).
 6. Downloads or updates this repo into `~/tango`.
 7. Runs Terraform (`terraform/`, state in `~/.tango/`), which creates everything in section 7.
-8. With `-Import <export folder>` (run the downloaded copy: `pwsh ~/tango/mac/setup-mac.ps1 -Import ~/tango-export-<date>`): copies the export into the container's data folder. The export is already in the file layout Tango reads (`tables.json` + `blobs/`); the SQLite step (section 4) loads it from there. Data already there is kept aside as `data.before-import`.
+8. With `-Import <export folder>` (run the downloaded copy: `pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-<date>`): copies the export into the container's data folder. The export is already in the file layout Tango reads (`tables.json` + `blobs/`); the SQLite step (section 4) loads it from there. Data already there is kept aside as `data.before-import`.
 9. Checks it works: Tango answers inside the container, the tunnel says connected, the address shows Cloudflare's sign-in page.
 
 `irm … | iex` runs whatever is on `main`, so only run it from this repo. The script never contains secrets.
 
-## 6. Script 2: power settings (`mac/mac-power.ps1`, built)
+## 6. First script: prepare the Mac (`mac/1-prepare-mac.ps1`, built; run it before the other one)
 
-`irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/mac-power.ps1 | iex`
+`irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/1-prepare-mac.ps1 | iex`
 
 Asks for your Mac password once (`sudo`), then:
 
@@ -91,7 +91,7 @@ Asks for your Mac password once (`sudo`), then:
 | `pmset -c autorestart 1` | start after a power cut | works on Intel iMacs; test it once by pulling the plug |
 | `pmset -a womp 1` | wake for network | a second safety net only; staying awake is what counts |
 
-It prints `pmset -g` and `pmset -g assertions` afterwards, so you can see the settings and that the keep-awake from script 1 is active.
+It prints `pmset -g` and `pmset -g assertions` afterwards, so you can see the settings and that the keep-awake from `2-install-tango.ps1` is active.
 
 Then **FileVault and automatic login**, so Tango starts by itself after a reboot:
 1. Checks FileVault (`fdesetup status`). If it's on, explains what turning it off means and asks you to type `yes`.
@@ -99,7 +99,9 @@ Then **FileVault and automatic login**, so Tango starts by itself after a reboot
 3. Automatic login: macOS doesn't let scripts switch it on safely, so it opens System Settings → Users & Groups for you to pick your user (only possible once FileVault is fully off; run the script again then). It also opens Lock Screen settings, to ask for the password when the display turns off.
 4. Shows the result, and that a restart is needed once to try it.
 
-What turning FileVault off means: the T2 chip still encrypts the disk, but it unlocks without your password. Anyone who takes the iMac can start it and see your files, and automatic login opens your account without a password. That's the price of an unattended server; keep the iMac somewhere safe. Run script 2 again later with `-Undo` to turn FileVault back on.
+Last, **Screen Sharing** (the Mac's built-in VNC server), to see and use the iMac's screen from another device at home: the script turns it on (`launchctl`), checks it answers on port 5900, and opens System Settings → Sharing if macOS refuses. It prints the address (`vnc://<name>.local`; sign in with your Mac user name and password). Home network only: never forward port 5900 on the router. `-Undo` turns it off too.
+
+What turning FileVault off means: the T2 chip still encrypts the disk, but it unlocks without your password. Anyone who takes the iMac can start it and see your files, and automatic login opens your account without a password. That's the price of an unattended server; keep the iMac somewhere safe. Run `1-prepare-mac.ps1` again later with `-Undo` to turn FileVault back on.
 
 ## 7. What Terraform creates (`terraform/`, built)
 
@@ -112,11 +114,11 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 - a tunnel and its route: `tango.<domain>` → Tango inside the container
 - the DNS record for that address
 - an Access app for that address: sign-in by email code, allowed emails, session 1 month, cloudflared checks the token
-- the email-code sign-in itself; if the account already has one, `setup-mac.ps1` adopts it (Cloudflare allows only one)
+- the email-code sign-in itself; if the account already has one, `2-install-tango.ps1` adopts it (Cloudflare allows only one)
 
 ## 8. Moving day
 
-1. Run script 2, then script 1 with a fresh export: everything is set up and tested on the new address while Azure still runs.
+1. Run `1-prepare-mac.ps1`, then `2-install-tango.ps1` with a fresh export: everything is set up and tested on the new address while Azure still runs.
 2. Try it on your iPhone: sign in with the email code, study, check 記録.
 3. **Freeze:** stop the Azure web app. Run the export once more and import it (so nothing written since is lost).
 4. Add the new address to the Home Screen and delete the old Home Screen app. Tell the other users the new address.
@@ -138,10 +140,10 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 
 ## 11. Also consider
 
-- **Intel iMac support is running out (to work on later).** macOS Tahoe 26 is the last macOS for Intel Macs; security updates are expected to end around 2028. **Homebrew** builds no new packages for Intel Macs since September 2026 (old versions still install) and plans to stop running on Intel Macs in September 2027, whatever the macOS version. Programs already installed keep working; what stops is installing or updating with `brew`, so running script 1 on a fresh Intel Mac would fail after that. The owner chose to use Homebrew anyway and fix this later: before September 2027, switch script 1 to download the tools from their official releases, or move to the next machine.
+- **Intel iMac support is running out (to work on later).** macOS Tahoe 26 is the last macOS for Intel Macs; security updates are expected to end around 2028. **Homebrew** builds no new packages for Intel Macs since September 2026 (old versions still install) and plans to stop running on Intel Macs in September 2027, whatever the macOS version. Programs already installed keep working; what stops is installing or updating with `brew`, so running `2-install-tango.ps1` on a fresh Intel Mac would fail after that. The owner chose to use Homebrew anyway and fix this later: before September 2027, switch `2-install-tango.ps1` to download the tools from their official releases, or move to the next machine.
 - **Plan the next machine now.** Everything is scripts and Terraform in this repo, so moving later is easy. A small Linux PC runs Incus directly (no VM) and would be simpler than the iMac.
 - **Know when it's down.** The container pings a free "dead man's switch" service (for example healthchecks.io) every 5 minutes; if the pings stop, you get an email.
-- **Keep software updated by itself:** automatic security updates in the Debian container (cloudflared included); macOS updates on the iMac (it logs in again by itself); Colima, Incus and Terraform updated by running script 1 again now and then.
+- **Keep software updated by itself:** automatic security updates in the Debian container (cloudflared included); macOS updates on the iMac (it logs in again by itself); Colima, Incus and Terraform updated by running `2-install-tango.ps1` again now and then.
 - **Short power cuts:** a small UPS (battery box) keeps the iMac and router running through blips.
 - **Lock the screen while staying logged in:** with automatic login, also set "require password after the display turns off". Tango keeps running, but nobody at the keyboard gets in.
 - **GitHub account = deploy rights.** The updater runs whatever is on `main`, so keep two-step login on for GitHub. The container limits what bad code could reach.
@@ -149,5 +151,5 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 - **Electricity:** an iMac left on with its display asleep uses roughly 30–50 W, about the cost of the Azure plan or a bit less, depending on your rates.
 - **Cloudflare:** Zero Trust's free plan covers up to 50 people, but may ask for a payment card. The email codes come from Cloudflare; tell other users to check their spam folder the first time.
 - **A way back:** keep Azure stopped (not deleted) for 1–2 weeks after moving day. If the iMac setup fails, starting the web app again brings the old Tango back (it needs a paid subscription).
-- **First run will need fixes.** Claude can't run Incus or a Mac in the cloud, so script 1 is first really tested on the iMac. Expect a round or two of fixes; connecting the iMac with Remote Control makes that quick.
+- **First run will need fixes.** Claude can't run Incus or a Mac in the cloud, so `2-install-tango.ps1` is first really tested on the iMac. Expect a round or two of fixes; connecting the iMac with Remote Control makes that quick.
 

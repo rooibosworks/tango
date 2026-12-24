@@ -21,7 +21,7 @@ on:
       - "*.md"
       - "dev/**"   # test scripts, mockups and builders (never deployed)
       - "mac/**"   # Mac setup scripts (run by hand on the Mac)
-      - "terraform/**"   # Mac and Cloudflare setup (run by mac/setup-mac.ps1)
+      - "terraform/**"   # Mac and Cloudflare setup (run by mac/2-install-tango.ps1)
   workflow_dispatch: {}   # "Run workflow" button for manual deploys
 
 permissions:

@@ -2,15 +2,15 @@
 # container, the Cloudflare tunnel and the email-code sign-in.
 #
 # Run it in PowerShell (pwsh) on the Mac:
-#   irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/setup-mac.ps1 | iex
+#   irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/2-install-tango.ps1 | iex
 #
 # Safe to run again: it only changes what's missing or different. Run it again
 # to update Colima, Incus and Terraform, or after changing anything in terraform/.
 #
 # Options (use the downloaded copy in ~/tango to pass them):
-#   pwsh ~/tango/mac/setup-mac.ps1 -Import ~/tango-export-2026-12-24
+#   pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-2026-12-24
 #       also loads the data exported from Azure (dev/scripts/export_azure.py)
-#   pwsh ~/tango/mac/setup-mac.ps1 -ChangeSettings
+#   pwsh ~/tango/mac/2-install-tango.ps1 -ChangeSettings
 #       asks all the questions again (domain, emails, tokens)
 #
 # Settings are kept in ~/.tango/settings.json, tokens in the macOS Keychain,
@@ -223,7 +223,7 @@ function Install-ColimaAgent {
     $plist = @"
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Written by Tango's mac/setup-mac.ps1. Starts Colima at login and keeps the Mac awake while it runs. -->
+<!-- Written by Tango's mac/2-install-tango.ps1. Starts Colima at login and keeps the Mac awake while it runs. -->
 <plist version="1.0">
 <dict>
     <key>Label</key>
