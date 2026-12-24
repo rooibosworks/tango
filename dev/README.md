@@ -39,6 +39,7 @@ Restart the server after editing templates (they are cached).
 | `speedtest.py` | Tabs open from the phone's copy in under 0.6 s while the server takes 2.5 s per request, and swiping between tabs. Needs `python dev/scripts/serve_slow.py 5074 owner@example.com` (slow while `/tmp/tango-slow` exists; the test creates it) |
 | `navtest.py` | Straight-line navigation: back goes one step, Home from every step, no scrolling (JA/EN, 852 and 667) |
 | `srstest.py` | 今日の分 (spaced repetition): boxes and due dates from a seeded study log, kanji groups for new words, new words a day setting, the today tab and its start button, the 今日 N枚 badge on Home, ✦ 新しい tag. Needs `python dev/scripts/serve.py`. The other study tests tap the 自由に練習 tab first |
+| `export_azure.py` | Not a test: copies all account data (Cosmos tables users/decks/words and every Blob file) out of Azure into `tango-export-<date>/` (`tables.json` + `blobs/`, the same layout as Tango's file storage). Gives the person running it read access first. Run on your own computer after `az login`: `python dev/scripts/export_azure.py` |
 | `navprev.py` | Renders the straight-line navigation options D/E/F on the setup, lesson and summary screens (`python dev/scripts/navprev.py 852`; uses the built-in Chromium) |
 
 The rest are one-off helpers from earlier changes (`patch_*.py`, `edit*.py` and similar edited files that are already in the repo), kept for the record.

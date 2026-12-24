@@ -136,7 +136,21 @@ az webapp config set -n tangoapp-d3c0 -g tango-d3c0 --always-on false
 az webapp config show -n tangoapp-d3c0 -g tango-d3c0 --query alwaysOn
 ```
 
+## Copy all data out of Azure
+
+Before deleting anything (or when the credits run out), copy every account, deck, word and study log to your computer. The subscription must be active.
+
+```powershell
+az login
+pip install -r tangoapp/requirements.txt
+python dev/scripts/export_azure.py
+```
+
+It gives you read access, then writes `tango-export-<date>/` (`tables.json` + `blobs/`). Tango can run from that folder with its file storage.
+
 ## Cleanup
+
+Export the data first (above).
 
 ```powershell
 az group delete -n tango-d3c0 --yes --no-wait
