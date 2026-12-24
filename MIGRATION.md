@@ -31,7 +31,8 @@ Mac (stays awake, starts everything after a reboot)
 - [ ] **AI:** Cloudflare Workers AI only (the reading passages are being removed, so Azure OpenAI isn't needed).
 - [ ] **Sign-up:** invite-only (a list of emails in Terraform) or open.
 - [ ] **Splash name:** Cloudflare's email code gives only the email. Add a name field in 設定 (mockup first) or drop the name.
-- [ ] PowerShell on the Mac (the installer from PowerShell's GitHub releases), so `irm … | iex` works.
+- [ ] PowerShell on the Mac (`brew install powershell`), so `irm … | iex` works.
+- [ ] Update the iMac to macOS Tahoe 26 (the last macOS for Intel Macs, so it gets security updates the longest).
 
 ## 3. Get everything out of Azure (do this first, while Azure still works)
 
@@ -60,7 +61,7 @@ Mac (stays awake, starts everything after a reboot)
 One command, safe to run again (it only changes what's missing):
 
 1. Checks it's a Mac (Intel or Apple silicon), with Homebrew and PowerShell.
-2. Installs what's missing from the official releases (not Homebrew, see section 11): Colima and Lima, the `incus` command, Terraform. `git` comes with macOS's command-line tools.
+2. Installs what's missing with Homebrew: `colima`, `incus` (the client), `terraform`, `git` (see section 11 about Homebrew on Intel Macs).
 3. Asks once for the secrets (Cloudflare token and account, domain, backup token, owner email) and keeps them in the **macOS Keychain**.
 4. Starts Colima with Incus (2 CPUs, 2 GB memory, 30 GB disk) and adds a **login item** (launchd) that starts it after every reboot.
 5. Adds a second login item that keeps the Mac awake **while the VM runs** (`caffeinate -i -s -w <VM process>`).
@@ -130,7 +131,7 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 
 ## 11. Also consider
 
-- **Intel iMac support is running out.** macOS Tahoe 26 is the last macOS for Intel Macs; security updates are expected to end around 2028. **Homebrew** stops building for Intel Macs and plans to stop working on them in September 2027. So script 1 should download Colima, Lima, the incus command, Terraform and PowerShell **straight from their official releases** (fixed versions), not through Homebrew.
+- **Intel iMac support is running out (to work on later).** macOS Tahoe 26 is the last macOS for Intel Macs; security updates are expected to end around 2028. **Homebrew** builds no new packages for Intel Macs since September 2026 (old versions still install) and plans to stop running on Intel Macs in September 2027, whatever the macOS version. Programs already installed keep working; what stops is installing or updating with `brew`, so running script 1 on a fresh Intel Mac would fail after that. The owner chose to use Homebrew anyway and fix this later: before September 2027, switch script 1 to download the tools from their official releases, or move to the next machine.
 - **Plan the next machine now.** Everything is scripts and Terraform in this repo, so moving later is easy. A small Linux PC runs Incus directly (no VM) and would be simpler than the iMac.
 - **Know when it's down.** The container pings a free "dead man's switch" service (for example healthchecks.io) every 5 minutes; if the pings stop, you get an email.
 - **Keep software updated by itself:** automatic security updates in the Debian container (cloudflared included); macOS updates on the iMac (it logs in again by itself); Colima, Incus and Terraform updated by running script 1 again now and then.
