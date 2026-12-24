@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Plans for leaving Azure, and an export script
+- **Idea:** the Azure credits ran out, and the owner wants to run Tango on their own iMac behind Cloudflare.
+- **Asked for:** plan the move (Incus, Terraform, cloudflared, one setup script and one power script run with `irm`), get the data out of Azure, and plan a ニュース tab (NHK headlines) to replace the AI reading passages.
+- **Changed:** no change to the app. New `dev/scripts/export_azure.py` copies every account, deck, word and study log out of Cosmos DB and Blob storage into a folder in Tango's own file format (tested with fake Azure data). New `MIGRATION.md`: the full plan and checklist. ニュース mockups in `dev/mockups/news/` (owner picked A: a list of headlines). Notes in `HANDOVER.md`, `bicep/README.md`, `dev/README.md`.
+
+---
+
 ## 2026-12-18 · 今日の分 (spaced repetition)
 - **Idea:** decks have grown too big to cycle through, and the owner asked whether SRS was possible now that the words live in a database.
 - **Asked for:** SRS as the main way to study (カード by default) with the other modes still available; option B (tabs) on どう練習する？ and H2 (badge) on Home, from the mockups in `dev/mockups/srs/`.
