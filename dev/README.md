@@ -40,6 +40,7 @@ Restart the server after editing templates (they are cached).
 | `navtest.py` | Straight-line navigation: back goes one step, Home from every step, no scrolling (JA/EN, 852 and 667) |
 | `srstest.py` | 今日の分 (spaced repetition): boxes and due dates from a seeded study log, kanji groups for new words, new words a day setting, the today tab and its start button, the 今日 N枚 badge on Home, ✦ 新しい tag. Needs `python dev/scripts/serve.py`. The other study tests tap the 自由に練習 tab first |
 | `export_azure.py` | Not a test: copies all account data (Cosmos tables users/decks/words and every Blob file) out of Azure into `tango-export-<date>/` (`tables.json` + `blobs/`, the same layout as Tango's file storage). Gives the person running it read access first. Run on your own computer after `az login`: `python dev/scripts/export_azure.py` |
+| `newsmock.py` | Renders the NHK headline mockups A/B on the real 読解 screen into `dev/mockups/news/` (needs `serve_acct.py` on 5071; add `dark` for dark mode) |
 | `navprev.py` | Renders the straight-line navigation options D/E/F on the setup, lesson and summary screens (`python dev/scripts/navprev.py 852`; uses the built-in Chromium) |
 
 The rest are one-off helpers from earlier changes (`patch_*.py`, `edit*.py` and similar edited files that are already in the repo), kept for the record.
