@@ -152,6 +152,6 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 - **Drop the no-accounts mode.** With Cloudflare sign-in always on, Tango no longer needs to read and write decks in this repo (`db.json` and friends, `GITHUB_TOKEN`). Less code and one secret fewer.
 - **Electricity:** an iMac left on with its display asleep uses roughly 30–50 W, about the cost of the Azure plan or a bit less, depending on your rates.
 - **Cloudflare:** Zero Trust's free plan covers up to 50 people, but may ask for a payment card. The email codes come from Cloudflare; tell other users to check their spam folder the first time.
-- **A way back:** keep Azure stopped (not deleted) for 1–2 weeks after moving day. If the iMac setup fails, starting the web app again brings the old Tango back (it needs a paid subscription).
+- **A way back:** keep Azure stopped (not deleted) for 1–2 weeks after moving day. If the iMac setup fails, starting the web app again brings the old Tango back (it needs a paid subscription). The **`tango-azure` branch** keeps everything from before the move (the Azure app code, Bicep, the deploy workflow, the export script), frozen at 94b683b, the last commit before Tango's code changed for the Mac. Its app code is the same as the version running on Azure (deployed at 6621491).
 - **First run will need fixes.** Claude can't run Incus or a Mac in the cloud, so `2-install-tango.ps1` is first really tested on the iMac. Expect a round or two of fixes; connecting the iMac with Remote Control makes that quick.
 

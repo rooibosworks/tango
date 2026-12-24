@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Keep the Azure version on a branch
+- **Idea:** keep a copy of Tango exactly as it was on Azure, before the move.
+- **Asked for:** a branch (or a tango-azure repo) with the setup, code and everything from before the migration.
+- **Changed:** no change to the app. New branch `tango-azure` at 94b683b (Azure app code, Bicep, deploy workflow, export script), never to be changed. Noted in `CLAUDE.md`, `HANDOVER.md`, `MIGRATION.md`, `README.md`.
+
+---
+
 ## 2026-12-24 · Sign in with Cloudflare, keep data in SQLite
 - **Idea:** get Tango's own code ready for the Mac: no Azure sign-in or Azure storage.
 - **Asked for:** start on the Tango code changes; explain the alert ping in the notes and keep it skippable.

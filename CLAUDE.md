@@ -28,6 +28,7 @@ House rules from the owner. Follow them on every request.
 ## Every push
 
 - Push straight to `main` (no branches). Ask before pushing unless the owner says "push".
+- The `tango-azure` branch is a frozen copy of Tango from before the move off Azure (owner asked, 2026-12-24). Never push to it or change it.
 - **Add an entry to `CHANGELOG.md` in the same push**, at the top: date and title, then **Idea / Asked for / Changed** in a few plain lines.
 - Before committing, restore `tangoapp/__pycache__/` and `tangoapp/visits.json` (`git checkout -- …`).
 - `bicep/main.bicep`, `bicep/blob.bicep` and `bicep/README.md` use CRLF line endings. Keep them that way.

@@ -33,6 +33,8 @@ A Japanese vocabulary app: Flask + Jinja + plain JS, on Azure App Service. See `
 
 ## Rules that are easy to miss
 
+- **`tango-azure` branch** (2026-12-24): a frozen copy of everything from before the move off Azure, at 94b683b (Azure app code, Bicep, deploy workflow, export script). Its app code matches what Azure runs (deployed at 6621491). Never push to it; work goes to `main`.
+
 All are in `CLAUDE.md`. The ones that bit before:
 
 - Every request: update the docs it affects, add a line to `PROMPTS.md`, add lessons to `LEARNINGS.md`.

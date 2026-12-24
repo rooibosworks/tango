@@ -69,7 +69,7 @@ Colors, fonts and shared components live in `tangoapp/static/tango.css`. They fo
 
 ## Deployment
 
-Tango is moving from Azure to the owner's Mac (`MIGRATION.md`; not live yet). `mac/` has the two setup scripts and `terraform/` the container and Cloudflare setup. On the Mac, the container picks up every push to `main` within a minute, and goes back to the previous version if the new one doesn't start. (The old Azure deploy workflow was removed; `setup-github-deploy.ps1` is kept for other Flask apps on Azure.)
+Tango is moving from Azure to the owner's Mac (`MIGRATION.md`; not live yet). `mac/` has the two setup scripts and `terraform/` the container and Cloudflare setup. On the Mac, the container picks up every push to `main` within a minute, and goes back to the previous version if the new one doesn't start. (The old Azure deploy workflow was removed; `setup-github-deploy.ps1` is kept for other Flask apps on Azure.) The Azure version of Tango, with its Bicep and deploy workflow, is kept as it was on the `tango-azure` branch.
 
 ## Code style
 
