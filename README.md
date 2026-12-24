@@ -69,9 +69,11 @@ Colors, fonts and shared components live in `tangoapp/static/tango.css`. They fo
 
 ## Deployment
 
-Every push to `main` deploys to Azure automatically (`.github/workflows/deploy.yml`). Changes to only `.json` or `.md` files don't trigger a deploy.
+Every push to `main` deploys to Azure automatically (`.github/workflows/deploy.yml`). Changes to only `.json` or `.md` files, or to `dev/`, `mac/` or `terraform/`, don't trigger a deploy.
 
 To set up the same for another Flask app, run `setup-github-deploy.ps1` once.
+
+Moving to a Mac: `mac/` has the two setup scripts and `terraform/` the container and Cloudflare setup (see `MIGRATION.md`; not live yet).
 
 ## Code style
 

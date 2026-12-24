@@ -1,0 +1,8 @@
+# One alert ping (tango-ping.timer starts it every 5 minutes).
+[Unit]
+Description=Tell the alert service Tango is running
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/tango/jobs.env
+ExecStart=/usr/local/sbin/tango-ping.sh

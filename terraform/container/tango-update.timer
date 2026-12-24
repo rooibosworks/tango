@@ -1,0 +1,10 @@
+# Check GitHub for a new Tango every minute.
+[Unit]
+Description=Check GitHub for a new Tango every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target

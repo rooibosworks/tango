@@ -1,0 +1,10 @@
+# Ping the alert service every 5 minutes.
+[Unit]
+Description=Ping the alert service every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

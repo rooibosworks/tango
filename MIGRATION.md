@@ -1,6 +1,8 @@
 # Moving Tango off Azure (plan)
 
-Planning only: nothing here is built yet. Tango moves from Azure to the owner's Mac, behind Cloudflare.
+Tango moves from Azure to the owner's Mac, behind Cloudflare.
+
+**Status (2026-12-24):** the export (section 3), the two Mac scripts (sections 5 and 6, in `mac/`) and the Terraform files (section 7, in `terraform/`) are built, but checked only here, not yet run on a Mac. **Tango's own code changes (section 4) are not done yet**, and they are needed before moving day: until then Tango in the container doesn't know who signed in through Cloudflare.
 
 ## 1. What it will look like
 
@@ -10,12 +12,12 @@ iPhone ──► Cloudflare (email code sign-in) ──► tunnel ──┐
 Mac (stays awake, starts everything after a reboot)
 └─ Colima: a small Linux VM, started at login
    └─ Incus
-      ├─ container "tango" (Debian, starts with Incus)
+      ├─ container "tango" (Debian 13, starts with Incus)
       │   ├─ Tango (gunicorn)            the app, as a background service
       │   ├─ cloudflared                 the tunnel; only connects outwards, no ports opened
       │   ├─ updater (every minute)      main changed on GitHub? download it, restart Tango
       │   └─ backup (daily)              data as text → private GitHub repo
-      └─ volume "tango-data"             tango.db (SQLite); kept apart from the container
+      └─ volume "tango-data"             Tango's data (now the export's JSON files, later tango.db); kept apart from the container
 ```
 
 - **Why a VM:** Incus only runs on Linux. On a Mac it runs inside a small Linux VM. Colima makes one with Incus already in it (`colima start --runtime incus`). Colima passes Incus's connection through to the Mac and sets up the `incus` command there, so `incus` and `terraform` on the Mac talk to it. Tango is a container, not a VM, so this works on the owner's **2020 iMac (Intel, with the T2 security chip)**.
@@ -56,23 +58,27 @@ Mac (stays awake, starts everything after a reboot)
 9. **Deploys:** delete the GitHub Actions Azure workflow; the container's updater takes over.
 10. Tests for all of the above; docs: README, CLAUDE.md (Bicep and deploy rules), LEARNINGS, HANDOVER; `bicep/` replaced by `terraform/`.
 
-## 5. Script 1: set up the Mac (`irm …/setup-mac.ps1 | iex`)
+## 5. Script 1: set up the Mac (`mac/setup-mac.ps1`, built)
+
+`irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/setup-mac.ps1 | iex`
 
 One command, safe to run again (it only changes what's missing):
 
 1. Checks it's a Mac (Intel or Apple silicon), with Homebrew and PowerShell.
-2. Installs what's missing with Homebrew: `colima`, `incus` (the client), `terraform`, `git` (see section 11 about Homebrew on Intel Macs).
+2. Installs what's missing with Homebrew: `colima`, `incus` (the client), `terraform` (from HashiCorp's tap). `git` comes with macOS's command-line tools, which Homebrew needs anyway (see section 11 about Homebrew on Intel Macs).
 3. Asks once for the secrets (Cloudflare token and account, domain, backup token, owner email) and keeps them in the **macOS Keychain**.
-4. Starts Colima with Incus (2 CPUs, 2 GB memory, 30 GB disk) and adds a **login item** (launchd) that starts it after every reboot.
-5. Adds a second login item that keeps the Mac awake **while the VM runs** (`caffeinate -i -s -w <VM process>`).
+4. Adds a **login item** (launchd, `~/Library/LaunchAgents/com.komorebidev.tango.colima.plist`) that starts Colima with Incus (2 CPUs, 2 GB memory, 30 GB disk) after every login, and again if it crashes.
+5. The same login item keeps the Mac awake **exactly while the VM runs**: it starts Colima through `caffeinate -i -s` (one item instead of two).
 6. Downloads or updates this repo into `~/tango`.
 7. Runs Terraform (`terraform/`, state in `~/.tango/`), which creates everything in section 7.
-8. On first run, with `-Import <export folder>`: copies the export into the container and loads it into `tango.db`.
+8. With `-Import <export folder>` (run the downloaded copy: `pwsh ~/tango/mac/setup-mac.ps1 -Import ~/tango-export-<date>`): copies the export into the container's data folder. The export is already in the file layout Tango reads (`tables.json` + `blobs/`); the SQLite step (section 4) loads it from there. Data already there is kept aside as `data.before-import`.
 9. Checks it works: Tango answers inside the container, the tunnel says connected, the address shows Cloudflare's sign-in page.
 
 `irm … | iex` runs whatever is on `main`, so only run it from this repo. The script never contains secrets.
 
-## 6. Script 2: power settings (`irm …/mac-power.ps1 | iex`)
+## 6. Script 2: power settings (`mac/mac-power.ps1`, built)
+
+`irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/mac-power.ps1 | iex`
 
 Asks for your Mac password once (`sudo`), then:
 
@@ -90,22 +96,23 @@ It prints `pmset -g` and `pmset -g assertions` afterwards, so you can see the se
 Then **FileVault and automatic login**, so Tango starts by itself after a reboot:
 1. Checks FileVault (`fdesetup status`). If it's on, explains what turning it off means and asks you to type `yes`.
 2. Turns it off (`sudo fdesetup disable`, asks for your Mac password). Decrypting runs in the background; on the iMac's T2 chip it's quick, and the Mac stays usable.
-3. Turns on automatic login for your user. If macOS refuses to let a script do that, it opens System Settings → Users & Groups at the right place for you to switch it on.
+3. Automatic login: macOS doesn't let scripts switch it on safely, so it opens System Settings → Users & Groups for you to pick your user (only possible once FileVault is fully off; run the script again then). It also opens Lock Screen settings, to ask for the password when the display turns off.
 4. Shows the result, and that a restart is needed once to try it.
 
 What turning FileVault off means: the T2 chip still encrypts the disk, but it unlocks without your password. Anyone who takes the iMac can start it and see your files, and automatic login opens your account without a password. That's the price of an unattended server; keep the iMac somewhere safe. Run script 2 again later with `-Undo` to turn FileVault back on.
 
-## 7. What Terraform creates
+## 7. What Terraform creates (`terraform/`, built)
 
 **Incus** (provider `lxc/incus`):
 - volume `tango-data` with daily snapshots, kept 7 days
-- container `tango` (Debian 12), set to start with Incus, 1 CPU and 1 GB memory
-- its setup (cloud-init): Python, git, cloudflared, Tango from GitHub, the services and timers in section 1, the secrets file (readable only by Tango)
+- container `tango` (Debian 13), set to start with Incus, 1 CPU and 1 GB memory
+- its setup: Terraform copies the files in `terraform/container/` in and runs `tango-setup.sh` (Python, git, cloudflared, Tango from GitHub, the services and timers in section 1); the settings files with secrets are readable only by root
 
 **Cloudflare** (provider `cloudflare/cloudflare`):
 - a tunnel and its route: `tango.<domain>` → Tango inside the container
 - the DNS record for that address
 - an Access app for that address: sign-in by email code, allowed emails, session 1 month, cloudflared checks the token
+- the email-code sign-in itself; if the account already has one, `setup-mac.ps1` adopts it (Cloudflare allows only one)
 
 ## 8. Moving day
 

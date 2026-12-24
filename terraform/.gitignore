@@ -1,0 +1,3 @@
+# Terraform makes this on the Mac; versions are pinned in versions.tf instead.
+.terraform.lock.hcl
+.terraform/

@@ -1,0 +1,16 @@
+# The tunnel to Cloudflare. It only connects outwards, so no ports are opened
+# on the Mac or the router. The tunnel's key is in /etc/tango/cloudflared.env.
+[Unit]
+Description=Cloudflare tunnel for Tango
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/tango/cloudflared.env
+# Updates come from apt (see 52tango-upgrades), not from cloudflared itself.
+ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

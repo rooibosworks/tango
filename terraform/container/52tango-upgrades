@@ -1,0 +1,8 @@
+// Automatic updates inside the Tango container (Debian's unattended-upgrades).
+// Turn them on, every day.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+// Besides Debian's security updates, also update cloudflared from Cloudflare.
+Unattended-Upgrade::Origins-Pattern {
+        "site=pkg.cloudflare.com";
+};

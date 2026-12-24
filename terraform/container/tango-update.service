@@ -1,0 +1,7 @@
+# One run of the updater (tango-update.timer starts it every minute).
+[Unit]
+Description=Update Tango from GitHub
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tango-update.sh

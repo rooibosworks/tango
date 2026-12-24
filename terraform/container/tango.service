@@ -1,0 +1,20 @@
+# Tango itself: the Flask app, served by gunicorn on port 8000 inside the
+# container. Only cloudflared (in the same container) talks to it.
+[Unit]
+Description=Tango
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=tango
+Group=tango
+WorkingDirectory=/opt/tango/app/tangoapp
+EnvironmentFile=/etc/tango/tango.env
+# Don't write .pyc files into the code folder (the updater replaces it).
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/tango/venv/bin/gunicorn --bind 127.0.0.1:8000 --timeout 600 app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

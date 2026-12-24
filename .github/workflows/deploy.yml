@@ -20,6 +20,8 @@ on:
       - "*.json"   # data files at the repo root (e.g. word lists the app commits)
       - "*.md"
       - "dev/**"   # test scripts, mockups and builders (never deployed)
+      - "mac/**"   # Mac setup scripts (run by hand on the Mac)
+      - "terraform/**"   # Mac and Cloudflare setup (run by mac/setup-mac.ps1)
   workflow_dispatch: {}   # "Run workflow" button for manual deploys
 
 permissions:

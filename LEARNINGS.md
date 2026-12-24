@@ -55,6 +55,8 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 - **Secrets live in Key Vault and app settings point at them** (`@Microsoft.KeyVault(...)`). *A redeploy used to blank secrets; with references it can't.* Save anything you'll need later (client ID, issuer URL) in the vault too, and have scripts read it back.
 - **Scripts remember their last answers** (owner email, allowed emails, sign-up mode) so a re-run needs only the one thing that changes.
 - **Make re-running safe.** Order of code deploy vs. setup script shouldn't matter; if both hit the app at once one may fail with a conflict, just re-run.
+- **A self-updater must remember the commit that broke it.** *Tango's container updater (`terraform/container/tango-update.sh`) goes back to the previous version when Tango doesn't answer after an update. Without writing the bad commit down, it retried it every minute and took Tango down each time.*
+- **PowerShell helpers that run other commands: use plain `$args`, not a `param()` block.** *With `param(... ValueFromRemainingArguments)`, options like `-U` or `-a` meant for `security` were taken as the helper's own parameters. And `$exe, $rest = $args` makes `$rest` a single string when there is one argument, which splatting splits into letters (`colima s t a t u s`). Use `$rest = @($args | Select-Object -Skip 1)`.*
 - **After a deploy, phones may show the old version once.** *The service worker served its saved copy while the server was waking.* Use network-first and always save the fresh copy when it arrives; rename the cache (`…-v7`) when the offline files change.
 
 ---

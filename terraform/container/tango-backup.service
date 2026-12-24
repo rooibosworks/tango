@@ -1,0 +1,9 @@
+# One run of the daily backup (tango-backup.timer starts it).
+[Unit]
+Description=Back up Tango's data to GitHub
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/tango/jobs.env
+ExecStart=/usr/local/sbin/tango-backup.sh
