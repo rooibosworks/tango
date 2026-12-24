@@ -12,7 +12,7 @@ The sections below, in order:
   7. Background AI jobs         (AI is slow, so pages ask "done yet?" every second)
   8. AI: new cards, alternatives, example sentences, explanations
   9. Jisho and search
- 10. Reading practice
+ 10. ニュース (NHK headlines)
  11. Health check
 
 With accounts on (ACCOUNTS_ENABLED=true, as on the Mac), decks and progress belong
@@ -20,24 +20,23 @@ to each person and live in accounts.py. With accounts off, Tango is the original
 one-person app: decks come from GitHub or local JSON files.
 """
 import base64
+import email.utils
 import hashlib
 import json
 import os
-import random
 import re
 import threading
 import time
 import uuid
 from pathlib import Path
 from urllib.parse import quote
+from xml.etree import ElementTree
 
 import requests
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, jsonify, redirect, render_template, request, send_from_directory
 
 import accounts
 import i18n
-from ai_fallback import run_ai_with_fallback
-from azure_ai import run_azure_ai
 from cloudflare_ai import run_ai
 from i18n import current_lang, t
 
@@ -239,7 +238,7 @@ def signed_in_user():
 
 
 def my_vocabulary():
-    """The words in "My vocabulary", used by 検索 and 読解.
+    """The words in "My vocabulary", used by 検索 and ニュース.
     With accounts on: the signed-in person's own deck (their first deck if they deleted it).
     Without accounts: the db.json file."""
     user = signed_in_user()
@@ -291,9 +290,6 @@ def vocabulary_search_page():
     return render_template("vocabulary_search.html", initial_word=request.args.get("word", ""))
 
 
-@app.route("/reading")
-def reading_page():
-    return render_template("reading.html")
 
 
 @app.route("/api/study-session/complete", methods=["POST"])
@@ -544,7 +540,7 @@ def make_card(word, on_response=None):
         )},
         {"role": "user", "content": f"Create a vocabulary entry for this Japanese input: {word}"},
     ]
-    ai_result = run_ai_with_fallback(messages)
+    ai_result = run_ai(messages)
     if on_response:
         on_response()
     entry, raw_output = extract_ai_json(ai_result)
@@ -583,7 +579,7 @@ def suggest_words(word, on_response=None):
         )},
         {"role": "user", "content": f"Suggest up to three likely intended Japanese words for this input: {word}"},
     ]
-    ai_result = run_ai_with_fallback(messages)
+    ai_result = run_ai(messages)
     if on_response:
         on_response()
     entry, raw_output = extract_ai_json(ai_result)
@@ -622,7 +618,7 @@ def make_example(word, reading, meaning, on_response=None, hint=False, mask=Fals
             "Create a natural example sentence and its English translation."
         )},
     ]
-    ai_result = run_ai_with_fallback(messages)
+    ai_result = run_ai(messages)
     if on_response:
         on_response()
     entry, raw_output = extract_ai_json(ai_result)
@@ -923,92 +919,89 @@ def search_vocabulary_database_first():
     return jsonify({"source": "jisho", "word": word, "results": results})
 
 
-# =========================================================================== 10. Reading practice
-# The AI writes a passage using some of your words. Passages are never saved.
+# =========================================================================== 10. ニュース (NHK headlines)
+# Headlines and their first paragraph come from NHK's public RSS feeds. Nothing is saved.
 
-READING_LENGTHS = {  # length: (about how many characters, how many of your words)
-    "short": (300, 4),
-    "medium": (600, 7),
-    "long": (1000, 10),
-}
+# The categories on the ニュース tab, in order: key -> NHK feed number.
+NEWS_FEEDS = {"main": 0, "society": 1, "science": 3, "economy": 5, "world": 6, "sports": 7}
+NEWS_FEED_URL = "https://news.web.nhk/n-data/conf/na/rss/cat{number}.xml"
+NEWS_CACHE_SECONDS = 10 * 60   # ask NHK again after 10 minutes at most
+news_cache = {}                 # category -> (time fetched, list of headlines)
+news_lock = threading.Lock()
 
 
-def run_reading_job(job_id, level, length, my_words):
-    """Runs in the background: ask the AI for a passage that uses some of my_words."""
+def fetch_news(category):
+    """The headlines of one category, newest list from NHK (or the copy from the last 10 minutes)."""
+    with news_lock:
+        saved = news_cache.get(category)
+        if saved and time.time() - saved[0] < NEWS_CACHE_SECONDS:
+            return saved[1]
+    response = requests.get(NEWS_FEED_URL.format(number=NEWS_FEEDS[category]),
+                            headers={"User-Agent": "TangoJapaneseVocabularyApp/1.0"}, timeout=15)
+    response.raise_for_status()
+    root = ElementTree.fromstring(response.content)
+    headlines = []
+    for item in root.findall("channel/item"):
+        # pubDate looks like "Thu, 24 Dec 2026 20:07:56 +0900"; the app shows it as 20:07.
+        try:
+            published = email.utils.parsedate_to_datetime(item.findtext("pubDate") or "")
+            time_text = published.strftime("%H:%M")
+        except (TypeError, ValueError):
+            time_text = ""
+        link = (item.findtext("link") or "").strip()   # only https:// links are passed on
+        headlines.append({
+            "title": (item.findtext("title") or "").strip(),
+            # The first paragraph of the article; NHK cuts it off with "…".
+            "summary": " ".join((item.findtext("description") or "").split()),
+            "link": link if link.startswith("https://") else "",
+            "time": time_text,
+        })
+    with news_lock:
+        news_cache[category] = (time.time(), headlines)
+    return headlines
+
+
+def words_in_text(text, my_words):
+    """Which of my words appear in a piece of text (words of 2 or more characters only)."""
+    found = []
+    for item in my_words:
+        # A card's word can list spellings: "冷え込み、冷込み".
+        for spelling in re.split("[、・,/]", str(item.get("word", ""))):
+            spelling = spelling.strip()
+            if len(spelling) >= 2 and spelling in text and spelling not in found:
+                found.append(spelling)
+    return found
+
+
+@app.route("/news")
+def news_page():
+    return render_template("news.html")
+
+
+@app.route("/reading")
+def old_reading_page():
+    """読解 was replaced by ニュース (2026-12-24): old bookmarks land there."""
+    return redirect("/news")
+
+
+@app.route("/api/news")
+def api_news():
+    """Headlines of one category, each with the words from my deck that appear in it."""
+    category = request.args.get("category", "main")
+    if category not in NEWS_FEEDS:
+        return jsonify({"error": t("news.badCategory")}), 400
     try:
-        update_job(job_id, stage="vocabulary")
-        vocabulary = [item for item in my_words
-                      if isinstance(item, dict) and str(item.get("word", "")).strip()]
-        if not vocabulary:
-            raise ValueError("My vocabulary has no words available for reading practice.")
-        target_chars, word_count = READING_LENGTHS[length]
-        chosen = random.sample(vocabulary, min(len(vocabulary), word_count))
-        words = [{"word": str(item["word"]), "reading": str(item.get("reading", "")),
-                  "meaning": str(item.get("meaning", ""))} for item in chosen]
-        messages = [
-            {"role": "system", "content": (
-                "You are an expert Japanese reading-comprehension author. Return one JSON object, no Markdown, "
-                "with fields title (Japanese string), passage (Japanese string), and candidates (array of objects "
-                "with word, reading, meaning as strings). Write a coherent, natural Japanese passage around the "
-                "requested length and JLPT level. Write a textbook-style reading passage with a clear title "
-                "and 3 to 7 coherent paragraphs separated by two newline characters (\\n\\n in JSON). "
-                "Use natural paragraph breaks at changes in topic or time, not after every sentence. "
-                "Incorporate the supplied vocabulary naturally where possible, "
-                "but use any other natural Japanese words needed. candidates should contain meaningful dictionary-form "
-                "Japanese words actually used in the passage, including naturally introduced words; exclude particles, "
-                "auxiliaries and basic grammar. Do not invent words or definitions. Do not include comprehension questions."
-            )},
-            {"role": "user", "content": (
-                f"Level: {level}; approximate Japanese character count: {target_chars}.\n"
-                f"Vocabulary to incorporate naturally: {json.dumps(words, ensure_ascii=False)}"
-            )},
-        ]
-        update_job(job_id, stage="inference")
-        result = run_azure_ai(messages, json_mode=True, read_timeout=180, max_completion_tokens=12000)
-        update_job(job_id, stage="validating")
-        parsed, _ = extract_ai_json(result)
-        title = str(parsed.get("title", "")).strip()
-        passage = str(parsed.get("passage", "")).strip()
-        if len(passage) < target_chars // 3:
-            raise ValueError("AI returned an incomplete reading passage.")
-
-        # Words from the passage you could add: only ones you don't have yet.
-        known = {str(item.get("word", "")).strip() for item in vocabulary}
-        candidates = []
-        for item in parsed.get("candidates", []):
-            if not isinstance(item, dict):
-                continue
-            word = str(item.get("word", "")).strip()[:100]
-            if not word or word in known or any(c["word"] == word for c in candidates):
-                continue
-            candidates.append({"word": word, "reading": str(item.get("reading", "")).strip()[:100],
-                               "meaning": str(item.get("meaning", "")).strip()[:300]})
-        finish_job(job_id, result={"title": title, "passage": passage, "candidates": candidates})
-    except Exception as exc:
-        app.logger.exception("Reading practice generation failed")
-        fail_job(job_id, str(exc))
-
-
-@app.route("/api/reading/start", methods=["POST"])
-def start_reading():
-    data = request.get_json(silent=True) or {}
-    level = str(data.get("level", "N3"))
-    length = str(data.get("length", "medium"))
-    if level not in ("N3", "N2", "N1") or length not in READING_LENGTHS:
-        return jsonify({"error": "Invalid reading settings."}), 400
-    # Read the words here: the background job can't see who is signed in.
+        headlines = fetch_news(category)
+    except (requests.RequestException, ElementTree.ParseError):
+        app.logger.exception("NHK news feed failed")
+        return jsonify({"error": t("news.failed")}), 502
     try:
         my_words = my_vocabulary()
     except Exception:
-        app.logger.exception("Could not read My vocabulary for reading practice")
-        return jsonify({"error": t("search.dbFailed")}), 502
-    job_id = start_job(run_reading_job, level, length, my_words)
-    return jsonify({"job_id": job_id, "status_url": f"/api/reading/{job_id}"}), 202
-
-
-@app.route("/api/reading/<job_id>")
-def reading_status(job_id):
-    return job_status(job_id)
+        app.logger.exception("Could not read my words for ニュース")
+        my_words = []   # the news still shows, just without your words marked
+    items = [dict(item, mine=words_in_text(item["title"] + item["summary"], my_words)) for item in headlines]
+    return jsonify({"category": category, "items": items})
 
 
 # =========================================================================== 11. Health check

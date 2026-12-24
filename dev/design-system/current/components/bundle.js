@@ -131,7 +131,7 @@
       p.actions && h("div", { className: "tg-hint-actions" }, p.actions));
   }
 
-  var TABS = [{ id: "stats", label: "記録", icon: "chart" }, { id: "reading", label: "読解", icon: "book" }, { id: "home", label: "ホーム", icon: "home" }, { id: "search", label: "検索", icon: "search" }, { id: "add", label: "追加", icon: "plus" }];
+  var TABS = [{ id: "stats", label: "記録", icon: "chart" }, { id: "news", label: "ニュース", icon: "book" }, { id: "home", label: "ホーム", icon: "home" }, { id: "search", label: "検索", icon: "search" }, { id: "add", label: "追加", icon: "plus" }];
   function TabBar(p) {
     var tabs = p.tabs || TABS, active = p.active || "home";
     return h("nav", { className: "tg-tabbar", "aria-label": "メインメニュー" }, tabs.map(function (t) {

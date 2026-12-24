@@ -10,7 +10,7 @@ Studying goes in one line: **ホーム → どう練習する？ → lesson → 
 - **Home:** the tab bar where it shows; in the lesson (no tab bar) and on the results screen, a 44px home icon button at the top right.
 - **Leaving a lesson early** asks first (it won't count as completed). ‹ goes back to どう練習する？ with the last mode and word count still picked, so changing the mode is one step back.
 - **Results actions:** primary まちがえた単語を復習 (only when there are misses), then outline もう一度（同じ設定）.
-- Every other page (記録, 読解, 検索, 追加, 設定, deck page) keeps the tab bar, so Home is always one tap away. Sheets and dialogs close back to the screen they opened from.
+- Every other page (記録, ニュース, 検索, 追加, 設定, deck page) keeps the tab bar, so Home is always one tap away. Sheets and dialogs close back to the screen they opened from.
 
 ## One app, not pages
 
@@ -18,7 +18,7 @@ Home loads once; every other page opens on top of it and stays loaded, so tabs s
 
 - **Switching tabs:** the new page fades in (180ms, a slight 8px rise), ホーム included. The five tabs sit side by side, so moving between them never slides. The tab lights up the moment it is touched.
 - **Going deeper** (設定, マスコット, a deck's words): the page slides in from the right (260ms, ease-out). **Going back:** it slides away to the right, showing the page underneath. Home's own screens (どう練習する？, results) slide 28px with a fade, forward from the right and back from the left.
-- **Swipe between tabs:** on 記録 · 読解 · ホーム · 検索 · 追加 a sideways swipe moves the page with the finger and brings the next tab in from the side (tab-bar order). Let go past a third of the width, or flick, to switch (240ms to finish); otherwise it springs back. At the first and last tab the page only gives a quarter of the movement. Not on どう練習する？, in a lesson, on text boxes or with a sheet open; vertical scrolling never switches.
+- **Swipe between tabs:** on 記録 · ニュース · ホーム · 検索 · 追加 a sideways swipe moves the page with the finger and brings the next tab in from the side (tab-bar order). Let go past a third of the width, or flick, to switch (240ms to finish); otherwise it springs back. At the first and last tab the page only gives a quarter of the movement. Not on どう練習する？, in a lesson, on text boxes or with a sheet open; vertical scrolling never switches.
 - **Swipe back:** in the installed app, a swipe from the left edge (first 24px) goes back one step, the same place as ‹. A 44px round bubble with ‹ follows the finger: `surface` with `shadow-float`, turning `inverse` / `on-inverse` once far enough (80px) to go. Off during a lesson, where the card uses swipes. On the five main tabs the edge swipe belongs to the tab swipe (previous tab).
 - **Pressed:** buttons, tabs and chips shrink to 96% while pressed (deck cards 98%), 120ms. No grey tap flash.
 - **Vibration:** a short tick on a right answer, two ticks on a wrong one.
@@ -101,6 +101,18 @@ Opened from a deck's ⋯ menu (単語を見る・編集 / View and edit words, t
 
 - **Dialog:** centred on `surface` with `radius-lg` and `shadow-float`. Full-width 50px buttons. The final destructive action is the `danger` button (削除する, バックアップして削除).
 - **Toast:** at the top, an `inverse` pill with `on-inverse` text, and an optional underlined action such as 元に戻す.
+
+## ニュース (NHK headlines)
+
+The tab that replaced 読解 (2026-12-24). The page never scrolls: it shows as many headlines as fit above the tab bar.
+
+- **Top:** ← back link, ニュース in 34px bold Noto Sans JP, then a 13px `ink-muted` line: NHKニュース · 21:05 更新 · 点線はあなたのデッキの単語 (点線 itself drawn with the dotted underline).
+- **Your words:** a 2px dotted `sakura-ink` underline, 4px below the text, wherever a word from your deck (2+ characters) appears in a headline or paragraph.
+- **Categories:** 主要 · 社会 · 科学 · 経済 · 国際 · スポーツ as 13px pills (`surface`, 1.5px `line` border); the chosen one is `sakura-soft` with a `sakura-ink` border and text. They wrap to a second line rather than scroll sideways (a sideways swipe changes tabs). English: Top · Society · Science · Business · World · Sports.
+- **List:** one `surface` card (`radius-lg`, `shadow-card`), a row per headline divided by `line`: the headline in 16px semibold Noto Sans JP, then a 12px `ink-muted` time and, when it has your words, a `sakura-soft` pill あなたの単語 N in `sakura-ink`. Loading, errors (with もう一度) and "no news" show as one centred `ink-muted` line inside the card.
+- **Sheet (tap a headline):** the standard bottom sheet, raised so it ends above the tab bar. A `sakura-soft` tag (category · time), the headline at 21px bold, NHK's first paragraph at 17px with line-height 2, then a 13px hint: あなたの単語：**防衛** (names in `sakura-ink`) 知らない言葉は長押しで選ぶと調べられます.
+- **Look up a word:** selecting text in the sheet shows an `inverse` box (`radius-md`): the word in 17px bold, its reading, the first meanings on one line (cut with …), and a `surface` pill ＋ 追加 that opens 追加 with the word filled in.
+- **NHKで続きを読む ↗:** full-width 50px `inverse` button; opens the story on NHK.
 
 ## 設定 (settings)
 

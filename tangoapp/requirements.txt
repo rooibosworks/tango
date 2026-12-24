@@ -1,4 +1,3 @@
 Flask
 requests
 PyJWT[crypto]
-azure-identity

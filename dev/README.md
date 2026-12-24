@@ -32,7 +32,7 @@ Restart the server after editing templates (they are cached).
 | `measure.py`, `measure_en.py`, `small.py`, `small_en.py` | No scrolling and no overlap at 393×852 and smaller phones (arg = height), Japanese and English |
 | `modeprev.py` | Renders the change-mode options A/B/C on the real summary screen |
 | `apptest.py` | The Flask app on its own (accounts off, temporary words file, AI faked): pages, deck reading, adding words, duplicates, search, Jisho, AI jobs, removed endpoints. Runs without a server: `python dev/scripts/apptest.py` |
-| `mywordstest.py` | With accounts on, 検索 and 読解 use your own My vocabulary (not the old GitHub `db.json`), and your first deck if My vocabulary was deleted. Runs without a server |
+| `mywordstest.py` | With accounts on, 検索 and ニュース use your own My vocabulary (not the old GitHub `db.json`), and your first deck if My vocabulary was deleted. Runs without a server |
 | `cloudflaretest.py` | Cloudflare sign-in and the SQLite store: only Cloudflare-signed tokens for this app are accepted; Azure accounts found by email; new accounts; logout; the Azure export loads once; data survives a restart; import, undo, delete. Runs without a server (`cf_token.py` makes the test tokens) |
 | `missedswipe.py` | The answer card after a miss (カード and 読み modes) can be swiped away straight away, a tap still stops the countdown, a small drag springs back, an untouched card fades by itself. Needs `python dev/scripts/serve.py` |
 | `spatest.py` | One-page app: tabs open in frames without reloading Home, back/edge swipe/history, ホーム fades like the other tabs, refresh after changes, haptics, pressed buttons (accounts server on 5071; `python dev/scripts/spatest.py http://127.0.0.1:5071 en-US` for English) |
@@ -40,7 +40,8 @@ Restart the server after editing templates (they are cached).
 | `navtest.py` | Straight-line navigation: back goes one step, Home from every step, no scrolling (JA/EN, 852 and 667) |
 | `srstest.py` | 今日の分 (spaced repetition): boxes and due dates from a seeded study log, kanji groups for new words, new words a day setting, the today tab and its start button, the 今日 N枚 badge on Home, ✦ 新しい tag. Needs `python dev/scripts/serve.py`. The other study tests tap the 自由に練習 tab first |
 | `export_azure.py` | Not a test: copies all account data (Cosmos tables users/decks/words and every Blob file) out of Azure into `tango-export-<date>/` (`tables.json` + `blobs/`, the same layout as Tango's file storage). Gives the person running it read access first. Run on your own computer after `az login`: `python dev/scripts/export_azure.py` |
-| `newsmock.py` | Renders the NHK headline mockups A/B on the real 読解 screen into `dev/mockups/news/` (needs `serve_acct.py` on 5071; add `dark` for dark mode) |
+| `newsmock.py` | Renders the NHK headline mockups A/B on the old 読解 screen into `dev/mockups/news/` (from before ニュース was built; needs `serve_acct.py` on 5071; add `dark` for dark mode) |
+| `newsshots.py` | Screenshots of the real ニュース tab (list and sheet; JA/EN, light/dark, 852 and 667) into `dev/mockups/news/built/`, with page and sheet overflow. Reads real NHK headlines; Jisho is faked. Needs `serve_acct.py` on 5071 |
 | `navprev.py` | Renders the straight-line navigation options D/E/F on the setup, lesson and summary screens (`python dev/scripts/navprev.py 852`; uses the built-in Chromium) |
 
 The rest are one-off helpers from earlier changes (`patch_*.py`, `edit*.py` and similar edited files that are already in the repo), kept for the record.

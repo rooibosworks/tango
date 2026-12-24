@@ -213,7 +213,7 @@
 </main>
 <nav class="tg-tabbar" aria-label="{{ t("nav.main") }}">
   <a class="tg-tab" href="/stats"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>{{ t("tab.stats") }}</a>
-  <a class="tg-tab" href="/reading"><svg class="tg-icon"><use href="#i-book"/></svg>{{ t("tab.reading") }}</a>
+  <a class="tg-tab" href="/news"><svg class="tg-icon"><use href="#i-book"/></svg>{{ t("tab.news") }}</a>
   <a class="tg-tab" href="/"><svg class="tg-icon"><use href="#i-home"/></svg>{{ t("tab.home") }}</a>
   <a class="tg-tab" href="/vocabulary-search"><svg class="tg-icon"><use href="#i-search"/></svg>{{ t("tab.search") }}</a>
   <a class="tg-tab" href="/add-vocabulary" aria-current="page"><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("tab.add") }}</a>
@@ -708,7 +708,6 @@
         : data.destination === 'github' ? 'GitHub' : t('add.localDb');
       const hasExample = Boolean(entry.example && entry.translation);
       setStatus(saveStatus, t('add.saved', { where: destination }) + (hasExample ? '' : ' ' + t('add.noExample')), 'success');
-      if (new URLSearchParams(location.search).get('source') === 'reading') advanceReadingQueue(entry.word);
     } catch (error) {
       setStatus(saveStatus, error.message || t("add.saveFailed"), 'error');
     } finally {
@@ -727,10 +726,11 @@
     setStatus(saveStatus);
     setStatus(generateStatus);
   });
-  // Coming from 辞書: fill in the card with the word picked there.
+  // Coming from 検索 or ニュース: fill in the card with the word picked there.
   function applyJishoPrefill() {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('source') !== 'jisho') return;
+    const source = params.get('source');
+    if (source !== 'jisho' && source !== 'news') return;
     let entry;
     try {
       const stored = sessionStorage.getItem('tango-jisho-prefill-v1');
@@ -750,44 +750,14 @@
     rawSection.classList.add('hidden');
     suggestSection.classList.add('hidden');
     jishoSection.classList.add('hidden');
-    setStatus(generateStatus, t("add.fromSearch"), 'success');
+    setStatus(generateStatus, t(source === "news" ? "add.fromNews" : "add.fromSearch"), 'success');
     setStatus(saveStatus, t("add.editThenSave"));
     previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     findExistingWord(entry.word).then(existing => {
       if (existing) setStatus(generateStatus, existingWordMessage(existing), 'error');
     });
   }
-  // Reading practice sends a queue of words; move past this one and offer the next.
-  function advanceReadingQueue(word) {
-    let queue;
-    try { queue = JSON.parse(sessionStorage.getItem('tango-reading-queue-v1') || '[]'); } catch (_) { queue = []; }
-    if (queue.length && queue[0].word === word) queue.shift();
-    sessionStorage.setItem('tango-reading-queue-v1', JSON.stringify(queue));
-    let next = document.getElementById('reading-next-button');
-    if (!next) { next = document.createElement('button'); next.type = 'button'; next.id = 'reading-next-button'; next.className = 'primary'; saveForm.querySelector('.actions').append(next); }
-    next.textContent = queue.length ? t('add.nextQueued', { n: queue.length }) : t('add.backToReading');
-    next.onclick = () => { TangoNav.go(queue.length ? '/add-vocabulary?source=reading' : '/reading'); };
-  }
-  // Coming from 読む: fill in the first word picked while reading.
-  function applyReadingPrefill() {
-    if (new URLSearchParams(location.search).get('source') !== 'reading') return;
-    let queue;
-    try { queue = JSON.parse(sessionStorage.getItem('tango-reading-queue-v1') || '[]'); } catch (_) { queue = []; }
-    if (!queue.length) { TangoNav.go('/reading'); return; }
-    const item = queue[0];
-    wordInput.value = item.word || '';
-    for (const key of Object.keys(fields)) fields[key].value = typeof item[key] === 'string' ? item[key] : '';
-    previewSection.classList.remove('hidden');
-    setStatus(generateStatus, t("add.fromReading"), 'success');
-    setStatus(saveStatus, t("add.fromReadingNext"));
-    findExistingWord(item.word || '').then(existing => {
-      if (!existing) return;
-      setStatus(generateStatus, `${existingWordMessage(existing)} ${t('add.skipNext')}`, 'error');
-      advanceReadingQueue(item.word);
-    });
-  }
   applyJishoPrefill();
-  applyReadingPrefill();
 </script>
 </body>
 </html>

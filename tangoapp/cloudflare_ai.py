@@ -1,5 +1,5 @@
-"""Ask Cloudflare's AI (Workers AI) a question. This is Tango's first choice for
-new cards, hints and explanations; ai_fallback.py switches to Azure if it fails.
+"""Ask Cloudflare's AI (Workers AI) a question. Tango's only AI, used for
+new cards, hints and explanations.
 Needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. Each step is logged with
 its timing, to see where slow requests spend their time.
 """

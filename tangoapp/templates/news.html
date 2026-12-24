@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+{% include "_i18n.html" %}<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>{{ t("news.title") }} | Tango</title>
+<meta name="theme-color" content="#FFF5F5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161214" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/tango.css">
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="manifest" href="/static/site.webmanifest">
+<style>
+/* ニュース page: NHK headlines; tap one for its first paragraph. Shared tokens live in /static/tango.css. */
+body{font:16px/1.75 var(--font-sans)}
+main{width:min(100% - 32px,800px);margin:0 auto;padding-top:24px}
+.back-link{color:var(--ink-muted);text-decoration:none}
+h1{margin:6px 0 2px;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-family:var(--font-jp)}
+.news-sub{margin:0 0 12px;color:var(--ink-muted);font-size:13px;line-height:1.5}
+/* Your words are underlined with sakura dots. */
+.news-mine{text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--sakura-ink);text-underline-offset:4px;text-decoration-thickness:2px}
+/* Category buttons: they wrap onto a second line rather than scroll sideways (sideways swipes change tabs). */
+.news-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.news-chip{border:1.5px solid var(--line);background:var(--surface);border-radius:var(--radius-pill);padding:5px 10px;min-height:34px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);line-height:1.4;cursor:pointer}
+.news-chip[aria-pressed="true"]{border-color:var(--sakura-ink);color:var(--sakura-ink);background:var(--sakura-soft)}
+/* The headline list: one card with a row per headline. */
+.news-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);overflow:hidden}
+.news-row{display:block;width:100%;text-align:left;padding:11px 16px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);cursor:pointer}
+.news-row:last-child{border-bottom:0}
+.news-row b{display:block;font-family:var(--font-jp);font-size:16px;line-height:1.45;font-weight:600}
+.news-meta{display:flex;gap:8px;align-items:center;margin-top:3px;font-size:12px;color:var(--ink-muted);line-height:1.4}
+.news-yours{background:var(--sakura-soft);color:var(--sakura-ink);border-radius:var(--radius-pill);padding:1px 8px;font-weight:700}
+.news-state{padding:22px 16px;text-align:center;color:var(--ink-muted)}
+.news-state .tg-btn{margin-top:12px}
+/* The sheet that opens for one headline. It sits above the tab bar, so its button can be tapped. */
+.tg-sheet{bottom:calc(var(--tabbar-space) + 4px);max-height:calc(100dvh - var(--tabbar-space) - 40px)}
+.news-tag{display:inline-block;background:var(--sakura-soft);color:var(--ink-muted);border-radius:var(--radius-pill);padding:2px 10px;font-size:12px;font-weight:700}
+.news-sheet h2{margin:8px 0 4px;font-family:var(--font-jp);font-size:21px;line-height:1.45}
+.news-text{font-family:var(--font-jp);font-size:17px;line-height:2;color:var(--ink);margin:10px 0 12px;-webkit-user-select:text;user-select:text}
+.news-hint{margin:0 0 12px;font-size:13px;color:var(--ink-muted)}
+.news-hint b{color:var(--sakura-ink)}
+/* The dictionary answer for the word you selected. */
+.news-pop{display:flex;gap:12px;align-items:center;background:var(--inverse);color:var(--on-inverse);border-radius:var(--radius-md);padding:10px 14px;margin:0 0 12px;font-size:14px;line-height:1.5}
+.news-pop-text{flex:1;min-width:0}
+.news-pop-text b{font-family:var(--font-jp);font-size:17px;margin-right:10px}
+.news-pop-meaning{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.news-pop button{flex:none;border:0;background:var(--surface);color:var(--ink);border-radius:var(--radius-pill);padding:6px 14px;min-height:36px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<!-- Icons used by the tab bar -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></symbol>
+</defs></svg>
+
+<main>
+    <a class="back-link" href="/">← {{ t("add.back") }}</a>
+    <h1>{{ t("news.title") }}</h1>
+    <p class="news-sub">{{ t("news.source") }}<span id="updated"></span> · <span class="news-mine">{{ t("news.dotted") }}</span>{{ t("news.dottedNote") }}</p>
+    <div class="news-chips" id="chips" role="group" aria-label="{{ t("news.categories") }}">
+        {% for key in ["main", "society", "science", "economy", "world", "sports"] %}
+        <button type="button" class="news-chip" data-category="{{ key }}" aria-pressed="{{ "true" if key == "main" else "false" }}">{{ t("news.cat." + key) }}</button>
+        {% endfor %}
+    </div>
+    <div class="news-list" id="list" aria-live="polite"></div>
+</main>
+
+<nav class="tg-tabbar" aria-label="{{ t("nav.main") }}">
+<a class="tg-tab" href="/stats"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>{{ t("tab.stats") }}</a>
+<a class="tg-tab" href="/news" aria-current="page"><svg class="tg-icon"><use href="#i-book"/></svg>{{ t("tab.news") }}</a>
+<a class="tg-tab" href="/"><svg class="tg-icon"><use href="#i-home"/></svg>{{ t("tab.home") }}</a>
+<a class="tg-tab" href="/vocabulary-search"><svg class="tg-icon"><use href="#i-search"/></svg>{{ t("tab.search") }}</a>
+<a class="tg-tab" href="/add-vocabulary"><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("tab.add") }}</a>
+</nav>
+
+<script src="/static/accounts.js"></script>
+<script>
+// Short way to find an element by its id.
+const $ = id => document.getElementById(id);
+
+let category = "main";   // the category button that is on
+let items = [];          // the headlines on screen: { title, summary, link, time, mine }
+let loadedAt = 0;        // when the headlines were loaded (to load again after 10 minutes)
+
+// ----- Text with my words underlined with dots (built from text nodes, so nothing from NHK runs as HTML)
+function withMyWords(text, words) {
+    const fragment = document.createDocumentFragment();
+    // Longest words first, so 観測所 wins over 観測.
+    const sorted = [...words].sort((a, b) => b.length - a.length);
+    let rest = text;
+    while (rest) {
+        // Find the next place one of my words starts.
+        let at = -1, word = "";
+        for (const candidate of sorted) {
+            const index = rest.indexOf(candidate);
+            if (index !== -1 && (at === -1 || index < at)) { at = index; word = candidate; }
+        }
+        if (at === -1) { fragment.append(rest); break; }
+        fragment.append(rest.slice(0, at));
+        const mark = document.createElement("span");
+        mark.className = "news-mine";
+        mark.textContent = word;
+        fragment.append(mark);
+        rest = rest.slice(at + word.length);
+    }
+    return fragment;
+}
+
+// ----- A message in the list's place (loading, error, nothing there)
+function showState(message, withRetry) {
+    const box = document.createElement("div");
+    box.className = "news-state";
+    box.textContent = message;
+    if (withRetry) {
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "tg-btn tg-btn-outline tg-btn-sm";
+        retry.textContent = t("news.retry");
+        retry.onclick = () => loadNews();
+        box.append(document.createElement("br"), retry);
+    }
+    $("list").replaceChildren(box);
+}
+
+// ----- Does the list end above the tab bar? (The page must not scroll.)
+function pageFits() {
+    const tabbarSpace = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    return $("list").getBoundingClientRect().bottom + 16 <= window.innerHeight - tabbarSpace;
+}
+
+// ----- Show the headlines: as many as fit on the screen (the page never scrolls)
+function renderList() {
+    const list = $("list");
+    list.replaceChildren();
+    if (!items.length) { showState(t("news.empty")); return; }
+    for (const item of items) {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "news-row";
+        const title = document.createElement("b");
+        title.lang = "ja";
+        title.append(withMyWords(item.title, item.mine));
+        const meta = document.createElement("span");
+        meta.className = "news-meta";
+        const when = document.createElement("span");
+        when.textContent = item.time;
+        meta.append(when);
+        if (item.mine.length) {
+            const yours = document.createElement("span");
+            yours.className = "news-yours";
+            yours.textContent = t("news.yours", { n: item.mine.length });
+            meta.append(yours);
+        }
+        row.append(title, meta);
+        row.onclick = () => openHeadline(item);
+        list.append(row);
+        // Stop at the first headline that doesn't fit (keep at least one).
+        if (!pageFits() && list.children.length > 1) { row.remove(); break; }
+    }
+}
+
+// ----- Ask Tango for the headlines of the chosen category
+async function loadNews() {
+    const asked = category;
+    showState(t("news.loading"));
+    try {
+        const response = await fetch("/api/news?category=" + encodeURIComponent(asked), { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || t("news.failed"));
+        if (asked !== category) return;   // another category was tapped meanwhile
+        items = data.items;
+        loadedAt = Date.now();
+        const now = new Date().toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" });
+        $("updated").textContent = " · " + t("news.updated", { time: now });
+        renderList();
+    } catch (error) {
+        if (asked === category) showState(navigator.onLine ? (error.message || t("news.failed")) : t("news.failed"), true);
+    }
+}
+
+// ----- Category buttons
+document.querySelectorAll(".news-chip").forEach(chip => {
+    chip.onclick = () => {
+        if (chip.dataset.category === category) return;
+        category = chip.dataset.category;
+        document.querySelectorAll(".news-chip").forEach(other => other.setAttribute("aria-pressed", String(other === chip)));
+        loadNews();
+    };
+});
+
+// ----- The sheet for one headline: its first paragraph, look up a word, read the rest on NHK
+function openHeadline(item) {
+    const esc = TangoAccount.ui.escapeHtml;
+    const categoryName = document.querySelector(`.news-chip[data-category="${category}"]`).textContent;
+    const { element, close } = TangoAccount.ui.sheet(`
+        <div class="news-sheet">
+            <span class="news-tag">${esc(categoryName)}${item.time ? " · " + esc(item.time) : ""}</span>
+            <h2 lang="ja" id="sheet-title"></h2>
+            <p class="news-text" lang="ja" id="sheet-text"></p>
+            <p class="news-hint" id="sheet-hint"></p>
+            <div class="news-pop hidden" id="sheet-pop" role="status" aria-live="polite">
+                <span class="news-pop-text" id="sheet-pop-text"></span>
+                <button type="button" id="sheet-add" class="hidden">${esc(t("news.add"))}</button>
+            </div>
+            ${item.link ? `<a class="tg-btn tg-btn-primary tg-btn-block" href="${esc(item.link)}" target="_blank" rel="noopener">${esc(t("news.readMore"))} ↗</a>` : ""}
+        </div>`, { label: item.title });
+    element.querySelector("#sheet-title").append(withMyWords(item.title, item.mine));
+    element.querySelector("#sheet-text").append(withMyWords(item.summary, item.mine));
+    // The hint names my words in this story, or says how to look up a new one.
+    const hint = element.querySelector("#sheet-hint");
+    if (item.mine.length) {
+        const names = document.createElement("b");
+        names.textContent = item.mine.join("・");
+        hint.append(t("news.yourWords"), names, "　");
+    }
+    hint.append(t("news.selectHint"));
+    watchSelection(element, close);
+}
+
+// ----- Selecting a word in the sheet looks it up in the dictionary (Jisho)
+function watchSelection(sheet, closeSheet) {
+    const pop = sheet.querySelector("#sheet-pop");
+    const popText = sheet.querySelector("#sheet-pop-text");
+    const addButton = sheet.querySelector("#sheet-add");
+    let timer = null;
+    let lastWord = "";
+    let found = null;   // the dictionary answer shown now
+
+    // The selected text, if it is a short word inside this sheet's title or paragraph.
+    function selectedWord() {
+        const selection = window.getSelection();
+        if (!selection || selection.isCollapsed || !sheet.contains(selection.anchorNode)) return "";
+        const word = selection.toString().trim();
+        return word.length >= 1 && word.length <= 12 && !/\s/.test(word) ? word : "";
+    }
+
+    // Show one line in the dark box (and the 追加 button only when there is a word to add).
+    function showPop(html, canAdd) {
+        popText.innerHTML = html;
+        addButton.classList.toggle("hidden", !canAdd);
+        pop.classList.remove("hidden");
+    }
+
+    // Look the word up and show the first answer.
+    async function lookUp(word) {
+        showPop(TangoAccount.ui.escapeHtml(t("news.lookingUp")), false);
+        found = null;
+        try {
+            const response = await fetch("/api/vocabulary/jisho", {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word })
+            });
+            const data = await response.json();
+            if (word !== lastWord) return;   // a different word was selected meanwhile
+            const first = response.ok && data.results && data.results[0];
+            if (!first) { showPop(TangoAccount.ui.escapeHtml(t("news.notFound")), false); return; }
+            found = {
+                word: first.exact_word || word,
+                reading: (first.exact_reading || first.reading || "").split("、")[0],
+                meaning: first.meaning || "",
+            };
+            const esc = TangoAccount.ui.escapeHtml;
+            showPop(`<b lang="ja">${esc(found.word)}</b><span lang="ja">${esc(found.reading)}</span><span class="news-pop-meaning">${esc(found.meaning)}</span>`, true);
+        } catch (error) {
+            if (word === lastWord) showPop(TangoAccount.ui.escapeHtml(t("news.lookupFailed")), false);
+        }
+    }
+
+    // Wait until the selection stops changing for a moment, then look it up.
+    function onSelection() {
+        if (!sheet.isConnected) { document.removeEventListener("selectionchange", onSelection); return; }
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const word = selectedWord();
+            if (!word || word === lastWord) return;
+            lastWord = word;
+            lookUp(word);
+        }, 450);
+    }
+    document.addEventListener("selectionchange", onSelection);
+
+    // ＋ 追加: open 追加 with the word filled in.
+    addButton.onclick = () => {
+        if (!found) return;
+        try { sessionStorage.setItem("tango-jisho-prefill-v1", JSON.stringify(found)); } catch (error) { return; }
+        document.removeEventListener("selectionchange", onSelection);
+        closeSheet();
+        TangoNav.go("/add-vocabulary?source=news");
+    };
+}
+
+// ----- Fit the list again when the screen size or text size changes
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (items.length) renderList(); }, 150);
+});
+
+// ----- Coming back to the tab after 10 minutes or more: load fresh headlines
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && loadedAt && Date.now() - loadedAt > 10 * 60 * 1000) loadNews();
+});
+
+loadNews();
+</script>
+</body>
+</html>

@@ -33,7 +33,7 @@
         const path = url.pathname.replace(/\/+$/, "") || "/";
         if (path === "/") return "home";
         if (path === "/stats") return "stats";
-        if (path === "/reading") return "reading";
+        if (path === "/news") return "news";
         if (path === "/vocabulary-search") return "search";
         if (path === "/add-vocabulary") return "add";
         if (path === "/settings") return "settings";
@@ -41,17 +41,17 @@
         if (path.startsWith("/deck/")) return "deck";
         return null;   // login, logout and anything else: a normal full page load
     }
-    const PARENT = { settings: "home", deck: "home", mascot: "settings", stats: "home", reading: "home", search: "home", add: "home" };
-    const DEPTH = { home: 0, stats: 0, reading: 0, search: 0, add: 0, settings: 1, deck: 1, mascot: 2 };
-    const TAB = { home: "/", deck: "/", stats: "/stats", reading: "/reading", search: "/vocabulary-search", add: "/add-vocabulary" };
-    const ROOT = { home: "/", stats: "/stats", reading: "/reading", search: "/vocabulary-search", add: "/add-vocabulary", settings: "/settings", mascot: "/mascot" };
+    const PARENT = { settings: "home", deck: "home", mascot: "settings", stats: "home", news: "home", search: "home", add: "home" };
+    const DEPTH = { home: 0, stats: 0, news: 0, search: 0, add: 0, settings: 1, deck: 1, mascot: 2 };
+    const TAB = { home: "/", deck: "/", stats: "/stats", news: "/news", search: "/vocabulary-search", add: "/add-vocabulary" };
+    const ROOT = { home: "/", stats: "/stats", news: "/news", search: "/vocabulary-search", add: "/add-vocabulary", settings: "/settings", mascot: "/mascot" };
 
     // Saved data each page shows: when it changes elsewhere, the page is loaded again
     // the next time it is shown (so 記録 is up to date after a lesson).
     const LOG = "tango-study-log-v1", SETTINGS = "tango-settings-v1", MASCOT = "tango-mascot-v1";
     const WATCHES = { stats: [LOG, SETTINGS, MASCOT], settings: [SETTINGS, MASCOT], mascot: [SETTINGS, MASCOT], deck: [LOG] };
     // Pages that show words or decks: loaded again after words or decks change.
-    const SHOWS_WORDS = new Set(["deck", "add"]);
+    const SHOWS_WORDS = new Set(["deck", "add", "news"]);
 
     // Does this request change words or decks? (Then pages that list them must reload.)
     function changesWords(method, path) {
@@ -255,7 +255,7 @@
         } catch (error) {}
     }
 
-    // "/add-vocabulary?source=reading": the address without the site name.
+    // "/add-vocabulary?source=jisho": the address without the site name.
     function pathOf(url) { return url.pathname + url.search; }
 
     // Words or decks changed (saved a word, edited a card, renamed a deck…).
@@ -390,7 +390,7 @@
 
     // The five tabs are side by side, not above one another: moving between them
     // (Home included) always fades, never slides.
-    const TABS = new Set(["stats", "reading", "home", "search", "add"]);
+    const TABS = new Set(["stats", "news", "home", "search", "add"]);
     // Which animation to use from one page to another: "push", "back", "fade" or "same".
     function direction(from, to) {
         if (from === to) return "same";
@@ -510,8 +510,8 @@
     }
 
     // ----- Swiping between the five main tabs -----
-    const ORDER = ["stats", "reading", "home", "search", "add"];
-    const ONLINE_ONLY = new Set(["reading", "search", "add"]);
+    const ORDER = ["stats", "news", "home", "search", "add"];
+    const ONLINE_ONLY = new Set(["news", "search", "add"]);
     let drag = null;
     // May a sideways swipe switch tabs right now? (Not in a lesson or on Home's inner screens.)
     function tabsAllowed() {
@@ -614,7 +614,7 @@
     function preload() {
         if (preloaded) return;
         preloaded = true;
-        const queue = ["/stats", "/settings", "/vocabulary-search", "/add-vocabulary", "/reading"];
+        const queue = ["/stats", "/settings", "/vocabulary-search", "/add-vocabulary", "/news"];
         const next = () => {
             if (!queue.length) return;
             const path = queue.shift();

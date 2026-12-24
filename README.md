@@ -30,18 +30,14 @@ A Japanese vocabulary study app built with **Python, Flask, and AI**, designed t
 - **Stations by Line** — 駅名 cards show line badges (e.g. Z 14). Study one line in order, shuffled, or as a 次の駅クイズ. Line data lives in `static/lines.js`, so `stations.json` needs no extra fields.
 - **Audio** — Hear the word and example sentence with the phone's built-in Japanese voice.
 - **No Duplicates** — A word already in any deck can't be added again.
-- **Feels Like an App** — Home loads once and stays loaded. Every other page (記録, 読解, 検索, 追加, 設定, a deck's word list) opens on top of it and stays ready in the background, so tabs switch instantly and keep where you were. The whole app is kept on the phone, so pages open without waiting for the server (your words and progress still come from it). Swipe sideways on 記録 · 読解 · ホーム · 検索 · 追加 to move to the next tab. Pages slide or fade in, the tab bar never moves, and pressed buttons shrink a little. In the installed app (Add to Home Screen), swipe from the left edge to go back one step. Right and wrong answers give a small vibration (iPhone: iOS 18 or later, following System Haptics). No pinch or double-tap zoom, no stretching past the edge, and the app fills the whole screen. How it works, step by step, and the standard every change must keep: `APP-FEEL.md`.
+- **Feels Like an App** — Home loads once and stays loaded. Every other page (記録, ニュース, 検索, 追加, 設定, a deck's word list) opens on top of it and stays ready in the background, so tabs switch instantly and keep where you were. The whole app is kept on the phone, so pages open without waiting for the server (your words and progress still come from it). Swipe sideways on 記録 · ニュース · ホーム · 検索 · 追加 to move to the next tab. Pages slide or fade in, the tab bar never moves, and pressed buttons shrink a little. In the installed app (Add to Home Screen), swipe from the left edge to go back one step. Right and wrong answers give a small vibration (iPhone: iOS 18 or later, following System Haptics). No pinch or double-tap zoom, no stretching past the edge, and the app fills the whole screen. How it works, step by step, and the standard every change must keep: `APP-FEEL.md`.
+- **ニュース** — Today's NHK headlines (主要, 社会, 科学, 経済, 国際, スポーツ). Words from your deck are underlined with dots. Tap a headline for its first paragraph; select a word you don't know to look it up and add it with ＋ 追加, or open the full story on NHK. Shows as many headlines as fit on the screen.
 - **One Screen** — On phones, home, study and summary fit on the screen with no scrolling (only 記録 scrolls). Deck cards stack like Apple Wallet: name, today's cards (or word count and ✓), tap anywhere on the card. The total sessions count is on 記録.
 - **Sakura Soft UI** — Responsive, mobile-friendly interface with a splash screen, light/dark mode and warm terracotta deck colours.
 
 ## AI Integration
 
-Tango uses two AI providers:
-
-- **Cloudflare Workers AI (Qwen)** — Primary provider for vocabulary assistance.
-- **Azure OpenAI (GPT-5 mini)** — Primary provider for reading passages and fallback for vocabulary AI requests.
-
-Reading passages still use Azure OpenAI, which isn't set up on the Mac; 読解 is being replaced by ニュース.
+Tango uses one AI provider: **Cloudflare Workers AI (Qwen)**, for new cards, hints, example sentences and explanations. (Azure OpenAI and the AI reading passages, 読解, were removed on 2026-12-24.)
 
 ## Technology Stack
 
@@ -52,8 +48,9 @@ Reading passages still use Azure OpenAI, which isn't set up on the Mac; 読解 i
 - **Vocabulary Storage:** SQLite (`tango.db`) on the Mac, with daily snapshots and a daily backup to a private GitHub repo; JSON files on GitHub without accounts
 - **Sign-in:** Cloudflare Access (email one-time code), in front of a Cloudflare tunnel
 - **Secrets:** Azure Key Vault
-- **AI:** Cloudflare Workers AI, Azure OpenAI
+- **AI:** Cloudflare Workers AI
 - **Dictionary:** Jisho
+- **News:** NHK's public RSS feeds (`news.web.nhk`)
 
 ## How It Works
 

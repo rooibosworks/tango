@@ -103,6 +103,9 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 - **Spaced repetition can be worked out from an answer log you already keep.** Replay the answers in order (right = next box, wrong = box 1, one answer a day counts) each time instead of storing a schedule on every card: nothing to migrate, and it syncs for free with the log. *Tango's 今日の分 was added with no change to the cards or the database.*
 - **When a settings page stops fitting, put several settings in one card as rows** (name on the left, choices on the right) instead of one card each. *Adding 1日の新しい単語 made 設定 scroll; three rows in one card fit.*
 - **Navigation goes in a straight line.** Every screen has one back button that goes exactly one step back, and a way Home (tab bar, or a Home icon where the tab bar is hidden). Don't add shortcut buttons that skip steps; put "change settings" one step back instead. *Tango's results screen jumped to Home and had no way to change the mode.*
+- **A list that must fit the screen can fill itself:** add rows one by one and stop at the first one that would end below the tab bar. Measure the list's bottom edge, not the page height. *ニュース's first try showed one headline: the page already looked "too tall" because the body has a minimum height and the top margin of `main` pushed the body down 24px (margins pass through a parent that has no padding).*
+- **Read news from a public feed, and expect its address to move.** *NHK's old RSS feed (`www3.nhk.or.jp/rss/news/catN.xml`) stopped updating in August 2026 when NHK moved to NHK ONE; the same categories now live at `news.web.nhk/n-data/conf/na/rss/catN.xml`. Its description is the article's first paragraph, a ready-made summary, so no AI is needed.*
+- **A Flask server started without debug mode keeps its first copy of each page.** Restart it after editing a template before you test, or you test the old page.
 
 ---
 

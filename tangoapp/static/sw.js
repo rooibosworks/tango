@@ -12,7 +12,7 @@ const BUILD = "__TANGO_BUILD__";
 const CACHE = "tango-app-" + BUILD;
 const RUNTIME = "tango-runtime-v1";   // deck pages, other saved pages and deck word lists
 const CDN = "tango-cdn-v1";           // fonts and the two CDN scripts
-const PAGES = ["/", "/stats", "/reading", "/vocabulary-search", "/add-vocabulary", "/settings", "/mascot"];
+const PAGES = ["/", "/stats", "/news", "/vocabulary-search", "/add-vocabulary", "/settings", "/mascot"];
 const FILES = [
     "/static/nav.js",
     "/static/i18n.js",
@@ -32,7 +32,7 @@ const FILES = [
 ];
 const NETWORK_TIMEOUT_MS = 4000;
 // The JavaScript on these pages reads the address itself, so one saved copy serves them all.
-const SAME_PAGE_ANY_QUERY = new Set(["/", "/add-vocabulary", "/stats", "/settings", "/mascot", "/reading"]);
+const SAME_PAGE_ANY_QUERY = new Set(["/", "/add-vocabulary", "/stats", "/settings", "/mascot", "/news"]);
 // Never answered from the saved set: sign-in and sign-out.
 const ALWAYS_NETWORK = /^\/(cdn-cgi|login|logout|not-invited|sw\.js)/;
 

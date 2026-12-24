@@ -43,7 +43,7 @@ with sync_playwright() as p:
     check(len(pre) == 5, f"main pages preloaded in the background {pre}")
     pg.evaluate("window.__marker = 42")
 
-    for path, slot in [("/stats", "stats"), ("/reading", "reading"), ("/vocabulary-search", "search"), ("/add-vocabulary", "add")]:
+    for path, slot in [("/stats", "stats"), ("/news", "news"), ("/vocabulary-search", "search"), ("/add-vocabulary", "add")]:
         pg.tap(f".tg-tabbar a[href='{path}']"); pg.wait_for_timeout(500)
         check(cur() == slot and shown() == [path] and tab() == path and pg.url.endswith(path), f"tab {path}: shown in a frame, tab lit, address {pg.url[len(BASE):]}")
         f = frame(slot)

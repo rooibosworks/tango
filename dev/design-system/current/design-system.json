@@ -109,9 +109,9 @@
  ],
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-18T10:10:00Z",
+  "at": "2026-12-24T14:30:00Z",
   "via": "Claude Code",
-  "note": "今日の分 (spaced repetition): study setup gets 今日の分 | 自由に練習 tabs, Home deck rows get a white 「今日 N枚」 badge, new cards get a 「✦ 新しい」 tag, and 設定 puts the study settings in one card of rows."
+  "note": "ニュース replaces 読解: NHK headline list (category pills, dotted underline for your words, あなたの単語 N pill), a sheet with the first paragraph, word lookup with ＋ 追加 and NHKで続きを読む; tab bar label ニュース."
  },
  "layout": "files",
  "libraries": [

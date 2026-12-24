@@ -35,23 +35,15 @@ check(r.get_json().get("source") == "database", "search finds a word from the ac
 r = client.post("/api/vocabulary/search", json={"word": "古語"}, headers=me)
 check(r.get_json().get("source") != "database", "search no longer finds a word only on GitHub")
 
-# 2. 読解 writes the passage with the account's words.
-prompts = []
-def fake_ai(messages, **kwargs):
-    prompts.append(messages[-1]["content"])
-    answer = {"title": "題", "passage": "あ" * 400, "candidates": [{"word": "新語"}, {"word": "別語"}]}
-    return {"choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}}]}
-tango.run_azure_ai = fake_ai
-r = client.post("/api/reading/start", json={"level": "N3", "length": "short"}, headers=me)
-status_url = r.get_json()["status_url"]
-for _ in range(50):
-    job = client.get(status_url, headers=me).get_json()
-    if job.get("status") in ("completed", "done", "failed") or job.get("result"):
-        break
-    time.sleep(0.1)
-check(prompts and "新語" in prompts[0] and "古語" not in prompts[0], "reading uses the account's words")
-words = [c["word"] for c in (job.get("result") or {}).get("candidates", [])]
-check(words == ["別語"], f"reading only offers words you don't have yet {words}")
+# 2. ニュース marks the account's words (not ones only on GitHub).
+FEED = """<rss><channel><item><title>新語と古語</title><link>https://news.web.nhk/x</link>
+<description>別語</description><pubDate>Thu, 24 Dec 2026 20:07:56 +0900</pubDate></item></channel></rss>""".encode("utf-8")
+tango.news_cache.clear()
+real_get = tango.requests.get
+tango.requests.get = lambda url, **kwargs: type("Answer", (), {"content": FEED, "raise_for_status": lambda self: None})()
+r = client.get("/api/news?category=main", headers=me)
+tango.requests.get = real_get
+check(r.get_json()["items"][0]["mine"] == ["新語"], f"news marks the account's words {r.get_json()['items'][0]['mine']}")
 
 # 3. If My vocabulary was deleted, the first deck is used.
 accounts.create_deck(u1, "Travel", deck_id="travel", order=1)

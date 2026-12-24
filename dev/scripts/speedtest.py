@@ -30,7 +30,7 @@ with sync_playwright() as p:
         pg.tap(f".tg-tabbar a[href='{path}']")
         pg.wait_for_function(f"TangoNav.current() === '{slot}' && TangoNav.frame('{slot}') && TangoNav.frame('{slot}').classList.contains('is-shown') && TangoNav.frame('{slot}').contentDocument.readyState !== 'loading'", timeout=20000)
         return time.time() - t0
-    for path, slot in [("/stats", "stats"), ("/reading", "reading"), ("/vocabulary-search", "search"), ("/add-vocabulary", "add"), ("/", "home")]:
+    for path, slot in [("/stats", "stats"), ("/news", "news"), ("/vocabulary-search", "search"), ("/add-vocabulary", "add"), ("/", "home")]:
         if slot == "home":
             t0 = time.time(); pg.tap(".tg-tabbar a[href='/']"); pg.wait_for_function("TangoNav.current() === 'home'"); dt = time.time() - t0
         else:
@@ -61,9 +61,9 @@ with sync_playwright() as p:
     swipe(60, 330)
     check(cur() == "search", "swipe right on 追加 → 検索")
     swipe(60, 330); swipe(60, 330)
-    check(cur() == "reading", "swipe right twice → ホーム → 読解")
+    check(cur() == "news", "swipe right twice → ホーム → ニュース")
     swipe(200, 160)
-    check(cur() == "reading", "a short swipe springs back")
+    check(cur() == "news", "a short swipe springs back")
     swipe(60, 330); swipe(60, 330)
     check(cur() == "stats", "swipe right → 記録, and stays at the first tab")
     tr = pg.evaluate("[...document.querySelectorAll('main.container, #nav-stack iframe')].map(e => e.style.translate).filter(Boolean)")

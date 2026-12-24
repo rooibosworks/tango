@@ -77,7 +77,7 @@ Every phone screen fits without scrolling (393×852 with larger text) except 記
 - **Study**: `ProgressBar`, `Flashcard`, then the answer for the mode (reading field, kanji choices, or tap-to-flip), `HintPanel`s on demand, `AnswerBar`. A missed word opens the missed-word card.
 - **Summary**: 学習完了！ in `display`, a `StatTile` grid with the score as hero, primary もう一度 and secondary 別のデッキ.
 - **Deck page** (⋯ → 単語を見る・編集): search, filters, the scrolling word list and the edit sheet. See *Patterns*.
-- **設定, 記録, 読解, 検索, 追加, login**: see *Patterns*.
+- **設定, 記録, ニュース, 検索, 追加, login**: see *Patterns*.
 
 The parts the app has that are not bundle components (reading field, splash, missed-word card, sheets, dialogs, toasts, switches, settings rows) are described in the *Patterns* section.
 

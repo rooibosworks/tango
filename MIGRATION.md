@@ -30,7 +30,7 @@ Mac (stays awake, starts everything after a reboot)
 - [ ] **Domain** bought at Cloudflare (for example `tango.komorebi.dev`).
 - [ ] **Cloudflare:** Zero Trust turned on (free plan; pick a team name), the account ID, and **two API tokens**: one for Terraform (tunnel, DNS, Access) and one for Tango's AI (Workers AI). The exact permissions are in `terraform/README.md`. `2-install-tango.ps1` asks for all of them and keeps the tokens in the Keychain.
 - [ ] **GitHub:** a new **private** repo for backups, and a fine-grained token for only that repo (Contents: Read and write). Note when it expires.
-- [ ] **AI:** Cloudflare Workers AI only (the reading passages are being removed, so Azure OpenAI isn't needed).
+- [ ] **AI:** Cloudflare Workers AI only (the reading passages were removed, so Azure OpenAI isn't needed).
 - [ ] **Sign-up:** invite-only (a list of emails in Terraform) or open.
 - [ ] **Splash name:** Cloudflare's email code gives only the email. Add a name field in 設定 (mockup first) or drop the name.
 - [ ] PowerShell on the Mac (`brew install powershell`), so `irm … | iex` works.
@@ -47,14 +47,14 @@ Mac (stays awake, starts everything after a reboot)
 
 ## 4. Changes in Tango's code (in this repo, before the move)
 
-**Done 2026-12-24:** 1, 2, 3, 4, 5, 7 (storage libraries), 8, 9, 10. **Still to do:** 6 (remove 読解, then Azure OpenAI and `azure-identity`; with ニュース) and the splash name (Cloudflare gives only the email, so the greeting has no name until 設定 gets a name field; mockup first).
+**Done 2026-12-24:** 1–10 (6: 読解 replaced by ニュース, Azure OpenAI and `azure-identity` removed). **Still to do:** the splash name (Cloudflare gives only the email, so the greeting has no name until 設定 gets a name field; mockup first).
 
 1. **SQLite storage** (`tango.db` in the data folder): a `rows` table for the three tables and a `files` table for what Blob held (study logs, undo copies), all as text. Replaces the Azure storage code and the JSON files. The first time, it loads an export found in the same folder (`tables.json` + `blobs/`) and moves it to `imported/`.
 2. **Sign-in from Cloudflare:** cloudflared checks Cloudflare's sign-in token, and Tango checks it again (PyJWT, Cloudflare's public keys) and reads the email from it. Tango finds the account **by email**, so people from Azure keep their old account ID and all their data; new people get an ID made from their email.
 3. **Login and logout:** Tango's login page goes (Cloudflare shows its own). ログアウト → `/cdn-cgi/access/logout`.
 4. **Remove Tango's 90-day cookie:** Cloudflare stops requests before Tango, so it can't help. Cloudflare's session is set to the maximum, 1 month.
 5. **Expired session while the app is open:** requests then fail instead of saying "not signed in". `accounts.js` asks once more without following the redirect: a redirect means "signed out", so it opens the sign-in for the whole app; otherwise it's offline as before.
-6. **Remove 読解 (AI reading passages)** and Azure OpenAI. The tab stays for ニュース (NHK headlines, option A), built after the move.
+6. **Remove 読解 (AI reading passages)** and Azure OpenAI. Done 2026-12-24: the tab is now ニュース (NHK headlines, option A, from `news.web.nhk/n-data/conf/na/rss/catN.xml`); `/reading` sends old bookmarks to `/news`.
 7. **Remove the Azure libraries;** `visits.json` becomes a local file.
 8. **A health page** (`/api/health`, which already existed) so the setup script, the updater and the alert ping can check Tango is running.
 9. **Deploys:** delete the GitHub Actions Azure workflow; the container's updater takes over.

@@ -13,7 +13,7 @@ It's a normal website (Flask on Azure App Service) added to the Home Screen. It 
 3. **Every move is animated, and the animation says where you went:**
    - **Deeper** (Home → 設定, 設定 → マスコット, ⋯ → 単語を見る): the new page **slides in from the right** (0.26 s).
    - **Back one step** (‹, ← ホーム, swipe from the left edge): the page **slides away to the right**, the one underneath is already there.
-   - **Between the five tabs** (記録 · 読解 · ホーム · 検索 · 追加), tapping **ホーム** too: the new page **fades in and rises 8px** (0.18 s). Tabs sit side by side, so they never slide like "back".
+   - **Between the five tabs** (記録 · ニュース · ホーム · 検索 · 追加), tapping **ホーム** too: the new page **fades in and rises 8px** (0.18 s). Tabs sit side by side, so they never slide like "back".
    - **Swiping sideways** between tabs: the page follows the finger, then finishes or springs back.
 4. **Pages remember where you were.** Leaving a tab and coming back keeps its scroll, its typed text and its results.
 5. **The tab bar never moves or reloads.** It belongs to Home and stays put while pages change above it.
@@ -46,7 +46,7 @@ Each step lists the problem it fixed. They build on each other; do them in this 
 ### 3. One page that never reloads (the shell and frames)
 *Problem: every tab tap loaded a whole new page, so it froze and then jumped.*
 - Home (`/`) is the **shell**: it loads once and stays. Its tab bar is the only tab bar.
-- Every other page (記録, 読解, 検索, 追加, 設定, マスコット, a deck's word list) opens in an **iframe on top of Home** and is **kept alive** (at most 6), so coming back is instant and keeps its state.
+- Every other page (記録, ニュース, 検索, 追加, 設定, マスコット, a deck's word list) opens in an **iframe on top of Home** and is **kept alive** (at most 6), so coming back is instant and keeps its state.
 - Each page still works on its own (opened directly it's a normal page), keeps its own scripts and styles, and hides its own tab bar inside a frame.
 - Links inside frames are caught and sent to the shell. In code, **always** use `TangoNav.go(url)`, never `location.href = …`.
 - The address bar and history follow along (`pushState`), so back/forward work.
