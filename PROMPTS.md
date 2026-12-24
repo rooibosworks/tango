@@ -166,3 +166,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Push to main → pushed the Intel export fix.
 - (error) DefaultAzureCredential failed: refresh token expired due to inactivity → explained: an old July sign-in was saved but expired; gave the sign-in commands to run now; `export-from-azure.sh` now checks the sign-in with a token and signs in again when it fails; committed, asked before pushing.
 - Push to main → pushed the Azure sign-in fix.
+- (error) AADSTS900144: the request body must contain client_id → explained: the browser sign-in arrived incomplete; gave the code sign-in command (`az login --use-device-code`); the export script now signs in with a code; committed, asked before pushing.

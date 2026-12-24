@@ -64,14 +64,16 @@ export PATH="$PY_DIR/bin:$PATH"
 az version --output none
 echo "Ready."
 
-# 2. Sign in to Azure (a browser window opens), unless the saved sign-in still works
+# 2. Sign in to Azure with a code, unless the saved sign-in still works
 step "Signing in to Azure"
 # Asking for a token checks the sign-in really works (an old one can be saved but expired).
 if az account get-access-token --output none 2> /dev/null; then
     echo "Already signed in as $(az account show --query user.name --output tsv)."
 else
     az logout 2> /dev/null || true   # forget an expired sign-in
-    az login --output none
+    # A code to type at microsoft.com/devicelogin, in any browser. (The browser sign-in
+    # that opens by itself sometimes arrives incomplete: "AADSTS900144 ... client_id".)
+    az login --use-device-code --output none
 fi
 
 # 3. The export, into your home folder

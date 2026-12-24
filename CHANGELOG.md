@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Azure export: sign in with a code
+- **Idea:** the browser sign-in on the iMac failed with "AADSTS900144: … client_id".
+- **Asked for:** (the error).
+- **Changed:** `export-from-azure.sh` signs in with a code typed at microsoft.com/devicelogin (any browser, even the iPhone) instead of the browser window that opens by itself.
+
+---
+
 ## 2026-12-24 · Azure export: sign in again when the old sign-in expired
 - **Idea:** an Azure sign-in from July was still saved on the iMac but had expired, so the export skipped signing in and then failed.
 - **Asked for:** (the error) `The refresh token has expired due to inactivity`.
