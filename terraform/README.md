@@ -43,4 +43,4 @@ Make two tokens at Cloudflare (My Profile → API Tokens → Create Token → Cu
 
 ## Not tested yet
 
-Claude can't run Incus or a Mac in the cloud, so these files were checked (format, the scripts' logic with stand-ins) but not yet run for real. Expect a round of fixes on the first run.
+Claude can't run Incus or a Mac in the cloud, so these files were checked (`terraform validate`, the scripts' logic with stand-ins) but not yet run for real. Expect a round of fixes on the first run.

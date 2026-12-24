@@ -12,7 +12,7 @@ terraform {
     # Talks to Incus (the containers inside Colima's Linux VM).
     incus = {
       source  = "lxc/incus"
-      version = ">= 1.0"
+      version = "~> 1.2"
     }
     # Talks to Cloudflare (tunnel, address, email-code sign-in).
     cloudflare = {
