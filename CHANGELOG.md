@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Note: deploys to Azure no longer sign in
+- **Idea:** the deploy started by the previous push failed.
+- **Asked for:** push the remaining notes.
+- **Changed:** no change to the app. `HANDOVER.md` records why deploys fail (Azure doesn't recognise GitHub's sign-in any more) and that it's not worth fixing before the move; `PROMPTS.md` updated.
+
+---
+
 ## 2026-12-24 · Plans for leaving Azure, and an export script
 - **Idea:** the Azure credits ran out, and the owner wants to run Tango on their own iMac behind Cloudflare.
 - **Asked for:** plan the move (Incus, Terraform, cloudflared, one setup script and one power script run with `irm`), get the data out of Azure, and plan a ニュース tab (NHK headlines) to replace the AI reading passages.
