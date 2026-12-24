@@ -168,3 +168,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Push to main → pushed the Azure sign-in fix.
 - (error) AADSTS900144: the request body must contain client_id → explained: the browser sign-in arrived incomplete; gave the code sign-in command (`az login --use-device-code`); the export script now signs in with a code; committed, asked before pushing.
 - (error, Japanese) the chosen account isn't in tenant 'Default Directory' → explained: the tenant number came from the old July sign-in, which used a different account; sign in without --tenant, list the subscriptions, and use the account that sees Tango's (private browser window to pick another account). Nothing changed.
+- Push to main → pushed the code sign-in change.
