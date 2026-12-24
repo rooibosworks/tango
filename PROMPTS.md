@@ -165,3 +165,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - (error) Failed to build bcrypt==5.1.0 → found that bcrypt 5.1 and cryptography 50 have no Intel Mac builds; `export-from-azure.sh` now installs only ready-made libraries (`--only-binary`) and updates ~/tango first; checked every library has an Intel Mac build; committed, asked before pushing.
 - Push to main → pushed the Intel export fix.
 - (error) DefaultAzureCredential failed: refresh token expired due to inactivity → explained: an old July sign-in was saved but expired; gave the sign-in commands to run now; `export-from-azure.sh` now checks the sign-in with a token and signs in again when it fails; committed, asked before pushing.
+- Push to main → pushed the Azure sign-in fix.
