@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Sign in with Cloudflare, keep data in SQLite
+- **Idea:** get Tango's own code ready for the Mac: no Azure sign-in or Azure storage.
+- **Asked for:** start on the Tango code changes; explain the alert ping in the notes and keep it skippable.
+- **Changed:** Tango reads who you are from Cloudflare's email-code sign-in (checked, so it can't be faked) and finds your account by email, so Azure accounts keep their data. Everything is kept in one SQLite file, `tango.db`, which loads the Azure export the first time. ログアウト signs out of Cloudflare. Removed the 90-day login cookie, the Azure sign-in and storage code, and the Azure deploy workflow (Azure keeps its current version). When Cloudflare's month of sign-in is over, the app opens the email-code page instead of looking offline. New test `dev/scripts/cloudflaretest.py`. `mac/README.md` explains the optional alert ping. Still to do: remove 読解 (with ニュース), a name for the splash.
+
+---
+
 ## 2026-12-24 · What to make at Cloudflare and GitHub first
 - **Idea:** the scripts need tokens the owner makes by hand.
 - **Asked for:** what Cloudflare keys are needed.
