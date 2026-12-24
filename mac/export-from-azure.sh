@@ -64,11 +64,13 @@ export PATH="$PY_DIR/bin:$PATH"
 az version --output none
 echo "Ready."
 
-# 2. Sign in to Azure (a browser window opens), unless already signed in
+# 2. Sign in to Azure (a browser window opens), unless the saved sign-in still works
 step "Signing in to Azure"
-if az account show --output none 2> /dev/null; then
+# Asking for a token checks the sign-in really works (an old one can be saved but expired).
+if az account get-access-token --output none 2> /dev/null; then
     echo "Already signed in as $(az account show --query user.name --output tsv)."
 else
+    az logout 2> /dev/null || true   # forget an expired sign-in
     az login --output none
 fi
 

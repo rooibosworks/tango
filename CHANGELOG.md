@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-24 · Azure export: sign in again when the old sign-in expired
+- **Idea:** an Azure sign-in from July was still saved on the iMac but had expired, so the export skipped signing in and then failed.
+- **Asked for:** (the error) `The refresh token has expired due to inactivity`.
+- **Changed:** `export-from-azure.sh` checks the sign-in by asking Azure for a token; when that fails it signs out and opens the sign-in again.
+
+---
+
 ## 2026-12-24 · Azure export on the Intel iMac: ready-made libraries only
 - **Idea:** the export failed on the iMac: `bcrypt` 5.1 has no Intel Mac build, and building it needs Rust.
 - **Asked for:** (the error) `Failed to build bcrypt==5.1.0`.
