@@ -18,13 +18,13 @@ Mac (stays awake, starts everything after a reboot)
       └─ volume "tango-data"             tango.db (SQLite); kept apart from the container
 ```
 
-- **Why a VM:** Incus only runs on Linux. On a Mac it runs inside a small Linux VM. Colima makes one with Incus already in it (`colima start --runtime incus`). Colima passes Incus's connection through to the Mac and sets up the `incus` command there, so `incus` and `terraform` on the Mac talk to it. Tango is a container, not a VM, so any Apple silicon Mac works (Incus VMs inside Colima need an M3 or newer).
+- **Why a VM:** Incus only runs on Linux. On a Mac it runs inside a small Linux VM. Colima makes one with Incus already in it (`colima start --runtime incus`). Colima passes Incus's connection through to the Mac and sets up the `incus` command there, so `incus` and `terraform` on the Mac talk to it. Tango is a container, not a VM, so this works on the owner's **2020 iMac (Intel, with the T2 security chip)**.
 - **Everything is code in this repo:** the setup scripts, the Terraform files and the container's setup. Secrets and Terraform's state file stay on the Mac only (`~/.tango/`), never in git.
 
 ## 2. Before you start (decisions and accounts)
 
-- [ ] **Which Mac:** a desktop Mac (mini, Studio) is best. A MacBook sleeps when the lid closes unless it's on power with an external display.
-- [ ] **FileVault:** with FileVault on, after a reboot or power cut the Mac waits at the password screen and **nothing starts until someone logs in**. Either turn FileVault off and turn on automatic login, or accept that Tango is down until you log in.
+- [x] **Which Mac:** the 2020 iMac (Intel). A desktop, so no lid or battery to worry about.
+- [x] **FileVault:** it's on now. With it on, after a reboot or power cut the Mac waits at the password screen and **nothing starts until someone logs in**. The owner decided: script 2 checks for it and turns it off, then turns on automatic login (section 6).
 - [ ] **Domain** bought at Cloudflare (for example `tango.komorebi.dev`).
 - [ ] **Cloudflare:** Zero Trust turned on (free plan), one API token for Terraform (tunnel, DNS, Access).
 - [ ] **GitHub:** a new **private** repo for backups, and a token that can only write to it.
@@ -59,7 +59,7 @@ Mac (stays awake, starts everything after a reboot)
 
 One command, safe to run again (it only changes what's missing):
 
-1. Checks it's a Mac with Apple silicon, Homebrew and PowerShell.
+1. Checks it's a Mac (Intel or Apple silicon), with Homebrew and PowerShell.
 2. Installs what's missing: `colima`, `incus` (the client), `terraform`, `git`.
 3. Asks once for the secrets (Cloudflare token and account, domain, backup token, owner email) and keeps them in the **macOS Keychain**.
 4. Starts Colima with Incus (2 CPUs, 2 GB memory, 30 GB disk) and adds a **login item** (launchd) that starts it after every reboot.
@@ -81,10 +81,18 @@ Asks for your Mac password once (`sudo`), then:
 | `pmset -a powernap 0` | Power Nap off | no half-asleep state |
 | `pmset -a standby 0`, `disksleep 0` | off | no deep sleep, disks stay on |
 | `pmset -a displaysleep 10` | display sleeps after 10 min | saves power, doesn't stop Tango |
-| `pmset -c autorestart 1` | start after a power cut | desktop Macs. Some Apple silicon Mac minis ignore it: test it once by pulling the plug |
-| `pmset -a womp 1` | wake for network | a second safety net only; unreliable on Apple silicon, so staying awake is what counts |
+| `pmset -c autorestart 1` | start after a power cut | works on Intel iMacs; test it once by pulling the plug |
+| `pmset -a womp 1` | wake for network | a second safety net only; staying awake is what counts |
 
-It prints `pmset -g` and `pmset -g assertions` afterwards, so you can see the settings and that the keep-awake from script 1 is active. Automatic login and FileVault can't be changed safely by a script: System Settings → Users & Groups → automatic login (needs FileVault off).
+It prints `pmset -g` and `pmset -g assertions` afterwards, so you can see the settings and that the keep-awake from script 1 is active.
+
+Then **FileVault and automatic login**, so Tango starts by itself after a reboot:
+1. Checks FileVault (`fdesetup status`). If it's on, explains what turning it off means and asks you to type `yes`.
+2. Turns it off (`sudo fdesetup disable`, asks for your Mac password). Decrypting runs in the background; on the iMac's T2 chip it's quick, and the Mac stays usable.
+3. Turns on automatic login for your user. If macOS refuses to let a script do that, it opens System Settings → Users & Groups at the right place for you to switch it on.
+4. Shows the result, and that a restart is needed once to try it.
+
+What turning FileVault off means: the T2 chip still encrypts the disk, but it unlocks without your password. Anyone who takes the iMac can start it and see your files, and automatic login opens your account without a password. That's the price of an unattended server; keep the iMac somewhere safe. Run script 2 again later with `-Undo` to turn FileVault back on.
 
 ## 7. What Terraform creates
 
