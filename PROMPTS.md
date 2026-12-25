@@ -219,3 +219,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Will this history be available in a Claude Code desktop session → explained: chats are saved on this Mac (resume with `claude --resume`/`--continue`), the desktop app may not list them; the repo files are the sure way. Added the iMac status to HANDOVER.md so any new session can continue.
 - Push → pushed the prompt log, the handover note and a change log entry.
 - (repo updated by the MacBook session; owner is at the iMac to finish) → read the update, merged the prompt logs, gave the next steps at the iMac in order. Nothing else changed.
+- (turned on Remote Control on the iMac; run the commands, don't make me) → checked: this session is offered no folder from the iMac and sees no iMac session, so it can't run anything there yet; explained how to share ~/tango in the desktop app, or run Claude on the iMac itself. Nothing changed.
