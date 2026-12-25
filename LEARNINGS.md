@@ -12,6 +12,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 > - **Export regularly**, and always before the credit ends (watch the credit balance; Students credit lasts 12 months or until spent).
 > - **Give the owner a read role on the data** (Cosmos "Built-in Data Reader", "Storage Blob Data Reader") while the subscription is active, so an export never needs a change.
 > - **Keep a copy outside the cloud**: Tango on the Mac backs up `tango.db` to a private GitHub repo every day.
+> - **The phone keeps copies** (service worker cache, localStorage) that Safari's Web Inspector can read over a cable (`dev/scripts/phone-backup.js`). To get a big result off the phone, don't use the console's `copy()` (it didn't reach the Mac's clipboard): add a button to the page that calls `navigator.share()` with a `File`, and AirDrop it.
 > - A disabled subscription keeps its data for about 90 days; Microsoft support (issue type Subscription Management) can re-enable it for an export.
 
 ### Pick the size

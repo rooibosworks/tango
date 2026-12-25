@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · Phone backup: share the file from the iPhone
+- **Idea:** Safari's `copy(tangoBackup)` didn't put the backup on the Mac's clipboard.
+- **Asked for:** (Terminal never saved the file).
+- **Changed:** `phone-backup.js` puts a button on the iPhone's screen; tapping it opens the share sheet with `tango-phone-backup.json`, to AirDrop to the Mac or save in Files.
+
+---
+
 ## 2026-12-24 · Note: export the database before the subscription cancels
 - **Idea:** Tango's words got stuck in a cancelled Azure for Students subscription.
 - **Asked for:** a note about how important it is to export Cosmos DB in case the subscription cancels.
