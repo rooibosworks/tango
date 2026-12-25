@@ -245,3 +245,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Also update the Tango README; it's out of date; make it readable → rewrote it in short sections (live address, what it does, how it runs, where things are).
 - Hide the scroll bar in Tango → `* { scrollbar-width: none }` and `::-webkit-scrollbar { display: none }` in tango.css; checked 記録 and the deck list still scroll with no bar; design system page and backup updated.
 - Push once all the other work is finished → pushed Tango to main; incusapp-deploy pushed after the owner made the repo.
+- Update the mascots: alternate designs, Animal Crossing style, show me first → drew two original options in that cozy spirit (not copying the game's characters or look): A 村のなかま (whole body, little clothes) and B ふわふわ (round heads, no outlines), all six animals, four expressions, and in the Home ring; `dev/mockups/mascots/options.html` + `options.png`. Nothing built yet; waiting for a pick.

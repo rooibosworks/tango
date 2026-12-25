@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mascot options</title>
+<link rel="stylesheet" href="../../../tangoapp/static/tango.css">
+<style>
+  body { background: var(--bg); margin: 0; padding: 18px 14px 30px; font-family: var(--font-sans); color: var(--ink); }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 22px 0 2px; }
+  p.sub { font-size: 13px; color: var(--ink-muted); margin: 0 0 10px; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cell { background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 6px 4px 8px; text-align: center; }
+  .cell span { display: block; font-size: 12px; color: var(--ink-muted); margin-top: -2px; }
+  .faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ring { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .ring .cell { padding: 10px 4px; }
+  .ringbox { width: 104px; height: 104px; margin: 0 auto; border-radius: 50%; border: 6px solid var(--sakura-soft); border-top-color: var(--sakura); display: grid; place-items: center; overflow: hidden; background: var(--surface); }
+</style>
+</head>
+<body>
+<h1>マスコットの新しいデザイン</h1>
+<p class="sub">Now / A 村のなかま (whole body, little clothes) / B ふわふわ (round, no outlines)</p>
+
+<h2>今 (now)</h2>
+<div class="row" id="now"></div>
+
+<h2>A 村のなかま</h2>
+<p class="sub">Big round head, small body in a shirt or overalls, soft outline in a darker shade of each animal.</p>
+<div class="row" id="a"></div>
+
+<h2>B ふわふわ</h2>
+<p class="sub">Just the head, like a plush toy: no black lines, soft light and shade.</p>
+<div class="row" id="b"></div>
+
+<h2>Expressions (A and B)</h2>
+<div class="faces" id="faces"></div>
+
+<h2>On Home, in the goal ring (104px)</h2>
+<div class="ring" id="ring"></div>
+
+<script>
+const t = k => k.split(".").pop();
+</script>
+<script src="../../../tangoapp/static/mascot.js"></script>
+<script>
+// ---- shared palette for the new styles (each animal's fur, inner colour, outfit)
+const ANIMALS = {
+  bunny:   { name: "うさぎ", fur: "#FFF7F4", shade: "#EAD6D2", line: "#C9A9A4", inner: "#F6C3CC", muzzle: "#FFFFFF", outfit: "#B7BD8C", outfit2: "#9AA06F", ears: "long" },
+  tanuki:  { name: "たぬき", fur: "#C9A27F", shade: "#A9825F", line: "#7E5E45", inner: "#7E5E45", muzzle: "#F4E6D6", outfit: "#E6C47A", outfit2: "#C9A85C", ears: "round", mask: true, leaf: true },
+  shiba:   { name: "しば", fur: "#E8A86C", shade: "#C98A52", line: "#9C6537", inner: "#F6C3CC", muzzle: "#FFF4E6", outfit: "#7FA6C9", outfit2: "#6489AD", ears: "point" },
+  owl:     { name: "ふくろう", fur: "#D9B999", shade: "#BE9C79", line: "#8E6E50", inner: "#BE9C79", muzzle: "#F8EDE1", outfit: "#C87985", outfit2: "#A85F6B", ears: "tuft", owl: true },
+  hamster: { name: "ハムスター", fur: "#F1CFA6", shade: "#DDB283", line: "#B48659", inner: "#F6C3CC", muzzle: "#FFF8EE", outfit: "#EDB298", outfit2: "#D49579", ears: "small", cheeks: true },
+  neko:    { name: "ねこ", fur: "#F6F1F2", shade: "#DED3D5", line: "#B4A2A6", inner: "#F6C3CC", muzzle: "#FFFFFF", outfit: "#C87985", outfit2: "#A85F6B", ears: "cat", whiskers: true }
+};
+const EYE = "#3A2E31";
+
+// Ears behind the head, by kind. (cx, cy) is the head's centre, r its size.
+function ears(a, cx, cy, r, lw) {
+  const L = `stroke="${a.line}" stroke-width="${lw}" stroke-linejoin="round"`;
+  if (a.ears === "long") return `<ellipse cx="${cx-r*.38}" cy="${cy-r*1.15}" rx="${r*.24}" ry="${r*.62}" transform="rotate(-10 ${cx-r*.38} ${cy-r*1.15})" fill="${a.fur}" ${L}/><ellipse cx="${cx-r*.38}" cy="${cy-r*1.1}" rx="${r*.11}" ry="${r*.42}" transform="rotate(-10 ${cx-r*.38} ${cy-r*1.1})" fill="${a.inner}"/>` +
+    `<ellipse cx="${cx+r*.4}" cy="${cy-r*1.12}" rx="${r*.24}" ry="${r*.62}" transform="rotate(14 ${cx+r*.4} ${cy-r*1.12})" fill="${a.fur}" ${L}/><ellipse cx="${cx+r*.4}" cy="${cy-r*1.07}" rx="${r*.11}" ry="${r*.42}" transform="rotate(14 ${cx+r*.4} ${cy-r*1.07})" fill="${a.inner}"/>`;
+  if (a.ears === "round" || a.ears === "small") { const s = a.ears === "small" ? .26 : .3;
+    return [-1,1].map(d => `<circle cx="${cx+d*r*.68}" cy="${cy-r*.7}" r="${r*s}" fill="${a.fur}" ${L}/><circle cx="${cx+d*r*.68}" cy="${cy-r*.7}" r="${r*s*.55}" fill="${a.inner}"/>`).join(""); }
+  if (a.ears === "point" || a.ears === "cat") { const t = a.ears === "cat" ? 1.3 : 1.36;
+    return [-1,1].map(d => `<path d="M${cx+d*r*1.0} ${cy-r*.42} L${cx+d*r*.78} ${cy-r*t} L${cx+d*r*.28} ${cy-r*.86}Z" fill="${a.fur}" ${L}/><path d="M${cx+d*r*.88} ${cy-r*.55} L${cx+d*r*.76} ${cy-r*(t-.2)} L${cx+d*r*.46} ${cy-r*.82}Z" fill="${a.inner}"/>`).join(""); }
+  if (a.ears === "tuft") return [-1,1].map(d => `<path d="M${cx+d*r*.95} ${cy-r*.45} L${cx+d*r*.82} ${cy-r*1.25} L${cx+d*r*.4} ${cy-r*.85}Z" fill="${a.shade}" ${L}/>`).join("");
+  return "";
+}
+
+// The face: eyes, cheeks, nose and mouth for an expression.
+function faceNew(a, cx, cy, r, expr, soft) {
+  const sp = r * .36, ey = cy - r * .02, er = r * .085;
+  let s = "";
+  if (a.mask) s += [-1,1].map(d => `<ellipse cx="${cx+d*sp}" cy="${ey+r*.02}" rx="${r*.24}" ry="${r*.19}" fill="${a.inner}" opacity=".85"/>`).join("");
+  if (a.owl) s += [-1,1].map(d => `<circle cx="${cx+d*sp}" cy="${ey}" r="${r*.25}" fill="#FFFFFF" ${soft ? "" : `stroke="${a.line}" stroke-width="2"`}/>`).join("");
+  const ink = a.mask ? "#2A211E" : EYE;
+  [-1,1].forEach(d => { const x = cx + d*sp;
+    if (expr === "happy" || expr === "cheer") s += `<path d="M${x-er*1.5} ${ey+er*.6} Q${x} ${ey-er*1.6} ${x+er*1.5} ${ey+er*.6}" fill="none" stroke="${a.mask ? "#FFFFFF" : ink}" stroke-width="${r*.06}" stroke-linecap="round"/>`;
+    else if (expr === "sleepy") s += `<path d="M${x-er*1.5} ${ey} Q${x} ${ey+er*1.2} ${x+er*1.5} ${ey}" fill="none" stroke="${a.mask ? "#FFFFFF" : ink}" stroke-width="${r*.055}" stroke-linecap="round"/>`;
+    else s += `<ellipse cx="${x}" cy="${ey}" rx="${er}" ry="${er*1.3}" fill="${ink}"/><circle cx="${x+er*.35}" cy="${ey-er*.5}" r="${er*.38}" fill="#FFFFFF"/>`;
+  });
+  // muzzle
+  const my = cy + r * .32;
+  if (!a.owl) s += `<ellipse cx="${cx}" cy="${my}" rx="${r*.32}" ry="${r*.22}" fill="${a.muzzle}"/>`;
+  else s += `<ellipse cx="${cx}" cy="${cy+r*.42}" rx="${r*.42}" ry="${r*.3}" fill="${a.muzzle}"/>`;
+  if (a.cheeks) s += [-1,1].map(d => `<circle cx="${cx+d*r*.62}" cy="${cy+r*.3}" r="${r*.22}" fill="${a.muzzle}" opacity=".9"/>`).join("");
+  // blush
+  s += [-1,1].map(d => `<ellipse cx="${cx+d*r*.6}" cy="${cy+r*.2}" rx="${r*.13}" ry="${r*.075}" fill="#F2A7B4" opacity=".75"/>`).join("");
+  // nose
+  if (a.owl) s += `<path d="M${cx-r*.08} ${cy+r*.16} L${cx+r*.08} ${cy+r*.16} L${cx} ${cy+r*.3}Z" fill="#F0A23A"/>`;
+  else s += `<ellipse cx="${cx}" cy="${my-r*.1}" rx="${r*.07}" ry="${r*.05}" fill="${a.ears === "long" || a.ears === "cat" || a.ears === "small" ? "#E39AA8" : EYE}"/>`;
+  // mouth
+  const mo = my + r * .02, w = r * .1;
+  if (expr === "cheer") s += `<path d="M${cx-w*1.1} ${mo} Q${cx} ${mo+w*1.9} ${cx+w*1.1} ${mo} Z" fill="#E0707F"/>`;
+  else if (expr === "sleepy") s += `<ellipse cx="${cx}" cy="${mo+w*.4}" rx="${w*.4}" ry="${w*.32}" fill="none" stroke="${EYE}" stroke-width="${r*.035}"/>`;
+  else s += `<path d="M${cx-w} ${mo} Q${cx-w*.5} ${mo+w*.8} ${cx} ${mo+w*.1} Q${cx+w*.5} ${mo+w*.8} ${cx+w} ${mo}" fill="none" stroke="${EYE}" stroke-width="${r*.035}" stroke-linecap="round"/>`;
+  if (a.whiskers) s += [-1,1].map(d => `<path d="M${cx+d*r*.42} ${my} h${d*r*.3} M${cx+d*r*.42} ${my+r*.1} h${d*r*.26}" stroke="${a.line}" stroke-width="${r*.025}" stroke-linecap="round"/>`).join("");
+  if (a.leaf) s += `<path d="M${cx} ${cy-r*.92} q${-r*.32} ${-r*.3} ${-r*.08} ${-r*.62} q${r*.3} ${r*.18} ${r*.08} ${r*.62}z" fill="#9CCB6B"/><path d="M${cx} ${cy-r*.92} q${-r*.08} ${-r*.3} ${-r*.08} ${-r*.62}" stroke="#6F9A45" stroke-width="${r*.03}" fill="none"/>`;
+  return s;
+}
+
+// Sparkles or "z z" around the mascot.
+function extrasNew(expr) {
+  if (expr === "cheer") return `<path d="M170 34 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#F5C542"/><path d="M30 52 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#F2A7B4"/>`;
+  if (expr === "sleepy") return `<text x="164" y="46" font-size="20" font-weight="700" fill="#8D7A7F">z</text><text x="178" y="32" font-size="14" font-weight="700" fill="#8D7A7F">z</text>`;
+  return "";
+}
+
+// Option A: the whole friend, big head on a small body in clothes.
+function drawA(id, expr = "happy", size = 120) {
+  const a = ANIMALS[id], cx = 100, cy = 88, r = 46, lw = 2.6;
+  const L = `stroke="${a.line}" stroke-width="${lw}" stroke-linejoin="round"`;
+  let s = `<ellipse cx="100" cy="190" rx="42" ry="6" fill="#3A2E31" opacity=".08"/>`;
+  // feet and body (overalls for the tanuki and hamster, a shirt for the rest)
+  s += `<ellipse cx="86" cy="182" rx="11" ry="7" fill="${a.fur}" ${L}/><ellipse cx="114" cy="182" rx="11" ry="7" fill="${a.fur}" ${L}/>`;
+  s += `<path d="M70 176 Q68 132 100 128 Q132 132 130 176 Q100 184 70 176Z" fill="${a.outfit}" ${L}/>`;
+  if (id === "tanuki" || id === "hamster") s += `<path d="M80 140 L80 176 M120 140 L120 176" stroke="${a.outfit2}" stroke-width="5"/><rect x="88" y="150" width="24" height="16" rx="4" fill="${a.outfit2}"/>`;
+  else s += `<path d="M88 132 L100 146 L112 132" fill="none" stroke="${a.outfit2}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (a.owl) s += `<path d="M70 150 q-16 10 -8 24 q10 -2 12 -14z M130 150 q16 10 8 24 q-10 -2 -12 -14z" fill="${a.shade}" ${L}/>`;
+  else s += `<ellipse cx="66" cy="156" rx="9" ry="13" transform="rotate(20 66 156)" fill="${a.fur}" ${L}/><ellipse cx="134" cy="156" rx="9" ry="13" transform="rotate(-20 134 156)" fill="${a.fur}" ${L}/>`;
+  // tail peeking out
+  if (id === "tanuki") s += `<ellipse cx="146" cy="170" rx="12" ry="16" transform="rotate(30 146 170)" fill="${a.shade}" ${L}/>`;
+  if (id === "neko") s += `<path d="M130 172 q26 -2 20 -30" fill="none" stroke="${a.line}" stroke-width="9" stroke-linecap="round"/><path d="M130 172 q26 -2 20 -30" fill="none" stroke="${a.fur}" stroke-width="5" stroke-linecap="round"/>`;
+  // head
+  s += ears(a, cx, cy, r, lw);
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="${r*1.08}" ry="${r*.98}" fill="${a.fur}" ${L}/>`;
+  s += `<ellipse cx="${cx}" cy="${cy+r*.55}" rx="${r*.95}" ry="${r*.4}" fill="${a.shade}" opacity=".25"/>`;
+  s += `<ellipse cx="${cx-r*.42}" cy="${cy-r*.5}" rx="${r*.22}" ry="${r*.12}" fill="#FFFFFF" opacity=".55" transform="rotate(-25 ${cx-r*.42} ${cy-r*.5})"/>`;
+  s += faceNew(a, cx, cy, r, expr, false) + extrasNew(expr);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200">${s}</svg>`;
+}
+
+// Option B: just the head, soft like a plush toy: no outlines, light and shade.
+function drawB(id, expr = "happy", size = 120) {
+  const a = ANIMALS[id], cx = 100, cy = 118, r = 60;
+  const g = `g${id}${expr}${size}`;
+  let s = `<defs><radialGradient id="${g}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".45" stop-color="${a.fur}" stop-opacity="0"/><stop offset="1" stop-color="${a.shade}" stop-opacity=".9"/></radialGradient></defs>`;
+  s += `<ellipse cx="100" cy="190" rx="54" ry="6" fill="#3A2E31" opacity=".08"/>`;
+  const furOnly = Object.assign({}, a, { line: a.shade, fur: a.ears === "long" || a.ears === "cat" ? a.shade : a.fur });
+  s += ears(furOnly, cx, cy, r, 3);
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="${r*1.08}" ry="${r*.98}" fill="${a.fur}"/><ellipse cx="${cx}" cy="${cy}" rx="${r*1.08}" ry="${r*.98}" fill="url(#${g})"/>`;
+  s += faceNew(a, cx, cy, r, expr, true) + extrasNew(expr);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200">${s}</svg>`;
+}
+
+const ids = Object.keys(ANIMALS);
+const cell = (svg, label) => `<div class="cell">${svg}<span>${label}</span></div>`;
+document.getElementById("now").innerHTML = ids.map(id => cell(TangoMascot.svg(id, "happy", 110, { seasonal: false }), ANIMALS[id].name)).join("");
+document.getElementById("a").innerHTML = ids.map(id => cell(drawA(id, "happy", 110), ANIMALS[id].name)).join("");
+document.getElementById("b").innerHTML = ids.map(id => cell(drawB(id, "happy", 110), ANIMALS[id].name)).join("");
+const exprs = [["happy", "うれしい"], ["cheer", "やった！"], ["sleepy", "ねむい"], ["normal", "ふつう"]];
+document.getElementById("faces").innerHTML =
+  exprs.map(([e, l]) => cell(drawA("shiba", e, 80), "A " + l)).join("") +
+  exprs.map(([e, l]) => cell(drawB("neko", e, 80), "B " + l)).join("");
+document.getElementById("ring").innerHTML =
+  cell(`<div class="ringbox">${TangoMascot.svg("bunny", "happy", 92, { seasonal: false })}</div>`, "今") +
+  cell(`<div class="ringbox">${drawA("bunny", "happy", 92)}</div>`, "A") +
+  cell(`<div class="ringbox">${drawB("bunny", "happy", 92)}</div>`, "B");
+</script>
+</body>
+</html>
