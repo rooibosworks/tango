@@ -1,6 +1,6 @@
 #!/bin/bash
 # Gets a Mac ready for Tango's other scripts. Run it first, in Terminal:
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/komorebidev/tango/main/mac/0-install-tools.sh)"
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/rooibosworks/tango/main/mac/0-install-tools.sh)"
 #
 # It installs:
 #   - Apple's command-line tools (they include git)
@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-REPO_URL="https://github.com/komorebidev/tango.git"
+REPO_URL="https://github.com/rooibosworks/tango.git"
 REPO_DIR="$HOME/tango"
 
 # Prints a step heading, so it's easy to see how far the script got.
@@ -92,6 +92,8 @@ if [ ! -d "$REPO_DIR" ]; then
     git clone --quiet "$REPO_URL" "$REPO_DIR"
     echo "Downloaded."
 elif [ -d "$REPO_DIR/.git" ]; then
+    # The repo moved (komorebidev → rooibosworks, 2026-12-25): point older copies at the new address.
+    git -C "$REPO_DIR" remote set-url origin "$REPO_URL"
     git -C "$REPO_DIR" pull --quiet --ff-only || echo "Couldn't update $REPO_DIR (changes made there?). Using it as it is."
     echo "Updated."
 else

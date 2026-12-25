@@ -5,7 +5,7 @@
 # VNC server), to reach the Mac's screen from home.
 #
 # Run it in PowerShell (pwsh) on the Mac:
-#   irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/1-prepare-mac.ps1 | iex
+#   irm https://raw.githubusercontent.com/rooibosworks/tango/main/mac/1-prepare-mac.ps1 | iex
 #
 # To put everything back (normal sleep, FileVault on, no automatic login,
 # Screen Sharing off):

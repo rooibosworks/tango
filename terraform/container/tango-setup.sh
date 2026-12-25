@@ -4,7 +4,7 @@
 # again whenever one of them changes, so every step is safe to repeat.
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/komorebidev/tango.git}"
+REPO_URL="${REPO_URL:-https://github.com/rooibosworks/tango.git}"
 export DEBIAN_FRONTEND=noninteractive
 
 # Install Python, git and the other tools Tango and the jobs use.

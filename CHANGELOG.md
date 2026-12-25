@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · New repo address: rooibosworks/tango
+- **Idea:** The owner moved the repo from komorebidev to rooibosworks.
+- **Asked for:** update the addresses.
+- **Changed:** the Mac scripts, Terraform (`repo_url`, `tango-setup.sh`) and the current docs use `rooibosworks/tango`; `0-install-tools.sh` and `2-install-tango.ps1` point an existing `~/tango` at the new address before updating it. Left as they were: the login item's name, the old Azure files and the design-system history.
+
+---
+
 ## 2026-12-25 · Load the phone backup, and a house rule: data can always be got back
 - **Idea:** The iPhone backup had every word (main 1073, common 750, school 287, stations 216) and the study log; Tango on the Mac needs it in the export layout. The Azure lock-out showed a database must always have a way out.
 - **Asked for:** (the backup file); make it a house rule that every app with a database keeps a copy on the device and a way to get the data out from the start; write up the Safari Web Inspector method; after the migration, plan how the database is always recoverable.

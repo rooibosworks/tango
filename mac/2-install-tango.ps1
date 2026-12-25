@@ -2,7 +2,7 @@
 # container, the Cloudflare tunnel and the email-code sign-in.
 #
 # Run it in PowerShell (pwsh) on the Mac:
-#   irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/2-install-tango.ps1 | iex
+#   irm https://raw.githubusercontent.com/rooibosworks/tango/main/mac/2-install-tango.ps1 | iex
 #
 # Safe to run again: it only changes what's missing or different. Run it again
 # to update Colima, Lima, Incus and Terraform, or after changing anything in terraform/.
@@ -34,7 +34,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 # Where things live.
-$RepoUrl      = "https://github.com/komorebidev/tango.git"
+$RepoUrl      = "https://github.com/rooibosworks/tango.git"
 $RepoDir      = Join-Path $HOME "tango"
 $TangoDir     = Join-Path $HOME ".tango"
 $SettingsFile = Join-Path $TangoDir "settings.json"
@@ -405,6 +405,8 @@ function Update-Repo {
     if (-not (Test-Path $RepoDir)) {
         Invoke-Checked git clone --quiet $RepoUrl $RepoDir
     } elseif (Test-Path (Join-Path $RepoDir ".git")) {
+        # The repo moved (komorebidev -> rooibosworks, 2026-12-25): point older copies at the new address.
+        & git -C $RepoDir remote set-url origin $RepoUrl
         & git -C $RepoDir pull --quiet --ff-only
         if ($LASTEXITCODE -ne 0) {
             Write-Host "Couldn't update $RepoDir (changes made there?). Using it as it is." -ForegroundColor Yellow

@@ -49,6 +49,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 ---
 
 ## 2. Deploying
+- **Moving a repo to another owner:** GitHub forwards the old address (clone, pull, push and raw file links keep working), but change every address in the scripts anyway, and point copies already made at the new one with `git remote set-url origin <new address>` (Tango's Mac scripts do this by themselves). Names that are only labels, like the Mac's login item `com.komorebidev.tango.colima`, can stay. *(Tango, 2026-12-25.)*
 
 - **Two separate deploys, never mixed:**
   - **App code** → GitHub Actions on every push to `main`.

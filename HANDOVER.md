@@ -16,7 +16,7 @@ A Japanese vocabulary app: Flask + Jinja + plain JS, on Azure App Service. See `
 
 | | |
 |---|---|
-| Repo | `komorebidev/tango`, push straight to `main` |
+| Repo | `rooibosworks/tango` (moved from `komorebidev/tango` on 2026-12-25; GitHub forwards the old address), push straight to `main` |
 | App folder | `tangoapp/` (only this folder is deployed) |
 | Web app | `tangoapp-d3c0`, resource group `tango-d3c0`, plan `tango-plan-d3c0` (**B1**, Linux) |
 | Subscription | `89ca3363-489e-48b8-b449-f61c1069d3c0` |

@@ -5,7 +5,7 @@ Run them on the Mac in this order. The full plan is in `MIGRATION.md`.
 **Where the programs come from:** on an Apple silicon Mac that has Homebrew, from **Homebrew**. On an Intel Mac (like the 2020 iMac), or a Mac without Homebrew, from the **makers' own downloads** (Microsoft, GitHub releases, HashiCorp): Homebrew has no ready-made Intel versions any more, so it would try to build everything from source. Your own Homebrew tools are left alone either way.
 
 0. **`0-install-tools.sh`** — in **Terminal** (PowerShell isn't there yet). Apple's command-line tools (git), PowerShell, and a copy of Tango in `~/tango`. Safe to run again.
-   `bash -c "$(curl -fsSL https://raw.githubusercontent.com/komorebidev/tango/main/mac/0-install-tools.sh)"`
+   `bash -c "$(curl -fsSL https://raw.githubusercontent.com/rooibosworks/tango/main/mac/0-install-tools.sh)"`
 1. **`export-from-azure.sh`** — once, in Terminal, while Azure still works. Updates `~/tango`, installs its own Python and Azure tool in `~/tango-export-env` (on Intel Macs only versions that come ready-made, since some libraries stopped making Intel builds), signs you in to Azure with a code (it shows a code to type at microsoft.com/devicelogin, in any browser), and writes `~/tango-export-<date>/`. Delete `~/tango-export-env` once the export is safe.
    `bash ~/tango/mac/export-from-azure.sh`
 2. **`1-prepare-mac.ps1`** — never sleep, no Power Nap, start again after a power cut (the display may still sleep); turns FileVault off and helps you turn on automatic login; turns on Screen Sharing (VNC, for use at home only). `-Undo` puts it all back.
@@ -13,7 +13,7 @@ Run them on the Mac in this order. The full plan is in `MIGRATION.md`.
 3. **`2-install-tango.ps1`** — installs or updates Colima, Lima, Incus and Terraform, starts Colima at every login (keeping the Mac awake while it runs), then creates the Tango container, the tunnel and the sign-in with `terraform/`. Safe to run again. Needs the domain and tokens from `MIGRATION.md` section 2 first.
    `pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-<date>` (later runs without `-Import`). If Azure can't be read, use the phone backup instead: `-Import ~/Downloads/tango-phone-backup.json` (`dev/PHONE-BACKUP.md`). To answer the questions again: `-ChangeSettings`.
 
-The PowerShell scripts also run straight from GitHub (`irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/<script> | iex` inside `pwsh`), but options like `-Import` or `-Undo` need the copy in `~/tango`.
+The PowerShell scripts also run straight from GitHub (`irm https://raw.githubusercontent.com/rooibosworks/tango/main/mac/<script> | iex` inside `pwsh`), but options like `-Import` or `-Undo` need the copy in `~/tango`.
 
 ## Optional: an email when Tango goes down
 

@@ -77,7 +77,7 @@ variable "healthcheck_url" {
 variable "repo_url" {
   description = "Where the container downloads Tango's code from."
   type        = string
-  default     = "https://github.com/komorebidev/tango.git"
+  default     = "https://github.com/rooibosworks/tango.git"
 }
 
 variable "container_cpus" {

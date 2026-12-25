@@ -26,7 +26,7 @@ Any Mac works; it doesn't need a copy of Tango.
 2. **Mac:** Safari → **開発** → your iPhone → **Tango** → **Console**.
 3. **Mac Terminal:** put the snippet on the clipboard:
    ```
-   curl -fsSL https://raw.githubusercontent.com/komorebidev/tango/main/dev/scripts/phone-backup.js | pbcopy
+   curl -fsSL https://raw.githubusercontent.com/rooibosworks/tango/main/dev/scripts/phone-backup.js | pbcopy
    ```
 4. **Console:** ⌘V, then Return. It prints `Found … main: N words … (N KB). Now tap the button on the iPhone.`
    If it says "Now type: copy(tangoBackup)", GitHub served an old copy for a few minutes:
