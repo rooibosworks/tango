@@ -197,3 +197,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Start from the top → gave the whole phone backup again as one clean list of steps. Nothing changed.
 - Terminal won't save the file (still waiting) → Safari's copy() doesn't reach the Mac's clipboard; changed `phone-backup.js` to put a share button on the iPhone's screen (AirDrop or Files), tested with a stand-in share sheet; committed, asked before pushing.
 - Push it → pushed the phone backup share button to main.
+- (console printed the old message: "Now type: copy(tangoBackup)") → explained: the old snippet was pasted (GitHub's raw copy can lag a few minutes); gave the address of the exact new version. Nothing changed.
