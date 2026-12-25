@@ -205,3 +205,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - How do I Remote Control Claude to the iMac → explained the desktop app's Remote Control (or `claude remote-control` in ~/tango); the trust card for this session was declined. Nothing changed.
 - What about SSH from this machine to the iMac → explained this cloud session can't reach it (web-only network, iMac behind the home router); SSH between the owner's own Macs works. Nothing changed.
 - Use Claude on the local Mac and SSH from there into the iMac to finish the migration → explained it works (Remote Login, ssh-copy-id); the house rule about the mac/ scripts and the steps that need the owner at the iMac. Nothing changed.
+- Push → pushed the new addresses to Tango's main and the link to eilesystems/notes main.
