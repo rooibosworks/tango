@@ -211,3 +211,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - (pasted the migration instructions meant for the MacBook Air session) → explained this cloud session can't reach the iMac; paste it into Claude on the Air, started in ~/tango. Nothing changed.
 - (claude: command not found on the MacBook Air) → gave the Claude Code install command (or use the desktop app's Code tab). Nothing changed.
 - (claude --version shows nothing after install and PATH export) → asked for a few checks (where it was installed, running it by its full path, PATH, a stuck process). Nothing changed.
+- (claude isn't in ~/.local/bin; Air is arm64 with Homebrew, macOS 27.2.1) → the installer didn't actually install it; gave brew install --cask claude-code, or rerun the installer and send its output. Nothing changed.
