@@ -207,3 +207,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Use Claude on the local Mac and SSH from there into the iMac to finish the migration → explained it works (Remote Login, ssh-copy-id); the house rule about the mac/ scripts and the steps that need the owner at the iMac. Nothing changed.
 - Push → pushed the new addresses to Tango's main and the link to eilesystems/notes main.
 - Command to change the hostname on the MacBook → gave the three scutil commands (ComputerName, LocalHostName, HostName). Nothing changed.
+- (cloned the repo to the MacBook Air, now named macbookair) → gave the next steps: Remote Login on the iMac, SSH key from the Air, Claude in ~/tango on the Air, and what to tell that session. Nothing changed.
