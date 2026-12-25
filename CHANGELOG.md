@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · Install on the iMac: Terraform finds Colima's Incus
+- **Idea:** Terraform stopped with "Incus socket with write permissions not found", and Colima's first start had stopped halfway.
+- **Asked for:** (the error from the iMac).
+- **Changed:** the Incus provider uses the "colima" remote, and the install points `INCUS_CONF` at the Mac's Incus settings (tested on the iMac); the install restarts Colima once if its first start stops halfway. Docs: the Terraform token is short-lived on purpose and how to renew it (`terraform/README.md`, `mac/README.md`, `MIGRATION.md`, `HANDOVER.md`).
+
+---
+
 ## 2026-12-25 · Install on the iMac: unpack Lima safely
 - **Idea:** The first real run of `2-install-tango.ps1` on the Intel iMac stopped while unpacking Lima into `/usr/local` ("Can't restore time: Operation not permitted").
 - **Asked for:** finish the migration on the iMac.

@@ -394,9 +394,22 @@ function Install-ColimaAgent {
 
     # Wait for the VM (the first start downloads it and takes a few minutes).
     Write-Host "Waiting for Colima to start..."
-    $deadline = (Get-Date).AddMinutes(15)
+    $started = Get-Date
+    $deadline = $started.AddMinutes(15)
+    $restarted = $false
     while (-not (Test-Command colima status)) {
         if ((Get-Date) -gt $deadline) { throw "Colima didn't start. See $logFile" }
+        # The very first start can stop halfway (Incus inside the VM wasn't ready
+        # yet): the login item has ended but the VM is half set up. Then stop the
+        # VM and start the login item again, once. (Seen on the iMac, 2026-12-25.)
+        $job = "$(& launchctl print "gui/$uid/$AgentLabel" 2> $null)"
+        $waitedAMinute = ((Get-Date) - $started).TotalSeconds -gt 60
+        if ($waitedAMinute -and -not $restarted -and $job -match "state = not running") {
+            Write-Host "Colima stopped halfway through its first start. Starting it again."
+            & colima stop *> $null
+            Invoke-Checked launchctl kickstart "gui/$uid/$AgentLabel"
+            $restarted = $true
+        }
         Start-Sleep -Seconds 5
     }
 
@@ -447,6 +460,9 @@ function Set-TerraformVariables($config) {
     $env:TF_VAR_healthcheck_url       = $s.healthcheck_url
     # Terraform's working files stay in ~/.tango, not in the repo.
     $env:TF_DATA_DIR = Join-Path $TangoDir "terraform-data"
+    # Where the incus command keeps its connections on a Mac (Terraform's Incus
+    # plugin looks in ~/.config/incus otherwise, and doesn't find Colima's).
+    $env:INCUS_CONF = Join-Path $HOME "Library/Application Support/incus"
 }
 
 # If the Cloudflare account already has email-code sign-in, let Terraform take

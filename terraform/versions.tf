@@ -28,7 +28,14 @@ terraform {
 }
 
 # Incus: use the "colima" connection that Colima set up for the incus command.
-provider "incus" {}
+# Its address comes from the incus command's settings; on a Mac those are in
+# ~/Library/Application Support/incus (2-install-tango.ps1 sets INCUS_CONF to it).
+provider "incus" {
+  default_remote = "colima"
+  remote {
+    name = "colima"
+  }
+}
 
 # Cloudflare: the token comes from the Mac's Keychain (2-install-tango.ps1).
 provider "cloudflare" {
