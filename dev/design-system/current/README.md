@@ -69,7 +69,7 @@ Short and physical: buttons scale to .98 on press (120ms), progress width eases 
 
 ## Screens, in components
 
-Every phone screen fits without scrolling (393×852 with larger text) except 記録 (stats). The deck page is fixed too, but its word list scrolls inside it.
+Every phone screen fits without scrolling (393×852 with larger text) except 記録 (stats). The deck page is fixed too, but its word list scrolls inside it. No scroll bars are shown anywhere (`tango.css`: `scrollbar-width: none` and `::-webkit-scrollbar { display: none }`); where a page scrolls, it still scrolls by swiping.
 
 - **Splash** (once per visit): 単語 / たんご on `brand-fill`, with おはよう / こんにちは / こんばんは、〇〇さん when the account has a first name. See *Patterns*.
 - **Home**: lockup, `DeckStack` (each deck has a ⋯ menu when signed in, plus ＋ 新しいデッキ), さっきの単語 strip, `TabBar`.

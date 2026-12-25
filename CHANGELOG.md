@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · No scroll bars; a new README
+- **Idea:** Scroll bars looked out of place in an app that feels like a phone app, and the README still described Azure and features that were removed.
+- **Asked for:** hide the scroll bar; update the README and make it readable; plan country rules (JP, US, TW, KR).
+- **Changed:** `tango.css` hides scroll bars everywhere (記録 and the deck list still scroll; checked at 393×852). `README.md` rewritten in short sections. Design system page and its backup updated. Country rules parked in `HANDOVER.md` with the WAF rule they need. The general version of the Mac setup is now `rooibosworks/incusapp-deploy`.
+
+---
+
 ## 2026-12-25 · Tango runs on the iMac
 - **Idea:** The move off Azure is done: Tango runs on the owner's iMac behind Cloudflare.
 - **Asked for:** finish the migration on the iMac.

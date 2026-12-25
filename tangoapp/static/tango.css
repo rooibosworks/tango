@@ -117,6 +117,9 @@ a { color: var(--sakura-ink); text-underline-offset: 3px; }
 html { -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
 body { overscroll-behavior: none; overflow-x: clip; }
 button, a, [tabindex] { -webkit-tap-highlight-color: transparent; }
+/* No scroll bars anywhere (記録 and the deck page's word list still scroll by swiping). */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 /* Pressed buttons shrink a little, like iPhone buttons. `scale` adds to any transform already there. */
 :where(button, .tg-btn, .tg-tab, [role="button"]) { transition-property: scale, background-color, opacity, color, border-color; transition-duration: .12s; transition-timing-function: ease; }
