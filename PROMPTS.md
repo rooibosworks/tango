@@ -188,3 +188,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 ## 2026-12-25
 
 - (Terminal on the MacBook Air: ~/tango not found) → explained: this Mac has no copy of Tango; gave a one-line curl that puts the snippet on the clipboard straight from GitHub; move the backup file to the iMac later. Nothing changed.
+- I don't see my phone in Mac Safari → gave a checklist: Web Inspector on the iPhone, the 開発 menu on the Mac, a data cable with the phone unlocked and trusted (check it shows in Finder), Safari restarted, and Safari/macOS new enough for the iPhone's iOS. Nothing changed.
