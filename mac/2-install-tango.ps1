@@ -61,6 +61,8 @@ function Write-Step($text) {
 # Runs a command and stops the script if it fails.
 # Example: Invoke-Checked git clone <address> <folder>
 # (Plain $args on purpose: options like -U are passed on to the command as they are.)
+# Write "--" in quotes (incus exec tango "--" bash): PowerShell drops a bare -- before
+# it reaches this function or Test-Command, and incus then reads the command's options.
 function Invoke-Checked {
     $exe = $args[0]
     $rest = @($args | Select-Object -Skip 1)
@@ -516,8 +518,8 @@ function Import-AzureExport($folder) {
     $name = Split-Path $folder -Leaf
 
     # Data already there? Ask before replacing it (the old data is kept aside).
-    if ((Test-Command incus exec tango -- test -s /var/lib/tango/data/tango.db) -or
-        (Test-Command incus exec tango -- test -s /var/lib/tango/data/tables.json)) {
+    if ((Test-Command incus exec tango "--" test -s /var/lib/tango/data/tango.db) -or
+        (Test-Command incus exec tango "--" test -s /var/lib/tango/data/tables.json)) {
         Write-Host "The container already has data. It will be moved to /var/lib/tango/data.before-import and replaced." -ForegroundColor Yellow
         if ((Read-Host "Type yes to replace it") -ne "yes") {
             Write-Host "Not imported."
@@ -537,7 +539,7 @@ function Import-AzureExport($folder) {
         "chown -R tango:tango data",
         "systemctl start tango"
     ) -join "; "
-    Invoke-Checked incus exec tango -- bash -c $commands
+    Invoke-Checked incus exec tango "--" bash -c $commands
     Write-Host "Imported $name."
 }
 
@@ -552,7 +554,7 @@ function Test-Everything($config) {
 
     # Tango and the tunnel are running inside the container.
     foreach ($service in @("tango", "cloudflared", "tango-update.timer")) {
-        if (Test-Command incus exec tango -- systemctl is-active --quiet $service) {
+        if (Test-Command incus exec tango "--" systemctl is-active --quiet $service) {
             Write-Host "  ok    $service is running"
         } else {
             Write-Host "  FAIL  $service isn't running (incus exec tango -- journalctl -u $service)" -ForegroundColor Red

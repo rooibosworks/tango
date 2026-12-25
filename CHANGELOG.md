@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · Install on the iMac: loading the data works
+- **Idea:** The container was built, but loading the phone backup stopped with "unknown shorthand flag: 'c'".
+- **Asked for:** (the error from the iMac).
+- **Changed:** `2-install-tango.ps1` writes `"--"` in quotes when it runs commands in the container through its helpers (PowerShell dropped the bare `--`). This also fixes the check for data already there and the final service check.
+
+---
+
 ## 2026-12-25 · Install on the iMac: Terraform finds Colima's Incus
 - **Idea:** Terraform stopped with "Incus socket with write permissions not found", and Colima's first start had stopped halfway.
 - **Asked for:** (the error from the iMac).
