@@ -206,3 +206,7 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - What about SSH from this machine to the iMac → explained this cloud session can't reach it (web-only network, iMac behind the home router); SSH between the owner's own Macs works. Nothing changed.
 - Use Claude on the local Mac and SSH from there into the iMac to finish the migration → explained it works (Remote Login, ssh-copy-id); the house rule about the mac/ scripts and the steps that need the owner at the iMac. Nothing changed.
 - Push → pushed the new addresses to Tango's main and the link to eilesystems/notes main.
+- `ssh raphael@imac.local hostname` → ran it; the iMac answered `imac`, so SSH from this Mac works without a password prompt. Nothing changed.
+- Finish the migration on the iMac over SSH (may run the mac/ scripts; phone backup in ~/Downloads there) → checked the iMac (Intel, macOS 15.8.3, FileVault on, no PowerShell/Colima/Terraform yet), pointed its ~/tango at rooibosworks and updated it, test-converted the phone backup there (same counts). Stopped: sudo needs the owner's password at the iMac, and the Cloudflare/GitHub accounts and tokens aren't made yet; asked the owner for those.
+- Will this history be available in a Claude Code desktop session → explained: chats are saved on this Mac (resume with `claude --resume`/`--continue`), the desktop app may not list them; the repo files are the sure way. Added the iMac status to HANDOVER.md so any new session can continue.
+- Push → pushed the prompt log, the handover note and a change log entry.

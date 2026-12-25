@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · iMac checked over SSH; handover notes
+- **Idea:** Finish the migration on the iMac from the MacBook over SSH.
+- **Asked for:** run the Mac steps there, asking when the owner is needed.
+- **Changed:** nothing in the app. On the iMac: `~/tango` points at rooibosworks and is up to date; the phone backup converts there with the same counts. `HANDOVER.md` says how Claude reaches the iMac and what's waiting on the owner (password steps, Cloudflare and GitHub accounts).
+
+---
+
 ## 2026-12-25 · New repo address: rooibosworks/tango
 - **Idea:** The owner moved the repo from komorebidev to rooibosworks.
 - **Asked for:** update the addresses.
