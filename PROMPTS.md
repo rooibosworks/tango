@@ -196,3 +196,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - (the 266-byte file was the Terminal command itself) → found my mistake: the waiting line looked for text that is also in the line, so copying the line again triggered it; gave a new line that waits for something bigger than 20 KB on the clipboard (tested). Nothing changed in the repo.
 - Start from the top → gave the whole phone backup again as one clean list of steps. Nothing changed.
 - Terminal won't save the file (still waiting) → Safari's copy() doesn't reach the Mac's clipboard; changed `phone-backup.js` to put a share button on the iPhone's screen (AirDrop or Files), tested with a stand-in share sheet; committed, asked before pushing.
+- Push it → pushed the phone backup share button to main.
