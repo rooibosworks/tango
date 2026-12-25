@@ -206,3 +206,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - What about SSH from this machine to the iMac → explained this cloud session can't reach it (web-only network, iMac behind the home router); SSH between the owner's own Macs works. Nothing changed.
 - Use Claude on the local Mac and SSH from there into the iMac to finish the migration → explained it works (Remote Login, ssh-copy-id); the house rule about the mac/ scripts and the steps that need the owner at the iMac. Nothing changed.
 - Push → pushed the new addresses to Tango's main and the link to eilesystems/notes main.
+- Command to change the hostname on the MacBook → gave the three scutil commands (ComputerName, LocalHostName, HostName). Nothing changed.
