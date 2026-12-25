@@ -224,3 +224,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - FileVault is off; walk me through the accounts → confirmed FileVault Off, opened Users & Groups for automatic login, started the account walkthrough with the Cloudflare domain. Nothing changed in the repo.
 - Domain is active, automatic login on → checked automatic login (raphael) on the iMac; gave step 2, Zero Trust. Nothing changed in the repo.
 - What does the team name mean; can it change, is it per app → explained: one per Cloudflare account, shared by every app; changeable later in Zero Trust settings, and Terraform reads it so a re-run of the install picks it up. Nothing changed.
+- (domain rooibosworks.com, team rooibosworks, account ID) → noted them for the install; gave step 3, the Terraform token, to be pasted into a hidden box on the iMac. Nothing changed in the repo.
