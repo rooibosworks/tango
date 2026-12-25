@@ -209,3 +209,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Command to change the hostname on the MacBook → gave the three scutil commands (ComputerName, LocalHostName, HostName). Nothing changed.
 - (cloned the repo to the MacBook Air, now named macbookair) → gave the next steps: Remote Login on the iMac, SSH key from the Air, Claude in ~/tango on the Air, and what to tell that session. Nothing changed.
 - (pasted the migration instructions meant for the MacBook Air session) → explained this cloud session can't reach the iMac; paste it into Claude on the Air, started in ~/tango. Nothing changed.
+- (claude: command not found on the MacBook Air) → gave the Claude Code install command (or use the desktop app's Code tab). Nothing changed.
