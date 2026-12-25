@@ -61,6 +61,16 @@ The home mascot is drawn straight away from what's saved on the phone (its choic
 
 One line is picked at random. Long lines break at a natural point (shown here with 、).
 
+## Mascots
+
+Six friends (bunny, tanuki, shiba, owl, hamster, cat), drawn as SVG in `static/mascot.js`, in three styles picked on the マスコット page (スタイル row above the friends; saved with the settings, so it syncs):
+
+- **ふわふわ / Fluffy (default, 2026-12-25):** just the head, like a plush toy. No outlines; lit from the top left (a soft radial light and shade), a faint shadow below. Bunny and cat ears are a shade darker so they show without lines.
+- **村のなかま / Village:** the whole friend, a big round head on a small body in a shirt (bunny green, shiba blue, owl and cat pink) or overalls (tanuki, hamster), with little arms (the owl has wings) and tails for the tanuki and cat. Outlines are a darker shade of each animal, never black.
+- **クラシック / Classic:** the original round heads with dark outlines.
+
+Every style has the same four faces (うれしい, やった！ with sparkles, ねむい with z z, ふつう), blush cheeks and the tanuki's leaf, and wears the seasonal accessory (in 村のなかま the summer hat and winter scarf sit higher, on the head and neck). Sizes in use: 60px (picker), 64px (記録), 92px (設定), 104px (Home ring), 128px (summary), 144px (マスコット page preview). Original designs in a cozy village-animal spirit; they copy no game's characters or look. Mockups: `dev/mockups/mascots/`.
+
 ## Study setup
 
 Two tabs at the top in a `surface-sunken` pill: **今日の分** (the main one, always open first) and **自由に練習**. The picked tab is a `surface` pill with `ink` text; the other is `ink-muted`.

@@ -33,7 +33,7 @@ AI help.
 - Add it to the Home Screen: tabs switch instantly, swipe between them, works
   offline on decks you've opened, and fits the screen with no scrolling.
 - Japanese or English, following the phone's language.
-- Mascots, a daily goal ring, seasons, sounds and the phone's Japanese voice.
+- Six mascots in three styles (ふわふわ, 村のなかま, クラシック; pick on the マスコット page), a daily goal ring, seasons, sounds and the phone's Japanese voice.
 
 ## How it runs
 

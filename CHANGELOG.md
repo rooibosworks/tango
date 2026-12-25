@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · Mascot styles: ふわふわ by default
+- **Idea:** Softer, cozier mascots in a village-animal spirit (original designs).
+- **Asked for:** option B (round plush heads) as the default, and a setting to change the style.
+- **Changed:** `mascot.js` draws three styles: ふわふわ (default), 村のなかま (whole body in clothes) and クラシック (the old ones). The マスコット page has a スタイル row; the choice is saved with the settings, so it syncs. The page's preview is a little smaller so it still fits. Mockups in `dev/mockups/mascots/`; design system updated.
+
+---
+
 ## 2026-12-25 · No scroll bars; a new README
 - **Idea:** Scroll bars looked out of place in an app that feels like a phone app, and the README still described Azure and features that were removed.
 - **Asked for:** hide the scroll bar; update the README and make it readable; plan country rules (JP, US, TW, KR).
