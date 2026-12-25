@@ -140,6 +140,15 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 - **The disk dies:** snapshots are on the same disk, so the daily GitHub backup (and MEGA) is what saves you.
 - **Claude can't reach the Mac from a cloud session:** for logs and checks, connect the Mac with Remote Control, or run Claude Code on it.
 
+### What the first real install taught (iMac, 2026-12-25)
+
+How it was done: a cloud Claude session connected to the iMac's `tango` folder with Remote Control (the owner shares the folder in the Claude desktop app: Settings → Claude Code → Remote Control, and approves the cards). Claude ran the scripts there; the owner only typed passwords and tokens.
+- **sudo without a Terminal:** Claude's commands have no Terminal to type a password into, so a small helper in `/tmp/tango-sudo/` shows a password box on the iMac's screen (`SUDO_ASKPASS`). The password goes to macOS, never to the chat. Delete `/tmp/tango-sudo/` afterwards.
+- **Tokens:** the iMac doesn't let a cloud session touch its Keychain (good), so the install ran in a Terminal window on the iMac (`/tmp/tango-sudo/run-install.sh`, which logs to `/tmp/tango-install.log` with `script` so Claude can follow), and the owner pasted the tokens into its hidden prompts.
+- **FileVault and automatic login** were switched in System Settings by the owner (the prepare script was answered "no" for FileVault, because `fdesetup` needs the password typed in a Terminal).
+- **Three fixes** to the scripts on the way: Lima unpacked into a temporary folder first (unpacking into `/usr/local` failed); Colima restarted once when its first start stopped halfway; Terraform's Incus plugin pointed at the Mac's Incus settings (`INCUS_CONF`, remote `colima`). Details in `LEARNINGS.md` section 2.
+- Terraform's plan prints the Zero Trust team's old display name (brizz) next to the read; that field isn't used. What counts is `team_name` in the plan (rooibosworks).
+
 ## 11. Also consider
 
 - **Intel iMac support is running out.** macOS Tahoe 26 is the last macOS for Intel Macs; security updates are expected to end around 2028, so plan the next machine by then. **Homebrew** already has no ready-made Intel versions (checked 2026-12-24: PowerShell, Colima, Lima, Incus, Python and git have Apple silicon and Linux builds only), so `brew install` on the iMac builds from source or fails (PowerShell needs .NET built first). Fixed 2026-12-24: the scripts use the makers' own downloads on Intel Macs and keep Homebrew for Apple silicon (`0-install-tools.sh`, `export-from-azure.sh`, `2-install-tango.ps1`).
