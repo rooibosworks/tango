@@ -213,3 +213,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - (claude --version shows nothing after install and PATH export) → asked for a few checks (where it was installed, running it by its full path, PATH, a stuck process). Nothing changed.
 - (claude isn't in ~/.local/bin; Air is arm64 with Homebrew, macOS 27.2.1) → the installer didn't actually install it; gave brew install --cask claude-code, or rerun the installer and send its output. Nothing changed.
 - Clean up what install.sh did → gave a look-first command for the installer's folders (~/.local/share/claude, ~/.local/state/claude, ~/.cache/claude, ~/.claude/downloads, ~/.local/bin/claude), then the remove command, and how to take the PATH line out of ~/.zshrc. Nothing changed.
+- (Claude Code now runs in the tango folder on the MacBook Air) → told the owner to paste the migration message into that session; this cloud session still can't reach the iMac. Nothing changed.
