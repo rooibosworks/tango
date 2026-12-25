@@ -184,3 +184,7 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - How will it get the vocabulary words → explained: Tango saved a copy of every deck's word list on the phone each time it loaded (for offline use); the snippet reads those saved copies through Safari's Web Inspector over the cable; a later step turns the file into what the Mac's Tango loads. Nothing changed.
 - Will it have the words and meanings in the format needed → checked the old code: the saved copy is each word's full card exactly as Azure stored it (word, reading, meaning, example, translation, and anything else on the card), the same shape as db.json; deck names and colours come from the phone's saved account copy; turning it into the import layout is a small step. Nothing changed.
 - Push → pushed the phone backup, the export change, the migration notes and the warnings to main.
+
+## 2026-12-25
+
+- (Terminal on the MacBook Air: ~/tango not found) → explained: this Mac has no copy of Tango; gave a one-line curl that puts the snippet on the clipboard straight from GitHub; move the backup file to the iMac later. Nothing changed.
