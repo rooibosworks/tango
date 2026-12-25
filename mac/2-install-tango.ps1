@@ -217,8 +217,20 @@ function Install-FromMakers {
         $file = Join-Path $work $name
         Invoke-WebRequest -Uri $download.url -OutFile $file
         if ($name -eq "lima") {
-            # Lima comes as a folder (bin/ and share/), unpacked into /usr/local as its makers say.
-            Invoke-Checked sudo tar -xzf $file -C (Split-Path $ToolBin)
+            # Lima comes as a folder (bin/, libexec/ and share/) that goes into /usr/local.
+            # Unpacked here first: unpacking straight into /usr/local fails, because the
+            # archive's "./" entry makes tar try to change /usr/local itself (protected).
+            $folder = Join-Path $work "lima-folder"
+            New-Item -ItemType Directory -Force -Path $folder | Out-Null
+            Invoke-Checked tar -xzf $file -C $folder
+            $usrLocal = Split-Path $ToolBin
+            foreach ($part in @("bin", "libexec", "share")) {
+                if (Test-Path (Join-Path $folder $part)) {
+                    Invoke-Checked sudo mkdir -p "$usrLocal/$part"
+                    # The / at the end copies what's inside the folder into the folder there.
+                    Invoke-Checked sudo cp -R "$folder/$part/" "$usrLocal/$part/"
+                }
+            }
         } elseif ($name -eq "terraform") {
             # Terraform comes zipped.
             Invoke-Checked unzip -o -q $file -d "$work/terraform-zip"

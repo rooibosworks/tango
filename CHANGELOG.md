@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · Install on the iMac: unpack Lima safely
+- **Idea:** The first real run of `2-install-tango.ps1` on the Intel iMac stopped while unpacking Lima into `/usr/local` ("Can't restore time: Operation not permitted").
+- **Asked for:** finish the migration on the iMac.
+- **Changed:** Lima is unpacked into a temporary folder, then its `bin`, `libexec` and `share` are copied into `/usr/local` (tested on the iMac). Also: the backup repo `rooibosworks/tango-backup` has a README with restore steps; the easy way to add allowed emails is parked in `HANDOVER.md`.
+
+---
+
 ## 2026-12-25 · iMac checked over SSH; handover notes
 - **Idea:** Finish the migration on the iMac from the MacBook over SSH.
 - **Asked for:** run the Mac steps there, asking when the owner is needed.
