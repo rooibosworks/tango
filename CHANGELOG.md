@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · Load the phone backup, and a house rule: data can always be got back
+- **Idea:** The iPhone backup had every word (main 1073, common 750, school 287, stations 216) and the study log; Tango on the Mac needs it in the export layout. The Azure lock-out showed a database must always have a way out.
+- **Asked for:** (the backup file); make it a house rule that every app with a database keeps a copy on the device and a way to get the data out from the start; write up the Safari Web Inspector method; after the migration, plan how the database is always recoverable.
+- **Changed:** new `dev/scripts/phone_backup_to_export.py` (tested on the real file: every card identical after loading) and `phonebackuptest.py`; `2-install-tango.ps1 -Import` takes the `.json` directly and now also sees existing data in `tango.db`; new `dev/PHONE-BACKUP.md`; house rule in `CLAUDE.md`; lesson in `LEARNINGS.md`; recovery plan parked in `HANDOVER.md`; note in the notes repo (`guides/iphone/safari-web-inspector`).
+
+---
+
 ## 2026-12-25 · Phone backup: share the file from the iPhone
 - **Idea:** Safari's `copy(tangoBackup)` didn't put the backup on the Mac's clipboard.
 - **Asked for:** (Terminal never saved the file).

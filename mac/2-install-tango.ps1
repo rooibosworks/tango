@@ -17,6 +17,9 @@
 # Options (use the downloaded copy in ~/tango to pass them):
 #   pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-2026-12-24
 #       also loads the data exported from Azure (dev/scripts/export_azure.py)
+#   pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/Downloads/tango-phone-backup.json
+#       or the phone backup (dev/scripts/phone-backup.js): it's turned into the
+#       same kind of folder first (dev/scripts/phone_backup_to_export.py)
 #   pwsh ~/tango/mac/2-install-tango.ps1 -ChangeSettings
 #       asks all the questions again (domain, emails, tokens)
 #
@@ -464,17 +467,27 @@ function Invoke-Terraform($config) {
 
 # --------------------------------------------------------------------------- 7. data from Azure
 
-# Copies an Azure export folder into the container's data volume.
+# Copies an Azure export folder (or the phone backup) into the container's data volume.
 function Import-AzureExport($folder) {
     Write-Step "Loading the data exported from Azure"
     $folder = (Resolve-Path $folder).Path.TrimEnd("/")
+
+    # The phone backup is one .json file: turn it into an export folder first.
+    if ($folder.EndsWith(".json")) {
+        Write-Host "This is the phone backup. Turning it into an export folder:"
+        $lines = @(& python3 (Join-Path $RepoDir "dev/scripts/phone_backup_to_export.py") $folder)
+        if ($LASTEXITCODE -ne 0) { throw "Could not read the phone backup." }
+        $lines | Select-Object -SkipLast 1 | ForEach-Object { Write-Host $_ }
+        $folder = $lines[-1]
+    }
     if (-not (Test-Path (Join-Path $folder "tables.json"))) {
         throw "$folder has no tables.json. Is it the folder export_azure.py made?"
     }
     $name = Split-Path $folder -Leaf
 
     # Data already there? Ask before replacing it (the old data is kept aside).
-    if (Test-Command incus exec tango -- test -s /var/lib/tango/data/tables.json) {
+    if ((Test-Command incus exec tango -- test -s /var/lib/tango/data/tango.db) -or
+        (Test-Command incus exec tango -- test -s /var/lib/tango/data/tables.json)) {
         Write-Host "The container already has data. It will be moved to /var/lib/tango/data.before-import and replaced." -ForegroundColor Yellow
         if ((Read-Host "Type yes to replace it") -ne "yes") {
             Write-Host "Not imported."

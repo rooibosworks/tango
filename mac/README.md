@@ -11,7 +11,7 @@ Run them on the Mac in this order. The full plan is in `MIGRATION.md`.
 2. **`1-prepare-mac.ps1`** — never sleep, no Power Nap, start again after a power cut (the display may still sleep); turns FileVault off and helps you turn on automatic login; turns on Screen Sharing (VNC, for use at home only). `-Undo` puts it all back.
    `pwsh ~/tango/mac/1-prepare-mac.ps1`
 3. **`2-install-tango.ps1`** — installs or updates Colima, Lima, Incus and Terraform, starts Colima at every login (keeping the Mac awake while it runs), then creates the Tango container, the tunnel and the sign-in with `terraform/`. Safe to run again. Needs the domain and tokens from `MIGRATION.md` section 2 first.
-   `pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-<date>` (later runs without `-Import`). To answer the questions again: `-ChangeSettings`.
+   `pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-<date>` (later runs without `-Import`). If Azure can't be read, use the phone backup instead: `-Import ~/Downloads/tango-phone-backup.json` (`dev/PHONE-BACKUP.md`). To answer the questions again: `-ChangeSettings`.
 
 The PowerShell scripts also run straight from GitHub (`irm https://raw.githubusercontent.com/komorebidev/tango/main/mac/<script> | iex` inside `pwsh`), but options like `-Import` or `-Undo` need the copy in `~/tango`.
 

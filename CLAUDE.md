@@ -16,6 +16,7 @@ House rules from the owner. Follow them on every request.
 - **Show mockups and options before building** anything visual. Wait for a pick.
 - **No scrolling on phone screens** (iPhone 393×852 with larger text). Only 記録 (stats) may scroll. The deck page is the one other exception: the page stays fixed and only its word list scrolls inside it.
 - **Design:** use the colour names in `tangoapp/static/tango.css`, never raw colour codes. No text below 12px. White text never goes on `sakura-ink`; use `brand-fill`.
+- **Data can always be got back, from day one.** Any app with a database keeps a copy of each person's data on their own phone or device, and has a way to get all of it out that works even when the server, the cloud account or the database is gone (for example: a download built from the phone's own copy, not from the server). Build it with the first version, never after something breaks. Tango learned this on 2026-12-24 (`dev/PHONE-BACKUP.md`).
 - **Simple code first:** the reader is a beginner programmer. Pick the plain, readable way over the clever or faster one, every time. Every function and important block gets a one-line comment above it saying what it is for, in plain words.
 - **App feel:** keep the standard in `APP-FEEL.md` (instant taps, tabs in 0.1–0.3 s, animations that show direction, app-like gestures). Check every new page or feature against its checklist.
 - **Don't add properties to `stations.json`.**

@@ -12,7 +12,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 > - **Export regularly**, and always before the credit ends (watch the credit balance; Students credit lasts 12 months or until spent).
 > - **Give the owner a read role on the data** (Cosmos "Built-in Data Reader", "Storage Blob Data Reader") while the subscription is active, so an export never needs a change.
 > - **Keep a copy outside the cloud**: Tango on the Mac backs up `tango.db` to a private GitHub repo every day.
-> - **The phone keeps copies** (service worker cache, localStorage) that Safari's Web Inspector can read over a cable (`dev/scripts/phone-backup.js`). To get a big result off the phone, don't use the console's `copy()` (it didn't reach the Mac's clipboard): add a button to the page that calls `navigator.share()` with a `File`, and AirDrop it.
+> - **The phone keeps copies** (service worker cache, localStorage) that Safari's Web Inspector can read over a cable (`dev/PHONE-BACKUP.md`, `dev/scripts/phone-backup.js`). To get a big result off the phone, don't use the console's `copy()` (it didn't reach the Mac's clipboard): add a button to the page that calls `navigator.share()` with a `File`, and AirDrop it.
 > - A disabled subscription keeps its data for about 90 days; Microsoft support (issue type Subscription Management) can re-enable it for an export.
 
 ### Pick the size
@@ -97,6 +97,12 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 ---
 
 ## 5. App and design
+
+> **Design the way out of the database from the first day.** *(Tango, 2026-12-24.)* When the Azure subscription cancelled itself, the database couldn't be read and the deck export (which asked the server) failed too. The words were saved only because the Home Screen app happened to keep offline copies, and a Mac could read them with Safari's Web Inspector (`dev/PHONE-BACKUP.md`). For the next app:
+> - Keep each person's data on their own phone or device as well (Cache Storage or IndexedDB for a web app), not just a cache that might be cleared.
+> - Give them a **download of everything that works offline**, built from that local copy, not asked from the server.
+> - Make the import accept that same file, and test the round trip.
+> - Plan it with the first version. Adding it after the disaster is too late for the data already lost.
 
 - **Phone screens fit without scrolling** (iPhone 393×852 with larger text), except pages that are lists by nature. Test with automated layout checks at several heights, including small phones.
 - **Use design tokens (colour names), never raw colour codes; no text under 12px.** Check that small phones still fit after raising sizes.
