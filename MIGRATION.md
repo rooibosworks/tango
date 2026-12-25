@@ -121,6 +121,8 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 
 ## 8. Moving day
 
+**Done 2026-12-25:** Tango runs on the iMac at **https://tango.rooibosworks.com** (sign-in at `rooibosworks.cloudflareaccess.com`), loaded from the phone backup (main 1073, common 750, school 287, stations 216 words, 316 answers). All checks pass; the first daily backup reached `rooibosworks/tango-backup` (2,331 rows). Azure couldn't be frozen or exported (subscription cancelled), so step 3 was skipped. Still to do: step 2 on the iPhone, step 4, and the restart test (section 6). Keep the old Home Screen app until the new one is checked: it still holds the phone's copy.
+
 1. Run `1-prepare-mac.ps1`, then `2-install-tango.ps1` with a fresh export: everything is set up and tested on the new address while Azure still runs.
 2. Try it on your iPhone: sign in with the email code, study, check 記録.
 3. **Freeze:** stop the Azure web app. Run the export once more and import it (so nothing written since is lost).

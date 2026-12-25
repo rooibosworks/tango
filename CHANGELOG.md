@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-25 · Tango runs on the iMac
+- **Idea:** The move off Azure is done: Tango runs on the owner's iMac behind Cloudflare.
+- **Asked for:** finish the migration on the iMac.
+- **Changed:** nothing in the app. Installed with `2-install-tango.ps1` and the phone backup: https://tango.rooibosworks.com, all checks pass, first backup in `rooibosworks/tango-backup`. Docs: `README.md`, `MIGRATION.md` section 8, `HANDOVER.md`.
+
+---
+
 ## 2026-12-25 · Install on the iMac: loading the data works
 - **Idea:** The container was built, but loading the phone backup stopped with "unknown shorthand flag: 'c'".
 - **Asked for:** (the error from the iMac).
