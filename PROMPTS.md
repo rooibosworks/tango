@@ -270,3 +270,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - On the mistake card, a button for an AI-made way to remember the word; mockup first, only on the word I got wrong → mockups in `dev/mockups/memory-tip/` (A wide button, B small button, C mascot offers) and the tip itself; suggested A. Nothing built; waiting for a pick.
 - C, in Japanese but following the language file, tip not saved → built it (mascot offer, AI tip in the device language, H on a keyboard); `tiptest.py`.
 - Push when all is done, don't ask → pushed the memory tip after a clean test run.
+- Can my container be checked for how much RAM it uses (iMac connected) → measured, changed nothing: Tango about 90 MB (320 MB with cache) of 1 GB; found macOS's sound service at 21 GB on the iMac and explained how to clear it.
