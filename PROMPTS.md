@@ -276,3 +276,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Can Claude kill the sound service for me; I'm away from home → tried: it needs the Mac password typed on the iMac, the box timed out, nothing changed; offered to quit the 単語 app until then.
 - Quit 単語 → quit it on the iMac; the sound service kept growing, so it needs the restart at home.
 - Does Remote Control only work while Claude desktop runs on the iMac? After a reboot, no more commands? → explained: yes, the app has to be open; add it to the login items so it comes back after a reboot.
+- A way to allow remote control without the full Claude desktop open? → explained `claude remote-control` (already installed on the iMac) and offered to make it start at login; nothing changed.
