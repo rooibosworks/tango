@@ -277,3 +277,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Quit 単語 → quit it on the iMac; the sound service kept growing, so it needs the restart at home.
 - Does Remote Control only work while Claude desktop runs on the iMac? After a reboot, no more commands? → explained: yes, the app has to be open; add it to the login items so it comes back after a reboot.
 - A way to allow remote control without the full Claude desktop open? → explained `claude remote-control` (already installed on the iMac) and offered to make it start at login; nothing changed.
+- Keep Remote Control reachable when the Terminal window closes; make it part of the incus deploy script; plan first → planned it in incusapp-deploy's HANDOVER.md (login item, optional step in the preparation script); nothing built.
