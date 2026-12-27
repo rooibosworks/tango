@@ -267,3 +267,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Remove the 練習アプリ subtext under the Tango heading → removed (復習アプリ) from Home in both languages, and put ⚙ back on the top row on computers; committed, asked before pushing.
 - Push → pushed the removed line and the ⚙ fix to main.
 - After proving the English meaning, ← → don't work until I click; investigate, fix and push → the hidden iPhone-tick switch kept the keyboard in Safari; fixed in sound.js, test added, pushed.
+- On the mistake card, a button for an AI-made way to remember the word; mockup first, only on the word I got wrong → mockups in `dev/mockups/memory-tip/` (A wide button, B small button, C mascot offers) and the tip itself; suggested A. Nothing built; waiting for a pick.
