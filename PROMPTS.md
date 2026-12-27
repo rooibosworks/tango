@@ -281,3 +281,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Try the windowless Remote Control; update incusapp-deploy with the learnings from here → built and tested against a pretend Mac (the iMac's `claude` isn't signed in, so the real try waits); incusapp-deploy updated; asked before pushing.
 - I'm at the iMac, push → pushed both repos; getting the Remote Control script onto the iMac.
 - Remote Control on the iMac without a window or the desktop app: set up, fixed and tried from the phone; a claude container kept as a plan → details in incusapp-deploy's PROMPTS.md and HANDOVER.md.
+- Push → pushed incusapp-deploy and Tango's notes.
