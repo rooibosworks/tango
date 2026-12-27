@@ -299,3 +299,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Made tiramochi/houserules-template; push to it → pushed the rules; incusapp-deploy's app template points there; Tango keeps its own rules.
 - Push, then the prompt for the iMac chat → pushed Tango and incusapp-deploy; gave the one-line prompts for Job 1 and Job 2.
 - I don't see Devices in claude.ai in the browser after the restart → the iMac signed in again by itself with ~/claude (23:29), Tango answers; gave the direct link: the browser shows computers in the environment menu, not under Devices.
+- Check the repo → read the iMac's results: everything came back after the restart without the clones, sound service still 10 MB; left: day and week leak checks, a small clone in ~/claude, the -ClaudeRemote step still asks for typed commands.
