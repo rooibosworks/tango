@@ -251,3 +251,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 ## 2026-12-27
 
 - Planning: can the container's RAM or Colima's be reduced, to host WordPress sites on the iMac too? → explained: Tango's container limit is 1 GiB (a ceiling, not a reservation; it uses about 100–200 MB), the Colima VM has 2 GB; suggested a memory plan for WordPress (VM 4 GB, Tango 512 MiB, one shared MariaDB). Nothing changed.
+- What does one shared database mean? → explained: one MariaDB container holding a separate database (and its own user) per WordPress site, instead of a database server in every site's container; memory saved, trade-offs, backups. Nothing changed.
