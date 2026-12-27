@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · Back to the last card
+- **Idea:** A card marked 覚えた by accident couldn't be taken back.
+- **Asked for:** a button between もう一回 and 覚えた; タップでめくる as helper text instead of something that looks like a button.
+- **Changed:** ↶ brings the last card back (as many as you like, also from the review round) and removes that answer from 記録 and the review dates, also after syncing: undone answers are listed in the study log (`undone`). Backspace does the same. タップでめくる is now small quiet text at the bottom of the card, on the front only. New test `undotest.py`.
+
+---
+
 ## 2026-12-27 · Keyboard controls
 - **Idea:** On a computer, stopping the meaning card's countdown needed the mouse.
 - **Asked for:** Space and Enter as a click.

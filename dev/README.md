@@ -40,6 +40,7 @@ Restart the server after editing templates (they are cached).
 | `speedtest.py` | Tabs open from the phone's copy in under 0.6 s while the server takes 2.5 s per request, and swiping between tabs. Needs `python dev/scripts/serve_slow.py 5074 owner@example.com` (slow while `/tmp/tango-slow` exists; the test creates it) |
 | `englishtest.py` | 英語 mode: 4 different meanings, the right one among them, right and wrong answers, fair choices for up to 250 words from each list. Needs `serve.py` |
 | `fliptest.py` | カード mode: the first tap flips every card, right after a swipe or with a sliding finger; a short drag springs back. Needs `serve.py` |
+| `undotest.py` | ↶ back to the last card: the lesson is exactly as before, across the review round, and the answer stays gone after a sync. Needs `serve.py` and `serve_acct.py 5071` |
 | `keytest.py` | A lesson with only the keyboard: Space and Enter, arrows, number keys, typing still works. Needs `serve.py` |
 | `navtest.py` | Straight-line navigation: back goes one step, Home from every step, no scrolling (JA/EN, 852 and 667) |
 | `srstest.py` | 今日の分 (spaced repetition): boxes and due dates from a seeded study log, kanji groups for new words, new words a day setting, the today tab and its start button, the 今日 N枚 badge on Home, ✦ 新しい tag. Needs `python dev/scripts/serve.py`. The other study tests tap the 自由に練習 tab first |

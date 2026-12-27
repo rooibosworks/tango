@@ -52,10 +52,12 @@
     }
 
     // answers: [timestamp, deck, word, ok (1/0), mode]
+    // Returns the answer's name ("time|deck|word"), for undoAnswer.
     function recordAnswer(deck, item, ok, mode) {
-        if (!item || !item.word) return;
+        if (!item || !item.word) return null;
         const log = read();
-        log.answers.push([Date.now(), deck, item.word, ok ? 1 : 0, mode || "reading"]);
+        const time = Date.now();
+        log.answers.push([time, deck, item.word, ok ? 1 : 0, mode || "reading"]);
         if (!ok) {
             // Keep a copy of missed cards so the 苦手 deck can be studied on its own.
             log.items[itemKey(deck, item.word)] = {
@@ -67,6 +69,17 @@
                 deck
             };
         }
+        write(log);
+        return `${time}|${deck}|${item.word}`;
+    }
+
+    // Take one answer back. Its name goes in "undone", so syncing with the account (which
+    // keeps every answer from every device) doesn't bring it back: see mergeLogs in accounts.js.
+    function undoAnswer(name) {
+        if (!name) return;
+        const log = read();
+        log.answers = log.answers.filter(row => `${row[0]}|${row[1]}|${row[2]}` !== name);
+        log.undone = [...(log.undone || []), name].slice(-500);
         write(log);
     }
 
@@ -387,7 +400,7 @@
     }
 
     window.TangoLog = {
-        recordAnswer,
+        recordAnswer, undoAnswer,
         amendLastAnswer,
         moveItem,
         restoreItem,

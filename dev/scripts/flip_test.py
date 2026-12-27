@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg.screenshot(path="/tmp/preview/flip-front.png")
     pg.tap("#word"); pg.wait_for_timeout(500)
     ok("flip: reading shown after tap", pg.is_visible("#reading") or pg.is_visible("#meaning"))
-    ok("flip: hint changes", "覚えた" in pg.inner_text("#flip-hint"))
+    ok("flip: hint is only on the front", not pg.is_visible("#flip-hint"))
     pg.screenshot(path="/tmp/preview/flip-back.png")
     before=pg.inner_text("#progress-label") if pg.query_selector("#progress-label") else ""
     pg.tap("#remembered-button"); pg.wait_for_timeout(500)

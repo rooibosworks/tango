@@ -1228,17 +1228,16 @@
         .random-start-text span { color: var(--ink-muted); font-size: 12px; line-height: 16px; }
 
         /* カード mode: no typing, just tap to turn the card and swipe */
-        .flip-hint {
-            margin: var(--space-3) auto 0;
-            padding: 6px 14px;
-            width: fit-content;
-            border-radius: var(--radius-pill);
-            background: var(--sakura-soft);
-            color: var(--sakura-ink);
-            font-size: 13px;
-            font-weight: 600;
-            text-align: center;
-        }
+        /* A quiet hint at the bottom of the card, not a button. Computers name the keys below the card instead. */
+        .flip-hint { position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; color: var(--ink-muted); font-size: 13px; line-height: 18px; font-weight: 500; pointer-events: none; }
+        .card:has(.example-hint-panel:not(.hidden)) .flip-hint { display: none; }
+        @media (min-width: 721px) { .flip-hint { display: none; } }
+        /* ↶ between もう一回 and 覚えた: back to the last card. */
+        .undo-button { flex: 0 0 56px; min-width: 0; padding: 0; background: var(--surface); color: var(--sakura-ink); }
+        .undo-button:disabled { opacity: .4; cursor: default; }
+        .card.is-returning { animation: card-return .28s cubic-bezier(.2,.8,.2,1); }
+        @keyframes card-return { from { transform: translateX(var(--from, 70%)) rotate(4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .card.is-returning { animation: none; } }
         .card.is-flipping { animation: card-flip .32s ease; }
         .reading-flash {
             position: absolute;
@@ -1739,7 +1738,6 @@
             .random-start-icon { width: 34px; height: 30px; }
             .random-start-text strong { font-size: 15px; line-height: 20px; }
             .random-start-text span { font-size: 12px; line-height: 14px; }
-            body.in-session .flip-hint { margin-top: var(--space-2); }
             .line-grid { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
             .line-chip { flex: none; width: 72px; scroll-snap-align: start; }
             .line-styles { gap: 6px; margin-top: var(--space-2); }
@@ -2257,6 +2255,7 @@
                                 <div class="example-english" id="example-english"></div>
                             </div>
                         </div>
+                        <p class="flip-hint hidden" id="flip-hint" aria-hidden="true">{{ t("flip.front") }}</p>
                         <div class="card-extras" id="card-extras">
                     <div class="example-hint-controls" id="example-hint-controls">
                         <button type="button" class="tg-btn tg-btn-secondary ai-button" id="example-hint-button">
@@ -2300,7 +2299,6 @@
                     </div>
                 </div>
 
-                <p class="flip-hint hidden" id="flip-hint" aria-hidden="true"></p>
                 <div class="kana-answer" id="kana-answer">
                     <label class="kana-label" for="kana-input" id="kana-label">{{ t("field.label") }}</label>
                     <div class="kana-row">
@@ -2339,6 +2337,9 @@
                 <div class="button-row">
                     <button type="button" class="action-button missed-button" id="missed-button">
                         <svg class="tg-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg><span>{{ t("answer.again") }}</span>
+                    </button>
+                    <button type="button" class="action-button undo-button" id="undo-button" aria-label="{{ t("answer.undo") }}" title="{{ t("answer.undo") }}" disabled>
+                        <svg class="tg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
                     </button>
                     <button type="button" class="action-button remembered-button" id="remembered-button">
                         <span>{{ t("answer.remembered") }}</span><svg class="tg-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
@@ -3145,7 +3146,8 @@
             if (window.TangoSound) TangoSound.play(ok ? "correct" : "wrong");
             if (window.TangoHaptics) TangoHaptics.answer(ok);
             if (!window.TangoLog || !item) return;
-            TangoLog.recordAnswer(item.deck || activeDeckId, item, ok, cardMode);
+            const name = TangoLog.recordAnswer(item.deck || activeDeckId, item, ok, cardMode);
+            if (answerHistory.length) answerHistory[answerHistory.length - 1].answer = name;
             // A re-queued card answered right no longer needs the end-of-round review.
             if (ok && item.__repeat) {
                 missedThisRound = missedThisRound.filter(missed => missed.word !== item.word);
@@ -3920,6 +3922,7 @@
             deckChipDot.style.background = deckColors[chipDeck] || "var(--sakura)";
             repeatBadge.classList.toggle("hidden", !item.__repeat);
             newBadge.classList.toggle("hidden", !item.__new || Boolean(item.__repeat));
+            undoButton.disabled = answerHistory.length === 0;
             hideAnswer();
             renderPrompt(item);
             resetExampleHintForNewCard();
@@ -3977,6 +3980,44 @@
             flashcard.classList.add("is-flipping");
         }
 
+        // ----- Back to the last card (the ↶ button, or Backspace) -----
+        // What the lesson looked like before each answer, newest last.
+        let answerHistory = [];
+        const undoButton = document.getElementById("undo-button");
+
+        // Keep a copy of the lesson as it is now, just before an answer changes it.
+        function rememberState(ok) {
+            answerHistory.push({
+                ok, answer: null, currentIndex, currentRound, completedRounds,
+                currentDeck: [...currentDeck],
+                missedThisRound: [...missedThisRound],
+                missedFirstRound: [...missedFirstRound],
+                firstRoundRemembered: new Set(firstRoundRemembered),
+                correctedWords: new Set(correctedWords),
+                repeatCounts: new Map(repeatCounts)
+            });
+        }
+
+        // Take the last answer back: the card returns, and the answer leaves your 記録.
+        function undoLastAnswer() {
+            // Just answered, and the next card is still on its way: wait for it.
+            if (sessionFinished || !answerHistory.length || (typedResult && !answerShownAsFeedback)) return;
+            const last = answerHistory.pop();
+            ({ currentIndex, currentRound, completedRounds, currentDeck, missedThisRound, missedFirstRound,
+                firstRoundRemembered, correctedWords, repeatCounts } = last);
+            if (window.TangoLog) TangoLog.undoAnswer(last.answer);
+            document.querySelectorAll(".reading-flash").forEach(flash => flash.remove());
+            hideMissedStrip();
+            if (missedDialog.open) missedDialog.close();
+            renderCard();
+            // It slides back in from the side it left on.
+            flashcard.style.setProperty("--from", last.ok ? "70%" : "-70%");
+            flashcard.classList.remove("is-entering", "is-returning");
+            void flashcard.offsetWidth;
+            flashcard.classList.add("is-returning");
+        }
+        undoButton.addEventListener("click", undoLastAnswer);
+
         // Remember a missed card for the review round and the summary.
         function recordMissed(item) {
             if (currentRound === 1) {
@@ -4008,6 +4049,7 @@
             if (typedResult) return;
 
             missedYours = { item: null, html: "" };
+            rememberState(false);
             recordMissed(item);
             logAnswer(item, false);
             const gap = queueRepeat(item);
@@ -4294,6 +4336,7 @@
             if (inputDecides() && typedResult !== "correct") return;
 
             const item = currentDeck[currentIndex];
+            rememberState(true);
             logAnswer(item, true);
 
             const missedEarlier = missedFirstRound.some(missed => missed.word === item.word);
@@ -4955,6 +4998,7 @@
         function startSession(size, preset = null, forcedMode = null, isToday = false) {
             selectedLevelSize = size;
             todaySession = isToday;
+            answerHistory = [];
             sessionUsesBag = !preset;
             if (!preset) lastLineSession = null;
             currentDeck = preset ? [...preset] : getNextSessionWords(size);
@@ -5250,11 +5294,12 @@
         renderLevelChoice();
         document.getElementById("random-start").addEventListener("click", startRandomSession);
 
-        // ----- Keyboard: Space or Enter is a tap, ← → answer, ↑ ↓ swipe the meaning card away -----
+        // ----- Keyboard: Space or Enter is a tap, ← → answer, ↑ ↓ swipe the meaning card away, Backspace goes back -----
         // The meaning card: the first tap stops the countdown, the next one goes on.
         function missedCardKey(key, isTap) {
             if (key === "ArrowUp") leaveMissedCard(-1);
             else if (key === "ArrowDown") leaveMissedCard(1);
+            else if (key === "Backspace") undoLastAnswer();
             else if (isTap && missedDialog.classList.contains("is-paused")) leaveMissedCard(-1);
             else if (isTap) pauseMissedCard();
             else return false;
@@ -5268,6 +5313,7 @@
                 if (button) button.click();
             } else if (key === "ArrowLeft") markMissed();
             else if (key === "ArrowRight") markRemembered();
+            else if (key === "Backspace") undoLastAnswer();
             else if (isTap && answerShownAsFeedback) markRemembered();   // the answer is showing: next card
             else if (isTap) tapCard(flashcard);
             else return false;
@@ -5473,10 +5519,9 @@
         }
 
         const flipHint = document.getElementById("flip-hint");
-        // Show the "tap to flip" hint, or hide it.
+        // The "tap to flip" hint: only on the front of a カード card.
         function setFlipHint(state) {
-            flipHint.classList.toggle("hidden", !state);
-            flipHint.textContent = state === "back" ? t("flip.back") : t("flip.front");
+            flipHint.classList.toggle("hidden", state !== "front");
         }
 
         // Colour the typed answer and the check button.
@@ -5567,6 +5612,7 @@
         var missedYours = { item: null, html: "" };
         // A wrong answer: record it and show the answer card with what you typed.
         function missWithPopup(item, yours) {
+            rememberState(false);
             recordMissed(item);
             logAnswer(item, false);
             const gap = queueRepeat(item);

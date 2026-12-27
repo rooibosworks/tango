@@ -114,6 +114,9 @@
         const answers = new Map();
         for (const row of a.answers || []) answers.set(`${row[0]}|${row[1]}|${row[2]}`, row);
         for (const row of b.answers || []) answers.set(`${row[0]}|${row[1]}|${row[2]}`, row);
+        // Answers taken back on either device stay away.
+        const undone = [...new Set([...(a.undone || []), ...(b.undone || [])])].slice(-500);
+        undone.forEach(name => answers.delete(name));
         const sessions = new Map();
         for (const row of a.sessions || []) sessions.set(`${row[0]}|${row[1]}`, row);
         for (const row of b.sessions || []) sessions.set(`${row[0]}|${row[1]}`, row);
@@ -122,7 +125,8 @@
             answers: [...answers.values()].sort((x, y) => x[0] - y[0]).slice(-20000),
             sessions: [...sessions.values()].sort((x, y) => x[0] - y[0]).slice(-3000),
             items: Object.assign({}, a.items || {}, b.items || {}),
-            moves: mergeMoves(a.moves, b.moves)
+            moves: mergeMoves(a.moves, b.moves),
+            undone
         };
     }
 

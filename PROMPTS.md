@@ -260,3 +260,5 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Push → pushed the removal of the hills to main.
 - Keyboard controls such as Space as a click (needs the mouse to stop timers now); Space and Enter → built both as taps everywhere in a lesson, plus arrows and number keys; fixed arrows answering the card behind the meaning card; `keytest.py`; committed, asked before pushing.
 - A button to return to the previous card after marking it correct by accident → mockups A (between the answer buttons), B (pops up after answering), C (top bar) in `dev/mockups/undo/`; suggested A. Not built; waiting for a pick.
+- A for the previous-card button, but タップでめくる as helper text in a recommended place, not a button → built ↶ (and Backspace), the hint is quiet text inside the card; `undotest.py`; not pushed yet.
+- Picking the English meaning should be part of カード, not a separate mode → mockups in `dev/mockups/card-english/` (A always 4 meanings, B prove it after 覚えた); suggested B; 英語 as its own mode goes away either way. Waiting for a pick.
