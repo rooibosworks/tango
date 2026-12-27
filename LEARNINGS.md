@@ -103,6 +103,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ## 5. App and design
 
+- **Let the sound player rest.** *A web page's AudioContext keeps the speaker awake until you suspend it, even in silence. Suspend it a moment after the last sound; otherwise the computer can't sleep and the system's sound service may keep growing (Tango on a Mac, 2026-12-27).*
 - **The iPhone tick trick (flipping a hidden switch) steals the keyboard's focus in Safari.** *Blur the switch right after; giving the focus back to the page itself does nothing. Test without `navigator.vibrate`: Chrome has it and hides the problem (Tango, 2026-12-27).*
 - **Undo and sync: deleting isn't enough.** *When a sync keeps everything from every device, a deleted entry comes back from the server. Keep a short list of what was undone and drop those while merging (Tango's study log, 2026-12-27).*
 - **Global Space/Enter keys: make a mouse-clicked button drop the focus first.** *Otherwise the next Space presses that button again. Do it before the button's own work (capture phase): a dialog gives focus back to the button when it closes (Tango, 2026-12-27).*

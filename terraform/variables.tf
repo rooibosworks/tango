@@ -89,5 +89,5 @@ variable "container_cpus" {
 variable "container_memory" {
   description = "How much memory the container may use."
   type        = string
-  default     = "1GiB"
+  default     = "512MiB"
 }

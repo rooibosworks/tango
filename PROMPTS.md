@@ -271,3 +271,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - C, in Japanese but following the language file, tip not saved → built it (mascot offer, AI tip in the device language, H on a keyboard); `tiptest.py`.
 - Push when all is done, don't ask → pushed the memory tip after a clean test run.
 - Can my container be checked for how much RAM it uses (iMac connected) → measured, changed nothing: Tango about 90 MB (320 MB with cache) of 1 GB; found macOS's sound service at 21 GB on the iMac and explained how to clear it.
+- Lower Tango's limit to 512 MB now; double-check the memory leak, I don't think it's true → limit lowered live and in Terraform; the growth is real (measured again), and Tango was keeping the speaker awake: fixed in `sound.js`, `soundtest.py`; asked before pushing.

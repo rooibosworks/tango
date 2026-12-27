@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · The speaker rests between sounds
+- **Idea:** The iMac's sound service had grown to 21 GB.
+- **Asked for:** double-check that it's real; lower Tango's memory limit to 512 MB.
+- **Changed:** Tango woke the speaker on the first tap and kept it awake for as long as it was open. It now rests 1.5 seconds after the last sound. The container's limit is 512 MB, on the iMac and in Terraform. New test `soundtest.py`.
+
+---
+
 ## 2026-12-27 · A trick to remember a word
 - **Idea:** Some words just won't stick.
 - **Asked for:** a button on the mistake card for an AI-made way to remember the word, only on a word you got wrong; the mascot version (C); in the device's language; not saved.

@@ -4,6 +4,8 @@
     "use strict";
     let ctx = null;
     let master = null;
+    let restTimer = null;
+    const REST_AFTER_MS = 1500;   // longer than the longest sound
 
     // The phone's sound player, made the first time a sound plays.
     function audio() {
@@ -14,7 +16,11 @@
             master = ctx.createGain();
             master.connect(ctx.destination);
         }
-        if (ctx.state === "suspended") ctx.resume();
+        if (ctx.state !== "running") ctx.resume();
+        // Let the speaker rest again soon. Left awake, it keeps the computer from sleeping, and
+        // on the owner's iMac the Mac's sound service grew to 21 GB (2026-12-27).
+        clearTimeout(restTimer);
+        restTimer = setTimeout(() => ctx.suspend(), REST_AFTER_MS);
         return ctx;
     }
 

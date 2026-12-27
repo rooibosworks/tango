@@ -110,7 +110,7 @@ What turning FileVault off means: the T2 chip still encrypts the disk, but it un
 
 **Incus** (provider `lxc/incus`):
 - volume `tango-data` with daily snapshots, kept 7 days
-- container `tango` (Debian 13), set to start with Incus, 1 CPU and 1 GB memory
+- container `tango` (Debian 13), set to start with Incus, 1 CPU and 512 MB memory
 - its setup: Terraform copies the files in `terraform/container/` in and runs `tango-setup.sh` (Python, git, cloudflared, Tango from GitHub, the services and timers in section 1); the settings files with secrets are readable only by root
 
 **Cloudflare** (provider `cloudflare/cloudflare`):
