@@ -41,7 +41,7 @@ All are in `CLAUDE.md`. The ones that bit before:
 - Every push: a `CHANGELOG.md` entry (Idea / Asked for / Changed); restore `tangoapp/__pycache__/` and `tangoapp/visits.json` first.
 - `bicep/main.bicep`, `bicep/blob.bicep`, `bicep/README.md` (and `bicep/serviceplan.bicep`) are CRLF.
 - No scrolling on phones (393×852, larger text) except 記録 and the deck page's list. No text under 12px. Colour names from `tango.css` only.
-- All interface text in `tangoapp/i18n/ja.json` + `en.json`. AI hints, deck content and station names stay Japanese.
+- All interface text in `tangoapp/i18n/ja.json` + `en.json`. AI hints, deck content and station names stay Japanese; the memory tip (覚え方) follows the device language.
 - Restart the Flask server after editing templates when testing (templates are cached).
 - **Simple code first** (owner, 2026-12-14): written for a beginner programmer. Plain and readable beats clever or fast; every function gets a one-line comment saying what it is for.
 - **App feel standard:** `APP-FEEL.md` (owner signed it off 2026-12-12). New pages: follow its checklist.
@@ -94,7 +94,7 @@ All are in `CLAUDE.md`. The ones that bit before:
 
 - **Azure MCP server** works for read-only checks (metrics, deploys, settings). Pass `tenant: b021614f-bc20-4b53-b919-2a753834fa6f` on every call, or it signs in to the wrong tenant. It can't read process-level diagnostics or change the plan size.
 - **Design system:** the "Tango design system" page in the owner's Claude artifacts (tokens, patterns, components). Update it for anything visual. Claude Code can reach it with the artifacts tools (see Current state).
-- **Design system backup:** an exact copy of the artifact's own files (README, `patterns.md`, `tokens.json`, components) is in `dev/design-system/current/`, taken 2026-12-27 from version `1798360174-9cf6`. Read it for how Tango should look, even without the artifact. Refresh it whenever the artifact changes.
+- **Design system backup:** an exact copy of the artifact's own files (README, `patterns.md`, `tokens.json`, components) is in `dev/design-system/current/`, taken 2026-12-27 from version `1798362358-8f45`. Read it for how Tango should look, even without the artifact. Refresh it whenever the artifact changes.
 - **Tests:** in `dev/scripts/` (see `dev/README.md`). `spatest.py` covers the one-page navigation; `speedtest.py` (with `serve_slow.py`) checks tabs stay instant on a slow server and tests the tab swipe. Start a test server with `python dev/scripts/serve.py` (port 5055, no accounts) or `python dev/scripts/serve_acct.py 5071 owner@example.com` (accounts). The Playwright suites still have the old workspace's Chrome path and `/tmp/preview/` screenshot folder; adjust before running.
 - **Skill:** `app-build-learnings` (Tango's lessons for new apps) is in `dev/skills/app-build-learnings/SKILL.md`. To use it in Claude Code everywhere, copy that folder to `~/.claude/skills/`.
 

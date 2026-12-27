@@ -13,7 +13,7 @@ Built from the current app (`komorebidev/tango`, `tangoapp/templates/index.html`
 
 ## Voice
 
-Tango's interface comes in **Japanese and English** and follows the phone's language: Japanese phones get Japanese, everything else gets English. Every label lives in the app's language files (`tangoapp/i18n/ja.json` and `en.json`, same keys), never written into a page. Study content stays Japanese in both: words, readings, AI hints and explanations, and station names. The English UI shows line names as “Ginza Line”, or just “Ginza” on the small chips.
+Tango's interface comes in **Japanese and English** and follows the phone's language: Japanese phones get Japanese, everything else gets English. Every label lives in the app's language files (`tangoapp/i18n/ja.json` and `en.json`, same keys), never written into a page. Study content stays Japanese in both: words, readings, AI hints and explanations, and station names. The memory tip (覚え方) is the one AI text that follows the phone's language. The English UI shows line names as “Ginza Line”, or just “Ginza” on the small chips.
 
 Japanese copy is short, in plain polite form. Buttons are verbs or short noun phrases with no 。: 学習を始める, 英訳を見る, 再試行. Helper text is one sentence. English appears only as glosses and translations, in ink-muted under the Japanese.
 

@@ -15,6 +15,8 @@ AI help.
 - **Four modes:** 読み (type the reading), 意味から (English → reading), 漢字 (pick
   the kanji) and カード (flip and swipe; after 覚えた you prove it by picking the
   English meaning).
+- **Memory tips:** when you miss a word, your mascot offers an AI trick to
+  remember it, in your phone's language.
 - **Back:** ↶ takes back an answer you gave by accident. Or 自由に練習 with your own mode and size.
 - **Keyboard:** Space or Enter taps, ← again, → got it, 1–4 pick an answer.
 - **Missed words** come back a few cards later, and collect in a 苦手 deck.

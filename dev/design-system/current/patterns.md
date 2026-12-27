@@ -62,6 +62,10 @@ Opens after もう一回. It shows the word, reading and meaning, with a countdo
 
 カード has three buttons: もう一回 (`surface`), a 56px round ↶ in `sakura-ink` (前のカードに戻す; 40% opacity when there's nothing to take back) and 覚えた (`ok`). The other modes show わからない and ↶. The card slides back in from the side it left on (280ms). タップでめくる is helper text, never a button: 13px `ink-muted`, centred at the bottom inside the card, on the front only; on wide screens the line under the buttons names the keys instead.
 
+## Memory tip (覚え方)
+
+Only on the mistake card. The mascot (60px, encouraging face) sits left of a `sakura-soft` button with a 20px radius and a 3px `--edge` lip: 覚えにくい？ コツを教えるよ / Hard one? I can help! While the AI works it reads コツを考えています… and is disabled; if it fails, the button offers another try. The tip replaces the example sentence: a `sakura-soft` box (22px radius) with the title in `sakura-ink`, up to four `surface` tiles (kanji 24px, meaning 12px) and a 15px story. Tapping stops the countdown. Mascot off: only the button.
+
 ## Reading flash
 
 After a correct answer, the part the card didn't show flashes briefly in `ok-ink` over the next card: the kanji and reading (22px M PLUS Rounded 1c 700, wide tracking) after 意味から or a カード swipe without flipping, or the English meaning (18px M PLUS Rounded 1c) after 読み or 漢字. A small `caption` line above names the word. It never blocks input.

@@ -20,7 +20,7 @@ House rules from the owner. Follow them on every request.
 - **Simple code first:** the reader is a beginner programmer. Pick the plain, readable way over the clever or faster one, every time. Every function and important block gets a one-line comment above it saying what it is for, in plain words.
 - **App feel:** keep the standard in `APP-FEEL.md` (instant taps, tabs in 0.1–0.3 s, animations that show direction, app-like gestures). Check every new page or feature against its checklist.
 - **Don't add properties to `stations.json`.**
-- **Interface text goes in both language files.** Never write text directly into a page or script: add a key to `tangoapp/i18n/ja.json` and `tangoapp/i18n/en.json`, then use `{{ t("key") }}` (templates), `t("key")` (scripts) or `t("key")` from `i18n` (Python). English plurals use `"1 word|{n} words"`. Japanese phones get Japanese; everything else gets English. AI hints and explanations, deck content and station names stay Japanese. Check that both languages fit without scrolling.
+- **Interface text goes in both language files.** Never write text directly into a page or script: add a key to `tangoapp/i18n/ja.json` and `tangoapp/i18n/en.json`, then use `{{ t("key") }}` (templates), `t("key")` (scripts) or `t("key")` from `i18n` (Python). English plurals use `"1 word|{n} words"`. Japanese phones get Japanese; everything else gets English. AI hints and explanations, deck content and station names stay Japanese. The memory tip on the mistake card (覚え方) is the exception: it follows the device language. Check that both languages fit without scrolling.
 
 ## Moving between tools
 

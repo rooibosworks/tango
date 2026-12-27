@@ -1,5 +1,6 @@
 """The answer card after a miss can be swiped away right away, without tapping first (2026-12-13).
 Needs `python dev/scripts/serve.py` (port 5055). Usage: python dev/scripts/missedswipe.py"""
+import sys
 from playwright.sync_api import sync_playwright
 import os
 BASE = "http://127.0.0.1:5055"
@@ -29,6 +30,7 @@ with sync_playwright() as p:
     def center():
         return pg.evaluate("(() => {const r = missedDialog.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]})()")
     for mode, miss in (("flip", None), ("reading", "#missed-button")):
+        if len(sys.argv) > 1 and mode not in sys.argv[1:]: continue   # e.g. `missedswipe.py flip`: only that part
         start(mode)
         if miss: pg.tap(miss)
         else:

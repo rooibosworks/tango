@@ -68,6 +68,18 @@ with mock.patch.object(tango, "run_ai", return_value=ai_says({"example": "パン
     job = wait_job(client.post("/api/vocabulary/hint/start", json={"word": "食べる", "reading": "たべる", "meaning": "eat", "mask": True}).get_json()["status_url"])
 check(job["result"]["masked"] == "パンを＿＿。", f"hint with mask: conjugated word blanked ({job['result'].get('masked')})")
 
+# --- the memory tip on the mistake card
+tip = {"parts": [{"text": "子", "meaning": "child"}, {"text": "犬", "meaning": "dog"}, {"text": "孫", "meaning": "grandchild"}, "junk"], "story": "A child, then a grandchild, and on it goes."}
+for header, language in (("ja-JP", "Japanese"), ("en-US", "English"), ("fr-FR", "English")):
+    with mock.patch.object(tango, "run_ai", return_value=ai_says(tip)) as ai:
+        job = wait_job(client.post("/api/vocabulary/memory-tip/start", json={"word": "子孫", "reading": "しそん", "meaning": "descendants"}, headers={"Accept-Language": header}).get_json()["status_url"])
+    check(f"simple, friendly {language}" in ai.call_args[0][0][0]["content"], f"memory tip: {header} asks for {language}")
+check([part["text"] for part in job["result"]["parts"]] == ["子", "孫"] and job["result"]["story"] == tip["story"], "memory tip: only parts that are in the word")
+with mock.patch.object(tango, "run_ai", return_value=ai_says({"parts": None, "story": ""})):
+    job = wait_job(client.post("/api/vocabulary/memory-tip/start", json={"word": "子孫"}).get_json()["status_url"])
+check(job["status"] == "failed", "memory tip: no story means it failed")
+check(client.post("/api/vocabulary/memory-tip/start", json={}).status_code == 400, "memory tip: a word is required")
+
 with mock.patch.object(tango, "run_ai", return_value=ai_says({"example": "水を飲む。", "translation": "Drink water."})):
     r = client.post("/api/vocabulary/enrich-example", json={"word": "飲む", "reading": "のむ", "meaning": "drink"})
 check(r.status_code == 200 and r.get_json()["example"] == "水を飲む。", "deck page example (waits for the answer)")

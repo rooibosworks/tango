@@ -3,6 +3,7 @@
 The strings live in i18n/en.json and i18n/ja.json (same keys). Pages use {{ t("key") }}, scripts use
 window.t("key"), and both read the same files. Any language other than Japanese gets English.
 AI hints and explanations are not interface text: they stay in Japanese for everyone.
+The one exception is the memory tip on the mistake card (覚え方), which follows the device language.
 """
 import json
 from pathlib import Path

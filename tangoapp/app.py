@@ -634,6 +634,42 @@ def make_example(word, reading, meaning, on_response=None, hint=False, mask=Fals
     return result
 
 
+def make_memory_tip(word, reading, meaning, lang, on_response=None):
+    """Ask the AI for a way to remember a word: its parts, and a short picture or story.
+
+    lang: "ja" or "en", the language of the page (the tip follows it)."""
+    language = "simple, friendly Japanese (at most 70 characters)" if lang == "ja" else "simple, friendly English (at most 35 words)"
+    messages = [
+        {"role": "system", "content": (
+            "You help an English-speaking learner remember a Japanese word they keep getting wrong. "
+            f"Write story in {language}: one vivid picture or tiny story that links the parts of the word "
+            "to its meaning, and to its reading when that comes naturally. "
+            "Also return parts: the kanji of the word in order (at most 4), each with text (exactly as in the word) "
+            f"and meaning (one to three words in {'Japanese' if lang == 'ja' else 'English'}). "
+            "Use an empty list for words without kanji, and link the sound of the word instead. "
+            "The meanings of the parts must be real. Never present an invented story as the word's true origin. "
+            "Return exactly one JSON object with parts and story. No Markdown or additional text."
+        )},
+        {"role": "user", "content": f"Word: {word}\nReading: {reading}\nMeaning: {meaning}\nHow can I remember it?"},
+    ]
+    ai_result = run_ai(messages)
+    if on_response:
+        on_response()
+    entry, _ = extract_ai_json(ai_result)
+    story = str(entry.get("story", "")).strip()
+    if not story:
+        raise ValueError("The AI response did not include a story.")
+    # Keep only parts that really are in the word and have a meaning.
+    parts = []
+    for part in entry.get("parts") or []:
+        if not isinstance(part, dict):
+            continue
+        text, part_meaning = str(part.get("text", "")).strip(), str(part.get("meaning", "")).strip()
+        if text and part_meaning and text in word:
+            parts.append({"text": text, "meaning": part_meaning})
+    return {"parts": parts[:4], "story": story}
+
+
 def blank_out_word(masked, example, word):
     """The example with the word replaced by ＿＿. Uses the AI's version when it
     did it right; otherwise does it here. Returns "" if the word can't be found."""
@@ -665,6 +701,8 @@ def run_card_job(job_id, operation, data):
         elif operation == "hint-example":
             result = make_example(data["word"], data["reading"], data["meaning"], ai_answered,
                                   hint=True, mask=data["mask"])
+        elif operation == "memory-tip":
+            result = make_memory_tip(data["word"], data["reading"], data["meaning"], data["lang"], ai_answered)
         else:
             raise ValueError("Unsupported AI operation.")
         finish_job(job_id, result=result)
@@ -737,6 +775,17 @@ def start_vocabulary_hint():
         return jsonify({"error": "A word is required."}), 400
     data["mask"] = bool(raw.get("mask"))
     job_id = start_job(run_card_job, "hint-example", data)
+    return jsonify({"job_id": job_id, "status_url": f"/api/vocabulary/ai-jobs/{job_id}"}), 202
+
+
+@app.route("/api/vocabulary/memory-tip/start", methods=["POST"])
+def start_memory_tip():
+    """A way to remember a word, when the learner asks for one on the mistake card."""
+    data = word_fields(request.get_json(silent=True) or {})
+    if not data["word"]:
+        return jsonify({"error": "A word is required."}), 400
+    data["lang"] = current_lang()
+    job_id = start_job(run_card_job, "memory-tip", data)
     return jsonify({"job_id": job_id, "status_url": f"/api/vocabulary/ai-jobs/{job_id}"}), 202
 
 

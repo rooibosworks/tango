@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · A trick to remember a word
+- **Idea:** Some words just won't stick.
+- **Asked for:** a button on the mistake card for an AI-made way to remember the word, only on a word you got wrong; the mascot version (C); in the device's language; not saved.
+- **Changed:** the mascot asks 覚えにくい？ on the mistake card. A tap (or H) stops the countdown and the AI's tip takes the place of the example: the word's kanji with their meanings, and a short picture or story. Japanese phones get it in Japanese, everything else in English. With the mascot off, only the button shows. New address `/api/vocabulary/memory-tip/start`; new test `tiptest.py`.
+
+---
+
 ## 2026-12-27 · The arrow keys keep working in Safari
 - **Idea:** After proving a card's meaning, ← and → did nothing until you clicked the page.
 - **Asked for:** find it, fix it, push it.
