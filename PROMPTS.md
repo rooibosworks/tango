@@ -288,3 +288,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Fix the screen lock script and push → fixed and pushed in incusapp-deploy; this log pushed along.
 - Can I keep prompting here instead of switching to the iMac chat? → explained: yes for code, docs and pushes; the iMac itself is only reachable from its own chat, or here when the Claude app on it shares a folder.
 - Is a git pull enough to update the login items, or do they call files in the repo? → explained: the screen lock runs its script from ~/incusapp-deploy, so a pull is enough; the Colima and Claude ones hold their settings themselves and only change when their script runs again.
+- Setup should be self contained, not relying on cloned repo files; plan it, as the standard for all repos → planned in incusapp-deploy's HANDOVER.md, Tango's scripts included; nothing built.
