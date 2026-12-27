@@ -103,6 +103,8 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ## 5. App and design
 
+- **An "ignore the next click" flag must be cleared on the next touch.** *After a swipe the browser often sends no click, so the flag stayed on and swallowed the next real tap (Tango's card flip, 2026-12-27). Also let a tap slide about 24px.*
+
 > **Design the way out of the database from the first day.** *(Tango, 2026-12-24.)* When the Azure subscription cancelled itself, the database couldn't be read and the deck export (which asked the server) failed too. The words were saved only because the Home Screen app happened to keep offline copies, and a Mac could read them with Safari's Web Inspector (`dev/PHONE-BACKUP.md`). For the next app:
 > - Keep each person's data on their own phone or device as well (Cache Storage or IndexedDB for a web app), not just a cache that might be cleared.
 > - Give them a **download of everything that works offline**, built from that local copy, not asked from the server.

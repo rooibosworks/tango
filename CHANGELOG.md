@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · The first tap flips the card
+- **Idea:** In カード mode the first tap on a card was often ignored.
+- **Asked for:** a fix for the finicky flip.
+- **Changed:** a swipe no longer swallows the next card's first tap, and a tap where the finger slides up to 24px still flips. New test: `dev/scripts/fliptest.py`.
+
+---
+
 ## 2026-12-25 · Mascot styles: ふわふわ by default
 - **Idea:** Softer, cozier mascots in a village-animal spirit (original designs).
 - **Asked for:** option B (round plush heads) as the default, and a setting to change the style.

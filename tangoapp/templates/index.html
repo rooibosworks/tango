@@ -5247,7 +5247,12 @@
             setTimeout(finish, 200);
         }
 
+        // A finger often slides a little while tapping: up to this many pixels still counts as a tap.
+        const TAP_SLIP = 24;
+
         flashcard.addEventListener("touchstart", event => {
+            // A new touch starts clean: a swipe on the last card must not swallow this tap.
+            suppressNextCardClick = false;
             if (event.touches.length !== 1 || event.target.closest("button")) {
                 return;
             }
@@ -5274,10 +5279,19 @@
                 return;
             }
             const deltaX = event.changedTouches[0].clientX - touchStartX;
+            const slip = Math.hypot(deltaX, event.changedTouches[0].clientY - touchStartY);
             touchStartX = null;
             touchStartY = null;
-            if (!dragging) return;
+            const wasDragging = dragging;
             dragging = false;
+            // A tap that slid a little: the browser may not call it a click, so flip here.
+            if (slip > 10 && slip <= TAP_SLIP) {
+                suppressNextCardClick = true;
+                if (wasDragging) setDrag(0);
+                tapCard(event.target);
+                return;
+            }
+            if (!wasDragging) return;
             suppressNextCardClick = true;
             if (Math.abs(deltaX) < SWIPE_THRESHOLD || (deltaX > 0 && inputDecides() && !answerShownAsFeedback)) {
                 settleCard();
@@ -5292,18 +5306,23 @@
         });
 
         flashcard.addEventListener("click", event => {
-            if (event.target.closest("button") || event.target.closest(".card-extras")) return;
             if (suppressNextCardClick) {
                 suppressNextCardClick = false;
                 return;
             }
+            tapCard(event.target);
+        });
+
+        // A tap on the card: flip it, or bring up the keyboard in the typing modes.
+        function tapCard(target) {
+            if (target.closest("button") || target.closest(".card-extras")) return;
             // Typing modes: no peeking (use わからない); a tap just brings up the keyboard.
             if (inputDecides() && !answerShownAsFeedback) {
                 if (!kanaInput.disabled && !kanaAnswer.classList.contains("hidden")) kanaInput.focus({ preventScroll: true });
                 return;
             }
             revealCurrentAnswer();
-        });
+        }
 
         flashcard.addEventListener("keydown", event => {
             if (event.target !== flashcard) return;
