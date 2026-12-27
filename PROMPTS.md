@@ -298,3 +298,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Make the card appear again; can the template be made at tiramochi? → yes; changed the draft's address, showed the form for tiramochi.
 - Made tiramochi/houserules-template; push to it → pushed the rules; incusapp-deploy's app template points there; Tango keeps its own rules.
 - Push, then the prompt for the iMac chat → pushed Tango and incusapp-deploy; gave the one-line prompts for Job 1 and Job 2.
+- I don't see Devices in claude.ai in the browser after the restart → the iMac signed in again by itself with ~/claude (23:29), Tango answers; gave the direct link: the browser shows computers in the environment menu, not under Devices.
