@@ -247,3 +247,7 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Push once all the other work is finished → pushed Tango to main; incusapp-deploy pushed after the owner made the repo.
 - Update the mascots: alternate designs, Animal Crossing style, show me first → drew two original options in that cozy spirit (not copying the game's characters or look): A 村のなかま (whole body, little clothes) and B ふわふわ (round heads, no outlines), all six animals, four expressions, and in the Home ring; `dev/mockups/mascots/options.html` + `options.png`. Nothing built yet; waiting for a pick.
 - B as the default, and a setting to change the mascot style; push when done → built ふわふわ (default), 村のなかま and クラシック in mascot.js, a スタイル row on the マスコット page (saved with the settings, synced), preview made smaller so the page fits; tested JA/EN (default, switching, saved, Home/設定/記録 use it, all seasons, no scrolling) and the old mascot and navigation tests; design system and backup updated; pushed.
+
+## 2026-12-27
+
+- Planning: can the container's RAM or Colima's be reduced, to host WordPress sites on the iMac too? → explained: Tango's container limit is 1 GiB (a ceiling, not a reservation; it uses about 100–200 MB), the Colima VM has 2 GB; suggested a memory plan for WordPress (VM 4 GB, Tango 512 MiB, one shared MariaDB). Nothing changed.
