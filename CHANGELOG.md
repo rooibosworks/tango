@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · The arrow keys keep working in Safari
+- **Idea:** After proving a card's meaning, ← and → did nothing until you clicked the page.
+- **Asked for:** find it, fix it, push it.
+- **Changed:** the hidden switch that makes an iPhone tick kept the keyboard in Safari, so Tango thought you were typing. It now lets go straight away, and computers without a touch screen skip it. `keytest.py` checks this with a browser that behaves like Safari.
+
+---
+
 ## 2026-12-27 · No line under Tango
 - **Idea:** The small line under the Tango heading wasn't needed.
 - **Asked for:** remove it.

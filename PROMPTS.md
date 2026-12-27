@@ -266,3 +266,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - ← and → act on the screen below while the mistake card is open; push the fix → already fixed with the keyboard controls but not pushed; added checks for both keys while counting and stopped (`keytest.py`); pushed with the rest.
 - Remove the 練習アプリ subtext under the Tango heading → removed (復習アプリ) from Home in both languages, and put ⚙ back on the top row on computers; committed, asked before pushing.
 - Push → pushed the removed line and the ⚙ fix to main.
+- After proving the English meaning, ← → don't work until I click; investigate, fix and push → the hidden iPhone-tick switch kept the keyboard in Safari; fixed in sound.js, test added, pushed.

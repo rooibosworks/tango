@@ -5337,7 +5337,7 @@
             if (event.repeat || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
             const isTap = event.key === " " || event.key === "Enter";
             // Typing in a field, or a button picked with the Tab key: leave the key to it.
-            if (event.target.closest("input, textarea, select, [contenteditable], #deck-stack")) return;
+            if (event.target.closest("input:not([type=checkbox]), textarea, select, [contenteditable], #deck-stack")) return;
             if (isTap && event.target.closest("button, a")) return;
 
             let used = false;

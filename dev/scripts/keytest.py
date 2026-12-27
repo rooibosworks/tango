@@ -54,6 +54,16 @@ with sync_playwright() as p:
     key("Enter"); key("Enter", 600); check(not is_open(), "読み: Enter stops, Enter goes on")
     check(pg.evaluate("document.activeElement.id") == "kana-input", "読み: you can type the next one straight away")
     pg.keyboard.type("た く"); check(pg.input_value("#kana-input") == "た く", "Space still types a space in a text field")
+    # Safari has no vibrate(): Tango flips a hidden switch instead, which must not keep the keyboard.
+    pg.add_init_script("Object.defineProperty(Navigator.prototype, 'vibrate', {value: undefined}); const real = matchMedia; window.matchMedia = q => q === '(any-pointer: coarse)' ? {matches: true} : real.call(window, q);")
+    start("flip", "Space")
+    for turn in range(3):
+        key("ArrowRight"); at = where()
+        n = pg.evaluate("[...document.querySelectorAll('.choice-button')].findIndex(b => b.dataset.word === currentDeck[currentIndex].word) + 1")
+        pg.click(f".choice-button:nth-child({n})") if turn == 1 else pg.keyboard.press(str(n))
+        pg.wait_for_timeout(850)
+        check(where() == at + 1 and pg.evaluate("document.activeElement.tagName") != "INPUT", f"like Safari: proved it, and nothing hidden holds the keyboard ({turn + 1})")
+    key("ArrowRight"); check(pg.is_visible("#choice-area"), "like Safari: → works on the next card without a click")
     check(not errors, f"no script errors {errors[:1]}")
     br.close()
 print("ALL PASS" if not fails else f"{len(fails)} FAILED")

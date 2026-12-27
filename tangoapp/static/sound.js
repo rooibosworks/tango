@@ -89,13 +89,19 @@
         // Never take the focus away from the answer field (that would close the keyboard).
         const active = document.activeElement;
         switchLabel.click();
-        if (active && active !== document.activeElement && active.focus) active.focus({ preventScroll: true });
+        if (active === document.activeElement) return;
+        // Let go of the switch first: when nothing had the focus, there is nothing to give it
+        // back to, and a hidden switch that keeps it swallows every key (Safari).
+        document.activeElement.blur();
+        if (active && active !== document.body) active.focus({ preventScroll: true });
     }
     // Vibrate: Android uses vibrate(); iPhone gets a tick.
     function buzz(pattern) {
         if (typeof navigator.vibrate === "function") {
             try { if (navigator.vibrate(pattern)) return; } catch (error) {}
         }
+        // Computers without a touch screen have nothing to tick.
+        if (!window.matchMedia("(any-pointer: coarse)").matches) return;
         const ticks = Array.isArray(pattern) ? Math.ceil(pattern.length / 2) : 1;
         for (let i = 0; i < ticks; i++) setTimeout(iosTick, i * 110);
     }
