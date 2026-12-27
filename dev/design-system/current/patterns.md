@@ -7,7 +7,7 @@ Parts of the live app (`tangoapp/static/tango.css` and the page templates) that 
 Since 2026-12-27, in `tangoapp/static/cozy.css` (loaded after each page's own styles). Original, in a cozy village spirit; Tango's own colours only.
 
 - **Puffy:** cards, sheets, buttons and the tab bar have a 3px soft edge (32% `sakura` in `line`) and a solid ledge of 3–6px below in the same colour. A pressed button sinks 2px into it. The main button is `brand-fill` with a darker ledge.
-- **Background:** faint dots in `sakura-soft`, and two hills fixed at the bottom, behind everything. The hills follow the season and match what falls on Home: spring `sakura-soft` and `ok`, summer greens, autumn `tint-changed` and `deck-peach`, winter snow (`surface`). Muted at night. With 季節の飾り off they stay green.
+- **Background:** faint dots in `sakura-soft`, behind everything. (Hills at the bottom were tried on 2026-12-27 and removed the same day: the owner didn't want them.)
 - **Stitches:** a 2px dashed line inside each deck and the study card.
 - **Name tag:** この単語、覚えてる？ is a `brand-fill` pill, tilted 3°, stuck on the bubble's top left corner.
 - **Round lettering** everywhere (M PLUS Rounded 1c).

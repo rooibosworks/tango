@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · No hills
+- **Idea:** The hills at the bottom of the screen weren't wanted.
+- **Asked for:** get rid of the hill.
+- **Changed:** removed them from every page (`cozy.css`), and the season marker in `nav.js` that only coloured them. The dots stay; petals, leaves and snow are as before.
+
+---
+
 ## 2026-12-27 · A cozy look, 英語 mode, swipe anywhere
 - **Idea:** Softer and cuter screens in a cozy village spirit; a way to show you remember the English meaning; a meaning card that's easy to swipe away.
 - **Asked for:** the full cozy version if it doesn't clash with the seasons; 英語 as pick-from-4; an up-and-down arrow at the bottom of the meaning card.

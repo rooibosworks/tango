@@ -1,4 +1,4 @@
-/* The cozy look (2026-12-27): puffy buttons and cards, round lettering, dots, hills and stitches.
+/* The cozy look (2026-12-27): puffy buttons and cards, round lettering, dots and stitches.
    Loaded after each page's own styles. Colours are Tango's own names from tango.css; take this
    file (and its <link> lines) away and Tango looks as it did before. */
 
@@ -9,44 +9,17 @@
     --puff-sm: 0 3px 0 var(--edge);
     --stitch: color-mix(in srgb, var(--on-brand-fill) 55%, transparent);
     --dot: color-mix(in srgb, var(--sakura-soft) 60%, var(--bg));
-    /* The hills at the bottom; nav.js sets data-season, so they match the falling petals or snow. */
-    --hill-back: var(--tint-added);
-    --hill-front: color-mix(in srgb, var(--ok) 75%, var(--bg));
-}
-:root[data-season="spring"] { --hill-back: var(--sakura-soft); }
-:root[data-season="autumn"] { --hill-back: var(--tint-changed); --hill-front: color-mix(in srgb, var(--deck-peach) 70%, var(--bg)); }
-:root[data-season="winter"] { --hill-back: var(--sakura-soft); --hill-front: var(--surface); }
-
-@media (prefers-color-scheme: dark) {
-    /* Night hills: dark enough to sit quietly behind the buttons. */
-    :root { --hill-front: color-mix(in srgb, var(--ok) 22%, var(--bg)); }
-    :root[data-season="autumn"] { --hill-front: color-mix(in srgb, var(--deck-peach) 22%, var(--bg)); }
-    :root[data-season="winter"] { --hill-front: color-mix(in srgb, var(--ink) 16%, var(--bg)); }
 }
 
 /* Buttons use the round lettering too (browsers give them their own font otherwise). */
 button, input, select, textarea { font-family: inherit; }
 
-/* ---------- Background: dots, and two hills that stay at the bottom of the screen ---------- */
+/* ---------- Background: dots ---------- */
 body {
     background-color: var(--bg);
     background-image: radial-gradient(var(--dot) 4px, transparent 4.5px), radial-gradient(var(--dot) 4px, transparent 4.5px);
     background-size: 52px 52px;
     background-position: 0 0, 26px 26px;
-}
-body::after {
-    content: "";
-    position: fixed;
-    z-index: -1;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 140px;
-    pointer-events: none;
-    background:
-        radial-gradient(ellipse 75% 90px at 82% 100%, var(--hill-front) 99%, transparent),
-        radial-gradient(ellipse 80% 70px at 12% 100%, var(--hill-front) 99%, transparent),
-        radial-gradient(ellipse 85% 132px at 22% 100%, var(--hill-back) 99%, transparent);
 }
 
 /* ---------- Cards and panels ---------- */
