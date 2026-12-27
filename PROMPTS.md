@@ -284,3 +284,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Push → pushed incusapp-deploy and Tango's notes.
 - A GitHub Action as a (partial) health check: ask Tango's health page on every push to main, fail if it doesn't come back in time, and startable by hand → added `.github/workflows/health-check.yml`; `/api/health` now says which commit is running, so an old version still answering doesn't count.
 - Push → pushed this and incusapp-deploy; watched the first health check run.
+- Check the repo for the latest progress (from the cloud chat) → read what the iMac chat pushed, checked that GitHub's first health check passed; nothing changed.
