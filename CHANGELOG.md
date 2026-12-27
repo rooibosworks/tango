@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · Keyboard controls
+- **Idea:** On a computer, stopping the meaning card's countdown needed the mouse.
+- **Asked for:** Space and Enter as a click.
+- **Changed:** Space or Enter flips the card, stops the countdown, then goes on; it also starts a lesson and the review after it. ← again, → got it, 1–4 pick an answer, ↑ ↓ send the meaning card away. On a computer the card names the keys. Fixed: ← and → used to answer the card hidden behind the meaning card. New test `keytest.py`.
+
+---
+
 ## 2026-12-27 · No hills
 - **Idea:** The hills at the bottom of the screen weren't wanted.
 - **Asked for:** get rid of the hill.

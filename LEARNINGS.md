@@ -103,6 +103,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ## 5. App and design
 
+- **Global Space/Enter keys: make a mouse-clicked button drop the focus first.** *Otherwise the next Space presses that button again. Do it before the button's own work (capture phase): a dialog gives focus back to the button when it closes (Tango, 2026-12-27).*
 - **An "ignore the next click" flag must be cleared on the next touch.** *After a swipe the browser often sends no click, so the flag stayed on and swallowed the next real tap (Tango's card flip, 2026-12-27). Also let a tap slide about 24px.*
 
 > **Design the way out of the database from the first day.** *(Tango, 2026-12-24.)* When the Azure subscription cancelled itself, the database couldn't be read and the deck export (which asked the server) failed too. The words were saved only because the Home Screen app happened to keep offline copies, and a Mac could read them with Safari's Web Inspector (`dev/PHONE-BACKUP.md`). For the next app:

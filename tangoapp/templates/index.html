@@ -2387,9 +2387,9 @@
             <div class="missed-dialog-foot">
                 <p class="missed-countdown" aria-hidden="true">
                     <svg class="missed-ring" viewBox="0 0 26 26"><circle class="missed-ring-track" cx="13" cy="13" r="10"/><circle class="missed-ring-bar" cx="13" cy="13" r="10"/><text x="13" y="17" text-anchor="middle" id="missed-count">4</text></svg>
-                    {{ t("missed.tapToStop") }}
+                    <span id="missed-stop-text">{{ t("missed.tapToStop") }}</span>
                 </p>
-                <p class="missed-swipe-hint" aria-hidden="true">{{ t("missed.swipeHint") }}<svg class="missed-updown" viewBox="0 0 24 24"><path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5"/></svg></p>
+                <p class="missed-swipe-hint" aria-hidden="true"><span id="missed-go-text">{{ t("missed.swipeHint") }}</span><svg class="missed-updown" viewBox="0 0 24 24"><path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5"/></svg></p>
                 <!-- Screen readers / keyboard: a real button to move on (visually hidden in the auto card). -->
                 <button type="button" class="tg-btn tg-btn-primary missed-dialog-close" id="missed-dialog-close">{{ t("missed.close") }}</button>
             </div>
@@ -4110,6 +4110,12 @@
             }, 1000);
         }
 
+        // On a computer the meaning card names the keys instead of tapping and swiping.
+        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+            document.getElementById("missed-stop-text").textContent = t("missed.keyStop");
+            document.getElementById("missed-go-text").textContent = t("missed.keyGo");
+        }
+
         // Stop the answer card's countdown (on a touch) so it stays until swiped away.
         function pauseMissedCard() {
             if (!missedDialog.classList.contains("is-auto") || missedDialog.classList.contains("is-paused")) return;
@@ -5244,41 +5250,59 @@
         renderLevelChoice();
         document.getElementById("random-start").addEventListener("click", startRandomSession);
 
+        // ----- Keyboard: Space or Enter is a tap, ← → answer, ↑ ↓ swipe the meaning card away -----
+        // The meaning card: the first tap stops the countdown, the next one goes on.
+        function missedCardKey(key, isTap) {
+            if (key === "ArrowUp") leaveMissedCard(-1);
+            else if (key === "ArrowDown") leaveMissedCard(1);
+            else if (isTap && missedDialog.classList.contains("is-paused")) leaveMissedCard(-1);
+            else if (isTap) pauseMissedCard();
+            else return false;
+            return true;
+        }
+
+        // A lesson card: tap to flip or type, 1–4 pick an answer, ← again, → got it.
+        function lessonKey(key, isTap) {
+            if (isChoiceMode() && /^[1-4]$/.test(key)) {
+                const button = choiceGrid.querySelectorAll(".choice-button")[Number(key) - 1];
+                if (button) button.click();
+            } else if (key === "ArrowLeft") markMissed();
+            else if (key === "ArrowRight") markRemembered();
+            else if (isTap && answerShownAsFeedback) markRemembered();   // the answer is showing: next card
+            else if (isTap) tapCard(flashcard);
+            else return false;
+            return true;
+        }
+
+        // Press the first of these buttons that is on screen.
+        function pressFirst(ids) {
+            const button = ids.map(id => document.getElementById(id)).find(item => item && item.offsetParent && !item.disabled);
+            if (button) button.click();
+            return Boolean(button);
+        }
+
         document.addEventListener("keydown", event => {
-            if (
-                event.target instanceof HTMLInputElement ||
-                event.target instanceof HTMLTextAreaElement ||
-                event.target instanceof HTMLSelectElement ||
-                event.target.isContentEditable ||
-                event.target.closest("#deck-stack")
-            ) {
-                return;
-            }
+            if (event.repeat || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+            const isTap = event.key === " " || event.key === "Enter";
+            // Typing in a field, or a button picked with the Tab key: leave the key to it.
+            if (event.target.closest("input, textarea, select, [contenteditable], #deck-stack")) return;
+            if (isTap && event.target.closest("button, a")) return;
 
-            if (
-                sessionFinished ||
-                studySection.classList.contains("hidden")
-            ) {
-                return;
-            }
-
-            if (isChoiceMode() && /^[1-4]$/.test(event.key)) {
-                const button = choiceGrid.querySelectorAll(".choice-button")[Number(event.key) - 1];
-                if (button) {
-                    event.preventDefault();
-                    button.click();
-                }
-                return;
-            }
-
-            if (event.key === "ArrowLeft") {
-                event.preventDefault();
-                markMissed();
-            } else if (event.key === "ArrowRight") {
-                event.preventDefault();
-                markRemembered();
-            }
+            let used = false;
+            if (missedDialog.open) used = missedDialog.classList.contains("is-auto") && missedCardKey(event.key, isTap);
+            else if (document.querySelector("dialog[open], .tg-sheet, .tg-dialog")) return;
+            else if (!modeReveal.classList.contains("hidden")) { used = isTap; if (isTap) modeReveal.click(); }
+            else if (!studySection.classList.contains("hidden") && !sessionFinished) used = lessonKey(event.key, isTap);
+            else if (isTap && !levelSection.classList.contains("hidden")) used = pressFirst(["line-start", "start-session"]);
+            else if (isTap && !summarySection.classList.contains("hidden")) used = pressFirst(["review-button", "repeat-level-button"]);
+            if (used) event.preventDefault();   // so Space doesn't scroll the page
         });
+
+        // A button clicked with the mouse lets go of the keyboard, or Space would press it again.
+        document.addEventListener("click", event => {
+            const button = event.target.closest("button");
+            if (button && event.detail > 0 && document.activeElement === button) button.blur();
+        }, true);   // true: before the button's own work, which may open the meaning card
 
         // ----- Swipe: the card follows the finger, tilts, and shows a stamp -----
         const stampRight = flashcard.querySelector(".swipe-stamp-right");
@@ -5402,14 +5426,6 @@
             }
             revealCurrentAnswer();
         }
-
-        flashcard.addEventListener("keydown", event => {
-            if (event.target !== flashcard) return;
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                revealCurrentAnswer();
-            }
-        });
 
         // ----- Kana typing -----
         // Readings may list alternatives ("こや、しょうおく"); any one counts.

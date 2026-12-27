@@ -258,3 +258,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Double arrow up and down; full cozy, but does it clash with the seasons (snow)?; English pick from 4 for now; push if no conflicts → built all three: no clash (petals, leaves and snow fall in front of the dots; the hills now follow the season); checked every page light and dark, JA/EN, 852 and 667, all four seasons, and the test suites; design system and backup updated; pushed to main.
 - Get rid of the hill → removed the hills from every page (cozy.css, nav.js), updated the design system; checked in light, dark and winter; committed, asked before pushing.
 - Push → pushed the removal of the hills to main.
+- Keyboard controls such as Space as a click (needs the mouse to stop timers now); Space and Enter → built both as taps everywhere in a lesson, plus arrows and number keys; fixed arrows answering the card behind the meaning card; `keytest.py`; committed, asked before pushing.

@@ -1,0 +1,55 @@
+"""Tango with a keyboard: Space and Enter tap, arrows answer, no mouse needed (2026-12-27).
+Needs `python dev/scripts/serve.py` (port 5055)."""
+from playwright.sync_api import sync_playwright
+import os
+CHROME = os.environ.get("CHROME", "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome")
+fails = []
+# Print PASS or FAIL for one check.
+def check(ok, text):
+    print(("PASS " if ok else "FAIL ") + text)
+    if not ok: fails.append(text)
+with sync_playwright() as p:
+    br = p.chromium.launch(executable_path=CHROME)
+    ctx = br.new_context(locale="ja-JP", service_workers="block", viewport={"width": 1200, "height": 800})
+    ctx.set_default_timeout(5000)
+    ctx.add_init_script("sessionStorage.setItem('tango-splash-seen','1')")
+    pg = ctx.new_page(); errors = []; pg.on("pageerror", lambda e: errors.append(str(e)))
+    # Press a key and give the page a moment.
+    def key(name, wait=450): pg.keyboard.press(name); pg.wait_for_timeout(wait)
+    is_open = lambda: pg.evaluate("missedDialog.open")
+    paused = lambda: pg.evaluate("missedDialog.classList.contains('is-paused')")
+    where = lambda: pg.evaluate("currentIndex")
+    # Open どう練習する？ with a mode picked, and start the lesson with a key.
+    def start(mode, with_key):
+        pg.goto("http://127.0.0.1:5055/"); pg.wait_for_timeout(1200)
+        pg.click(".tg-deck[data-deck='main']"); pg.wait_for_timeout(300); pg.click("#setup-tabs [data-tab='free']")
+        pg.click(f".mode-option[data-mode={mode}]"); pg.click(".level-button[data-size='10']"); key(with_key, 600)
+        check(pg.is_visible("#flashcard"), f"{mode}: {with_key} starts the lesson")
+    for tap in ("Space", "Enter"):
+        start("flip", tap)
+        key(tap); check(pg.evaluate("answerRevealed"), f"{tap} flips the card")
+        key(tap); check(not pg.evaluate("answerRevealed"), f"{tap} flips it back")
+        key("ArrowRight"); check(where() == 1, "→ means got it")
+        key("ArrowLeft"); check(is_open() and not paused(), "← opens the meaning card, counting down")
+        at = where(); key("ArrowRight"); check(is_open() and where() == at, "→ doesn't answer the card behind it")
+        key(tap); check(is_open() and paused(), f"{tap} stops the countdown")
+        check("スペースかEnter" in pg.inner_text(".missed-swipe-hint"), "the card names the keys")
+        pg.wait_for_timeout(300); key(tap, 600); check(not is_open(), f"{tap} again goes on")
+        key("ArrowLeft"); key("ArrowDown", 600); check(not is_open(), "↓ sends the meaning card away without stopping it first")
+        # A button clicked with the mouse must not be pressed again by the next Space.
+        pg.click("#missed-button"); pg.wait_for_timeout(400); key(tap); key(tap, 600); at = where()
+        key(tap); check(where() == at and not is_open() and pg.evaluate("answerRevealed"), f"after clicking もう一回 with the mouse, {tap} flips the next card")
+    start("english", "Space")
+    n = pg.evaluate("[...document.querySelectorAll('.choice-button')].findIndex(b => b.dataset.word !== currentDeck[0].word) + 1")
+    key(str(n), 900); check(is_open(), "英語: a number key picks an answer")
+    key("Space"); check(paused(), "英語: Space stops the countdown"); key("Space", 600); check(not is_open(), "英語: Space goes on")
+    start("reading", "Enter")
+    pg.focus("#kana-input"); pg.keyboard.type("んん"); key("Enter", 900); check(is_open(), "読み: Enter checks the typed answer")
+    check(not paused(), "読み: that same Enter doesn't stop the countdown")
+    key("Enter"); key("Enter", 600); check(not is_open(), "読み: Enter stops, Enter goes on")
+    check(pg.evaluate("document.activeElement.id") == "kana-input", "読み: you can type the next one straight away")
+    pg.keyboard.type("た く"); check(pg.input_value("#kana-input") == "た く", "Space still types a space in a text field")
+    check(not errors, f"no script errors {errors[:1]}")
+    br.close()
+print("ALL PASS" if not fails else f"{len(fails)} FAILED")
+raise SystemExit(1 if fails else 0)
