@@ -104,6 +104,7 @@ Each step lists the problem it fixed. They build on each other; do them in this 
 - [ ] Moving between pages in code? `TangoNav.go(url)`. Back links get `.back-link`, `.deck-back` or `data-nav-back`.
 - [ ] A new page? Add it to `slotOf`, `PARENT`, `DEPTH` (and `TAB`/`ROOT`) in `nav.js`, and to `PAGES` in `sw.js`. Say what saved data it shows in `WATCHES`.
 - [ ] A new script or style file? Add it to `FILES` in `sw.js`.
+- [ ] Nothing stays open for no reason: sound rests after playing, timers and background asking stop when the page or card is gone.
 - [ ] Safe areas written as `var(--sa*, env(…))`.
 - [ ] Buttons are real `<button>`s (or `.tg-btn` / `role="button"`), so they shrink when pressed.
 - [ ] Fits without scrolling at 393×852 with larger text, in Japanese and English.

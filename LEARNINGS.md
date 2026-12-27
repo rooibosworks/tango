@@ -49,6 +49,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 ---
 
 ## 2. Deploying
+- **Watch a new app for leaks.** Measure memory, processor and disk right after a deploy, after a day and after a week, in the container *and* on the computer or phone the app is open on. A number that keeps growing is the sign. Commands: "Leak check" in incusapp-deploy's `docs/07-run-it.md`. *(Tango, 2026-12-27.)*
 - **PowerShell drops a bare `--` before it reaches your own function.** `Invoke-Checked incus exec tango -- bash -c …` arrives as `incus exec tango bash -c …`, and incus then reads `-c` as its own option ("unknown shorthand flag: 'c'"). Calling the program directly (`& incus exec tango -- …`) keeps it; through a function, write `"--"` in quotes. *(Tango, 2026-12-25.)*
 - **Terraform's Incus plugin on a Mac doesn't find Colima by itself.** The `incus` command keeps its connections in `~/Library/Application Support/incus` on macOS, but the plugin looks in `~/.config/incus` and then for a socket on the Mac itself ("Incus socket with write permissions not found"). Set `INCUS_CONF` to the macOS folder and name the remote in the provider (`default_remote = "colima"`, `remote { name = "colima" }`). *(Tango, 2026-12-25.)*
 - **Colima's first start with Incus can stop halfway:** Incus inside the new VM restarts once during setup, Colima's `incus remote add` gets "EOF" and gives up, and the VM is left running without it. `colima stop` and start again fixes it; `2-install-tango.ps1` now does that by itself, once. *(Tango, 2026-12-25.)*
@@ -103,7 +104,12 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ## 5. App and design
 
-- **Let the sound player rest.** *A web page's AudioContext keeps the speaker awake until you suspend it, even in silence. Suspend it a moment after the last sound; otherwise the computer can't sleep and the system's sound service may keep growing (Tango on a Mac, 2026-12-27).*
+- **Let the sound player rest: the 21 GB bug.** *(Tango on the iMac, 2026-12-27.)*
+  - **Seen:** the Mac's sound service (`coreaudiod`) used 21 GB on an 8 GB iMac, almost all compressed or in swap (11 GB of swap files), grew about 6 MB a minute, and used half a processor core all the time.
+  - **Tango's part:** `sound.js` woke the speaker (an `AudioContext`) on the first tap and never let it rest. The Tango web app had been open for 50 hours, which fits the size. The growth itself is inside macOS, so the proof is whether it stays small now; the Microsoft Teams sound driver is the other suspect.
+  - **Fix:** suspend the `AudioContext` 1.5 seconds after the last sound. The memory only comes back after `sudo killall coreaudiod` or a restart.
+  - **How it was found:** `top -l 1 -o mem` shows swapped-out memory (`ps` showed only 50 MB); `pmset -g assertions` names what holds the speaker and for how long.
+  - **Missed at first:** Claude said it wasn't Tango before checking who held the speaker. Check first.
 - **The iPhone tick trick (flipping a hidden switch) steals the keyboard's focus in Safari.** *Blur the switch right after; giving the focus back to the page itself does nothing. Test without `navigator.vibrate`: Chrome has it and hides the problem (Tango, 2026-12-27).*
 - **Undo and sync: deleting isn't enough.** *When a sync keeps everything from every device, a deleted entry comes back from the server. Keep a short list of what was undone and drop those while merging (Tango's study log, 2026-12-27).*
 - **Global Space/Enter keys: make a mouse-clicked button drop the focus first.** *Otherwise the next Space presses that button again. Do it before the button's own work (capture phase): a dialog gives focus back to the button when it closes (Tango, 2026-12-27).*

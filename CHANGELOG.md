@@ -13,6 +13,7 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 - **Idea:** The iMac's sound service had grown to 21 GB.
 - **Asked for:** double-check that it's real; lower Tango's memory limit to 512 MB.
 - **Changed:** Tango woke the speaker on the first tap and kept it awake for as long as it was open. It now rests 1.5 seconds after the last sound. The container's limit is 512 MB, on the iMac and in Terraform. New test `soundtest.py`.
+- **Notes:** the whole story is in `LEARNINGS.md` ("the 21 GB bug"); new house rule: Claude watches deployed apps for leaks.
 
 ---
 
