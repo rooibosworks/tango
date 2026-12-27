@@ -65,7 +65,18 @@
         window.matchMedia("(display-mode: standalone)").matches ||
         localStorage.getItem("tango-edge-swipe") === "1";   // tests turn the swipe on in a normal browser
 
-    // ----- On every page: no zoom -----
+    // ----- On every page: the season, and no zoom -----
+    // The season on <html data-season>, so the hills (cozy.css) match the falling petals or
+    // snow. Empty when 季節の飾り is off in 設定.
+    function markSeason() {
+        let on = true;
+        try { on = JSON.parse(localStorage.getItem("tango-settings-v1") || "{}").seasonal !== false; } catch (error) {}
+        const names = ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"];
+        document.documentElement.dataset.season = on ? names[new Date().getMonth()] : "";
+    }
+    markSeason();
+    ["storage", "tango:synced"].forEach(type => window.addEventListener(type, markSeason));
+
     // Double-tap zoom is off through touch-action in tango.css; this stops pinching.
     ["gesturestart", "gesturechange"].forEach(type => document.addEventListener(type, event => event.preventDefault(), { passive: false }));
     document.addEventListener("touchmove", event => { if (event.touches.length > 1) event.preventDefault(); }, { passive: false });

@@ -2,6 +2,17 @@
 
 Parts of the live app (`tangoapp/static/tango.css` and the page templates) that are not bundle components. Same tokens and rules as everywhere else: no raw hex, nothing below 12px, each phone screen fits without scrolling.
 
+## Cozy look
+
+Since 2026-12-27, in `tangoapp/static/cozy.css` (loaded after each page's own styles). Original, in a cozy village spirit; Tango's own colours only.
+
+- **Puffy:** cards, sheets, buttons and the tab bar have a 3px soft edge (32% `sakura` in `line`) and a solid ledge of 3–6px below in the same colour. A pressed button sinks 2px into it. The main button is `brand-fill` with a darker ledge.
+- **Background:** faint dots in `sakura-soft`, and two hills fixed at the bottom, behind everything. The hills follow the season and match what falls on Home: spring `sakura-soft` and `ok`, summer greens, autumn `tint-changed` and `deck-peach`, winter snow (`surface`). Muted at night. With 季節の飾り off they stay green.
+- **Stitches:** a 2px dashed line inside each deck and the study card.
+- **Name tag:** この単語、覚えてる？ is a `brand-fill` pill, tilted 3°, stuck on the bubble's top left corner.
+- **Round lettering** everywhere (M PLUS Rounded 1c).
+- Small iPhones (under 700px high) get 1px edges in 設定, so it still fits.
+
 ## Navigation (a straight line)
 
 Studying goes in one line: **ホーム → どう練習する？ → lesson → results**. Every step has a way back exactly one step, and a way to Home.
@@ -30,7 +41,7 @@ Home loads once; every other page opens on top of it and stays loaded, so tabs s
 The answer for the 読み (reading) and 意味→読み modes. **One plain text field on a notebook line**, so the Japanese keyboard's conversion and delete work normally. It replaced the one-box-per-character tiles, which broke while the keyboard was still converting.
 
 - Label 読みをひらがなで in `label`, centred above.
-- The field has no box, just a 2px `line` underline. The text is in `answer` (26px Noto Sans JP), left-aligned, with a `sakura-ink` caret. While focused the line turns `sakura`. The placeholder is タップして入力.
+- The field has no box, just a 2px `line` underline. The text is in `answer` (26px M PLUS Rounded 1c), left-aligned, with a `sakura-ink` caret. While focused the line turns `sakura`. The placeholder is タップして入力.
 - Under the line on the left is a `caption` counter: `3 文字` before typing, then `2 / 3 文字`. It turns `miss-ink` when you type more characters than the answer has.
 - On the right is a 44px round ⏎ button: `surface` with a `line` border, then `brand-fill` with a soft pulse once enough characters are typed. ⏎ or the keyboard's 改行 checks early. A correct answer is checked automatically.
 - **Correct:** the line turns `ok` and the text pops. After about 0.5s the next card comes in and the reading flash shows what the card didn't (the meaning, or the kanji and reading). The answer is never repeated on the card.
@@ -39,21 +50,21 @@ The answer for the 読み (reading) and 意味→読み modes. **One plain text 
 
 ## Splash
 
-Shown once per visit, then fades after 1.5s, or straight away when tapped. Full-screen `brand-fill` with `on-brand-fill` text: 単 / 語 in 128px Noto Sans JP 900, たんご spaced underneath, and "Tango" near the bottom. When the person has given Tango a name (asked once on Home, changed in 設定), the top line says おはよう (4:00–10:59), こんにちは (11:00–17:59) or こんばんは, followed by 〇〇さん. Long names are cut short with an ellipsis.
+Shown once per visit, then fades after 1.5s, or straight away when tapped. Full-screen `brand-fill` with `on-brand-fill` text: 単 / 語 in 128px M PLUS Rounded 1c 800, たんご spaced underneath, and "Tango" near the bottom. When the person has given Tango a name (asked once on Home, changed in 設定), the top line says おはよう (4:00–10:59), こんにちは (11:00–17:59) or こんばんは, followed by 〇〇さん. Long names are cut short with an ellipsis.
 
-**Name question (once, 2026-12-24):** a new person is asked after the splash has gone, in a bottom sheet over Home: なんと呼べばいいですか？ (19px heading), a 13px `ink-muted` line (アプリを開いたときのあいさつに使います。あとで設定で変えられます。), a 50px text field (17px Noto Sans JP, `sakura` ring when focused), a `surface-sunken` preview box (12px あいさつの表示 label, then the greeting as it will look, e.g. こんばんは、ロブさん; empty: （名前なし：あいさつは出ません）), a full-width `inverse` はじめる and a ghost スキップ. スキップ counts as an answer. A save error shows in `miss-ink` above the button.
+**Name question (once, 2026-12-24):** a new person is asked after the splash has gone, in a bottom sheet over Home: なんと呼べばいいですか？ (19px heading), a 13px `ink-muted` line (アプリを開いたときのあいさつに使います。あとで設定で変えられます。), a 50px text field (17px M PLUS Rounded 1c, `sakura` ring when focused), a `surface-sunken` preview box (12px あいさつの表示 label, then the greeting as it will look, e.g. こんばんは、ロブさん; empty: （名前なし：あいさつは出ません）), a full-width `inverse` はじめる and a ghost スキップ. スキップ counts as an answer. A save error shows in `miss-ink` above the button.
 
 ## Missed-word card
 
-Opens after もう一回. It shows the word, reading and meaning, with a countdown ring, then fades away after the time set in 設定 (4, 6 or 8 seconds; 4 by default). Tapping it stops the countdown. Swipe up or down to continue, with arrows showing the direction. You can swipe straight away while it is counting down; a touch stops the countdown and the swipe follows the finger. After a wrong typed or chosen answer it adds an あなた：… line under the reading: 15px `ink-muted`, with the wrong characters underlined in `miss` and set in `miss-ink`.
+Opens after もう一回. It shows the word, reading and meaning, with a countdown ring, then fades away after the time set in 設定 (4, 6 or 8 seconds; 4 by default). Tapping it stops the countdown. Swipe up or down to continue: the swipe can start **anywhere on the screen**, not only on the card. One small up-and-down arrow sits under the hint at the bottom of the card; nothing at the top. A tap outside the card closes it. You can swipe straight away while it is counting down; a touch stops the countdown and the swipe follows the finger. After a wrong typed or chosen answer it adds an あなた：… line under the reading: 15px `ink-muted`, with the wrong characters underlined in `miss` and set in `miss-ink`.
 
 ## Reading flash
 
-After a correct answer, the part the card didn't show flashes briefly in `ok-ink` over the next card: the kanji and reading (22px Noto Sans JP 700, wide tracking) after 意味から or a カード swipe without flipping, or the English meaning (18px Inter Tight) after 読み or 漢字. A small `caption` line above names the word. It never blocks input.
+After a correct answer, the part the card didn't show flashes briefly in `ok-ink` over the next card: the kanji and reading (22px M PLUS Rounded 1c 700, wide tracking) after 意味から or a カード swipe without flipping, or the English meaning (18px M PLUS Rounded 1c) after 読み or 漢字. A small `caption` line above names the word. It never blocks input.
 
 ## Loading bubble
 
-The home mascot is drawn straight away from what's saved on the phone (its choice and the goal ring); it doesn't wait for the account or the deck. While the word of the day loads, the speech bubble hides its label and choices and shows one centred line (15px Noto Sans JP 500, `ink`, line breaks kept) above the four deck-colour dots:
+The home mascot is drawn straight away from what's saved on the phone (its choice and the goal ring); it doesn't wait for the account or the deck. While the word of the day loads, the speech bubble hides its label and choices and shows one centred line (15px M PLUS Rounded 1c 500, `ink`, line breaks kept) above the four deck-colour dots:
 
 - **Everyday:** 単語を準備中… / ちょっと待っててね / カードをシャッフル中… / 今日の単語を探してるよ / ノートを開いてるところ…
 - **After 3 seconds:** もう少しだけ… / サーバーが起きるのを、待ってるよ / お茶でも飲んで、待とうか
@@ -77,6 +88,8 @@ Two tabs at the top in a `surface-sunken` pill: **今日の分** (the main one, 
 
 **今日の分** (spaced repetition): a `surface-sunken` box (radius-lg) titled 今日の分 with two white number tiles, 復習 (cards due today) and 新しい単語 (new words, with a `sakura-ink` line such as 「世・向 でまとめて」 when new words share a kanji). Below it the mode step (カード is picked by default; 今日の分 remembers its own mode) and the big start button 「カードで今日の分をはじめる（34枚）」. When nothing is left the box says 今日の分はおわり and the button is greyed out.
 
+**Five modes** in two rows: 読み · 意味から, then 漢字 · 英語 · カード. **英語** (2026-12-27) shows only the kanji; you pick the English meaning from 4 buttons (15px, at most two short meanings each). Wrong answers are about as long as the right one, verbs with verbs, and never share a meaning with it.
+
 **自由に練習**: numbered steps, **1** mode, **2** word count. The step numbers are 22px `brand-fill` circles with `on-brand-fill` numbers. おまかせ (random mode and count) is a text button at the bottom. Train-line decks add the line picker here as step 1.
 
 Home's deck rows show a white `surface` pill 「今日 34枚」 (ink, 13px bold) while today's cards wait, then the word count and ✓. In a lesson, a never-seen card has a 「✦ 新しい」 tag, the same shape as 「↻ もう一度」.
@@ -98,7 +111,7 @@ Opened from a deck's ⋯ menu (単語を見る・編集 / View and edit words, t
 - **Header:** ← ホーム in `sakura-ink`, then the deck's colour dot, its name (26px, 700) and the word count in `ink-muted` on the right.
 - **Search:** a `tg-input` with a search icon. It matches the word, reading and meaning.
 - **Filters:** pills (34px): すべて / 苦手 / 例文なし. The selected one is `inverse`, the others `sakura-soft`.
-- **List rows:** 52px or more, each with a `line` divider. The word is 17px Noto Sans JP; then reading · meaning in 13px `ink-muted` with an ellipsis; a 苦手 tag (`tint-missing` / `miss-ink`) when it applies; and a chevron. When nothing matches, the list says 見つかりませんでした。, or まだ単語がありません。 for an empty deck.
+- **List rows:** 52px or more, each with a `line` divider. The word is 17px M PLUS Rounded 1c; then reading · meaning in 13px `ink-muted` with an ellipsis; a 苦手 tag (`tint-missing` / `miss-ink`) when it applies; and a chevron. When nothing matches, the list says 見つかりませんでした。, or まだ単語がありません。 for an empty deck.
 - **Footer:** one full-width primary ＋ 単語を追加 (50px). It opens the 追加 page set to save into this deck.
 
 **Edit sheet** (a tall sheet): 単語, 読み方, 意味 (textarea), 例文 and 例文の英訳 (textareas), all at 16px.
@@ -118,10 +131,10 @@ Opened from a deck's ⋯ menu (単語を見る・編集 / View and edit words, t
 
 The tab that replaced 読解 (2026-12-24). The page never scrolls: it shows as many headlines as fit above the tab bar.
 
-- **Top:** ← back link, ニュース in 34px bold Noto Sans JP, then a 13px `ink-muted` line: NHKニュース · 21:05 更新 · 点線はあなたのデッキの単語 (点線 itself drawn with the dotted underline).
+- **Top:** ← back link, ニュース in 34px bold M PLUS Rounded 1c, then a 13px `ink-muted` line: NHKニュース · 21:05 更新 · 点線はあなたのデッキの単語 (点線 itself drawn with the dotted underline).
 - **Your words:** a 2px dotted `sakura-ink` underline, 4px below the text, wherever a word from your deck (2+ characters) appears in a headline or paragraph.
 - **Categories:** 主要 · 社会 · 科学 · 経済 · 国際 · スポーツ as 13px pills (`surface`, 1.5px `line` border); the chosen one is `sakura-soft` with a `sakura-ink` border and text. They wrap to a second line rather than scroll sideways (a sideways swipe changes tabs). English: Top · Society · Science · Business · World · Sports.
-- **List:** one `surface` card (`radius-lg`, `shadow-card`), a row per headline divided by `line`: the headline in 16px semibold Noto Sans JP, then a 12px `ink-muted` time and, when it has your words, a `sakura-soft` pill あなたの単語 N in `sakura-ink`. Loading, errors (with もう一度) and "no news" show as one centred `ink-muted` line inside the card.
+- **List:** one `surface` card (`radius-lg`, `shadow-card`), a row per headline divided by `line`: the headline in 16px semibold M PLUS Rounded 1c, then a 12px `ink-muted` time and, when it has your words, a `sakura-soft` pill あなたの単語 N in `sakura-ink`. Loading, errors (with もう一度) and "no news" show as one centred `ink-muted` line inside the card.
 - **Sheet (tap a headline):** the standard bottom sheet, raised so it ends above the tab bar. A `sakura-soft` tag (category · time), the headline at 21px bold, NHK's first paragraph at 17px with line-height 2, then a 13px hint: あなたの単語：**防衛** (names in `sakura-ink`) 知らない言葉は長押しで選ぶと調べられます.
 - **Look up a word:** selecting text in the sheet shows an `inverse` box (`radius-md`): the word in 17px bold, its reading, the first meanings on one line (cut with …), and a `surface` pill ＋ 追加 that opens 追加 with the word filled in.
 - **NHKで続きを読む ↗:** full-width 50px `inverse` button; opens the story on NHK.
@@ -130,7 +143,7 @@ The tab that replaced 読解 (2026-12-24). The page never scrolls: it shows as m
 
 An account card (your name, email, sync status, ログアウト), then cards of rows with segmented controls. The study settings share one card, one row each with the name on the left and the choices on the right: 1日の目標, 1日の新しい単語 (5/10/20/30), まちがえた単語の表示時間. アカウントを削除 is a `miss-ink` text link that opens a dialog, where you have to type 削除 before it continues. The whole page fits without scrolling. On short phones, card subtitles hide and the delete link moves into the header row.
 
-- **Name:** the account card's first line is your name in 17px bold Noto Sans JP with a 15px `ink-muted` pen icon; without one it says ＋ 名前を設定 in `sakura-ink` (15px, no pen). Tapping it opens the same sheet as the name question, titled 名前, with 保存 and no スキップ. Below the name: the email (13px semibold `ink-muted`), then the sync status.
+- **Name:** the account card's first line is your name in 17px bold M PLUS Rounded 1c with a 15px `ink-muted` pen icon; without one it says ＋ 名前を設定 in `sakura-ink` (15px, no pen). Tapping it opens the same sheet as the name question, titled 名前, with 保存 and no スキップ. Below the name: the email (13px semibold `ink-muted`), then the sync status.
 
 ## Login
 

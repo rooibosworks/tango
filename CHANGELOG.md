@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · A cozy look, 英語 mode, swipe anywhere
+- **Idea:** Softer and cuter screens in a cozy village spirit; a way to show you remember the English meaning; a meaning card that's easy to swipe away.
+- **Asked for:** the full cozy version if it doesn't clash with the seasons; 英語 as pick-from-4; an up-and-down arrow at the bottom of the meaning card.
+- **Changed:** new `cozy.css` on every page (puffy edges, dots, stitches, a name tag, hills that follow the season) and round lettering (M PLUS Rounded 1c). New 英語 mode. The meaning card can be swiped up or down from anywhere on the screen. 検索 and 追加 no longer scroll a little on a normal iPhone. New test `englishtest.py`; `missedswipe.py` covers the new swipe area.
+
+---
+
 ## 2026-12-27 · The first tap flips the card
 - **Idea:** In カード mode the first tap on a card was often ignored.
 - **Asked for:** a fix for the finicky flip.

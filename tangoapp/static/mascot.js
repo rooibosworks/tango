@@ -50,7 +50,7 @@
             return `<path d="M168 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#F5C542"/><path d="M32 46 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#F2A7B4"/>`;
         }
         if (expr === "sleepy") {
-            return `<text x="162" y="48" font-family="Inter Tight, sans-serif" font-size="20" font-weight="700" fill="#8D7A7F">z</text><text x="176" y="34" font-family="Inter Tight, sans-serif" font-size="14" font-weight="700" fill="#8D7A7F">z</text>`;
+            return `<text x="162" y="48" font-family="M PLUS Rounded 1c, sans-serif" font-size="20" font-weight="700" fill="#8D7A7F">z</text><text x="176" y="34" font-family="M PLUS Rounded 1c, sans-serif" font-size="14" font-weight="700" fill="#8D7A7F">z</text>`;
         }
         return "";
     }
@@ -93,7 +93,7 @@
             `<ellipse cx="100" cy="120" rx="72" ry="58" fill="#F1CFA6" ${S}/>` +
             `<ellipse cx="100" cy="140" rx="48" ry="34" fill="#FFF8EE"/>` +
             `<circle cx="52" cy="126" r="20" fill="#F6DCBB"/><circle cx="148" cy="126" r="20" fill="#F6DCBB"/>` +
-            `<g transform="rotate(-8 100 156)"><rect x="80" y="146" width="40" height="26" rx="5" fill="#FFFFFF" ${S}/><text x="100" y="165" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="14" font-weight="700" fill="${INK}">単</text></g>` +
+            `<g transform="rotate(-8 100 156)"><rect x="80" y="146" width="40" height="26" rx="5" fill="#FFFFFF" ${S}/><text x="100" y="165" text-anchor="middle" font-family="M PLUS Rounded 1c, sans-serif" font-size="14" font-weight="700" fill="${INK}">単</text></g>` +
             `<ellipse cx="80" cy="158" rx="7" ry="5" fill="#F1CFA6" ${S}/><ellipse cx="120" cy="158" rx="7" ry="5" fill="#F1CFA6" ${S}/>` +
             face(100, 110, e, { spread: 20, mouthDy: 13 }) + extras(e),
         neko: e =>

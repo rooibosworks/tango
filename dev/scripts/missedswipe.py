@@ -55,6 +55,16 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         x, y = center(); drag(x, y, y + 200)
         check(not pg.evaluate("missedDialog.open"), f"{mode}: swiping down right away closes the card")
+        # the whole screen can be swiped: below the card, above it, and on its own edge (2026-12-27)
+        for where in ("below", "above", "edge"):
+            start(mode)
+            if miss: pg.tap(miss)
+            else: pg.evaluate("showMissedCard(currentDeck[0], 3)")
+            pg.wait_for_timeout(450)
+            top, bottom, left = pg.evaluate("(() => {const r = missedDialog.getBoundingClientRect(); return [r.top, r.bottom, r.left]})()")
+            sx, sy, ey = {"below": (196, bottom + 80, bottom - 120), "above": (196, top - 40, top + 160), "edge": (left + 8, (top + bottom) / 2, (top + bottom) / 2 - 200)}[where]
+            drag(sx, sy, ey)
+            check(not pg.evaluate("missedDialog.open"), f"{mode}: a swipe starting {where} the card closes it")
         # a tap still just stops the countdown
         start(mode)
         if miss: pg.tap(miss)

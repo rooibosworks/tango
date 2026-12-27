@@ -1,0 +1,133 @@
+/* The cozy look (2026-12-27): puffy buttons and cards, round lettering, dots, hills and stitches.
+   Loaded after each page's own styles. Colours are Tango's own names from tango.css; take this
+   file (and its <link> lines) away and Tango looks as it did before. */
+
+:root {
+    /* The soft edge around cards, and the darker one under them that makes them look puffy. */
+    --edge: color-mix(in srgb, var(--sakura) 32%, var(--line));
+    --puff: 0 5px 0 var(--edge);
+    --puff-sm: 0 3px 0 var(--edge);
+    --stitch: color-mix(in srgb, var(--on-brand-fill) 55%, transparent);
+    --dot: color-mix(in srgb, var(--sakura-soft) 60%, var(--bg));
+    /* The hills at the bottom; nav.js sets data-season, so they match the falling petals or snow. */
+    --hill-back: var(--tint-added);
+    --hill-front: color-mix(in srgb, var(--ok) 75%, var(--bg));
+}
+:root[data-season="spring"] { --hill-back: var(--sakura-soft); }
+:root[data-season="autumn"] { --hill-back: var(--tint-changed); --hill-front: color-mix(in srgb, var(--deck-peach) 70%, var(--bg)); }
+:root[data-season="winter"] { --hill-back: var(--sakura-soft); --hill-front: var(--surface); }
+
+@media (prefers-color-scheme: dark) {
+    /* Night hills: dark enough to sit quietly behind the buttons. */
+    :root { --hill-front: color-mix(in srgb, var(--ok) 22%, var(--bg)); }
+    :root[data-season="autumn"] { --hill-front: color-mix(in srgb, var(--deck-peach) 22%, var(--bg)); }
+    :root[data-season="winter"] { --hill-front: color-mix(in srgb, var(--ink) 16%, var(--bg)); }
+}
+
+/* Buttons use the round lettering too (browsers give them their own font otherwise). */
+button, input, select, textarea { font-family: inherit; }
+
+/* ---------- Background: dots, and two hills that stay at the bottom of the screen ---------- */
+body {
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 4px, transparent 4.5px), radial-gradient(var(--dot) 4px, transparent 4.5px);
+    background-size: 52px 52px;
+    background-position: 0 0, 26px 26px;
+}
+body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 140px;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 75% 90px at 82% 100%, var(--hill-front) 99%, transparent),
+        radial-gradient(ellipse 80% 70px at 12% 100%, var(--hill-front) 99%, transparent),
+        radial-gradient(ellipse 85% 132px at 22% 100%, var(--hill-back) 99%, transparent);
+}
+
+/* ---------- Cards and panels ---------- */
+.card:not(#flashcard), .panel, .news-list, .preview, .level-picker, .tg-sheet, .tg-dialog, .choice {
+    border: 3px solid var(--edge);
+    box-shadow: var(--puff);
+}
+.panel, .news-list, .level-picker, .card { border-radius: 32px; }
+.tg-sheet, .tg-dialog { border-radius: 36px; }
+
+/* ---------- Buttons ---------- */
+.tg-btn { font-weight: 700; }
+.tg-btn-primary, button.primary, button.primary:hover:not(:disabled) { background: var(--brand-fill); border-color: transparent; color: var(--on-brand-fill); box-shadow: 0 4px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); }
+.tg-btn-secondary, .tg-btn-outline { box-shadow: var(--puff-sm); }
+.tg-btn-outline { border-color: var(--edge); }
+/* A pressed button sinks into its own edge. */
+.tg-btn:active:not(:disabled):not(.tg-btn-ghost), .action-button:active, .choice-button:active, .mode-option:active, .bubble-choice:active { translate: 0 2px; }
+.segment button[aria-checked="true"], .setup-tabs button[aria-selected="true"] { box-shadow: 0 2px 0 var(--edge); }
+
+/* 検索 and 追加 have their own plain buttons. */
+.panel button:not(.primary):not(.icon-button), .panel a.button { border-color: var(--edge); box-shadow: var(--puff-sm); }
+
+/* ---------- Tab bar ---------- */
+.tg-tabbar { border: 3px solid var(--edge); padding: 6px; box-shadow: var(--puff); }
+
+/* ---------- Home ---------- */
+.brand-icon { border: 3px solid var(--surface); box-shadow: 0 4px 0 var(--edge); }
+.settings-link { background: var(--surface); border-radius: 50%; box-shadow: var(--puff-sm); }
+.goal-ring circle { stroke-width: 8; }
+.goal-ring-track { stroke: var(--sakura-soft); }
+.word-bubble { border: 3px solid var(--edge); border-radius: 32px 32px 32px 14px; box-shadow: var(--puff); overflow: visible; }
+/* この単語、覚えてる？ is a little name tag stuck on the bubble. */
+.word-bubble-label { flex: none; margin: -18px 0 0 -10px; padding: 4px 11px; border-radius: var(--radius-pill); background: var(--brand-fill); color: var(--on-brand-fill); rotate: -3deg; }
+.word-bubble-actions { margin-left: auto; }
+@media (max-width: 380px) {
+    .word-bubble-label { margin-left: -18px; padding: 4px 8px; }
+    .word-bubble-actions .icon-button { width: 32px; }
+}
+.bubble-choice { border-color: transparent; background: var(--sakura-soft); box-shadow: 0 2px 0 var(--edge); font-weight: 700; }
+.tg-deck { border: 3px solid var(--stitch); box-shadow: 0 4px 0 color-mix(in srgb, var(--deck-cocoa) 28%, transparent); }
+.tg-deck-title { font-weight: 700; }
+/* The stitches along the inside of a deck. */
+.tg-deck::after { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--stitch); border-radius: calc(var(--radius-xl) - 9px); pointer-events: none; }
+.deck-new { border: 3px dashed var(--edge); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+
+/* ---------- どう練習する？ ---------- */
+.today-box { border: 0; border-radius: 26px; background: var(--tint-changed); }
+.today-num { border: 0; border-radius: 20px; box-shadow: 0 3px 0 color-mix(in srgb, var(--deck-peach) 55%, transparent); }
+.mode-option { border-color: transparent; border-radius: 18px; background: var(--surface-sunken); box-shadow: var(--puff-sm); }
+.mode-option[aria-checked="true"] { border-color: var(--sakura-ink); background: var(--sakura-soft); }
+
+/* ---------- Lesson ---------- */
+.progress-track { height: 12px; border-radius: var(--radius-pill); background: var(--surface); box-shadow: 0 0 0 2px var(--edge); overflow: hidden; }
+.progress-bar { border-radius: var(--radius-pill); }
+#flashcard { border: 3px solid var(--edge); border-radius: 38px; box-shadow: 0 6px 0 var(--edge); }
+#flashcard::before { content: ""; position: absolute; inset: 7px; border: 2px dashed var(--sakura-soft); border-radius: 28px; pointer-events: none; }
+.action-button { font-weight: 700; box-shadow: 0 4px 0 var(--edge); }
+.remembered-button { box-shadow: 0 4px 0 color-mix(in srgb, var(--ok) 70%, var(--ok-ink)); }
+.choice-button { border: 3px solid var(--edge); border-radius: 24px; box-shadow: var(--puff-sm); }
+.flip-hint { box-shadow: 0 2px 0 var(--edge); }
+.missed-dialog { border: 3px solid var(--edge); border-radius: 38px; box-shadow: 0 6px 0 var(--edge); }
+
+/* ---------- Keeping each phone screen on one screen ---------- */
+/* A page's top margin stays inside the page, instead of pushing it past the screen. */
+body { display: flow-root; }
+.choice { border-width: 2px; min-height: 88px; }
+.choice[aria-checked="true"] { padding: var(--space-2) var(--space-1); }
+.preview { min-height: 0; padding: 4px var(--space-4) 8px; }
+.note { line-height: 16px; margin-top: var(--space-2); }
+@media (max-width: 720px) {
+    /* 検索 and 追加: the tab bar's own space is enough below the page. */
+    body > main:has(.eyebrow) { margin-bottom: 20px; }
+}
+@media (max-height: 700px) {
+    /* Small iPhones: thinner edges, so 設定 still fits. */
+    .card:not(#flashcard) { border-width: 1px; box-shadow: var(--puff-sm); }
+    h1 { line-height: 1.1; }
+    :root { --tabbar-space: calc(98px + var(--sab, env(safe-area-inset-bottom, 0px))); }
+}
+@media (max-width: 380px) {
+    /* "10 words 20 words 40 words" side by side in English. */
+    .level-options { gap: 2px !important; padding: 3px; }
+    .level-button strong { letter-spacing: -.07em; }
+}

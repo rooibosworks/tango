@@ -12,8 +12,8 @@ AI help.
 **Study**
 - **今日の分 (spaced repetition):** each day's due cards plus a few new words.
   Right answers wait longer (1, 3, 7, 14, 30, 90 days); wrong ones come back tomorrow.
-- **Four modes:** 読み (type the reading), 意味から (English → reading), 漢字 (pick
-  the kanji) and カード (flip and swipe). Or 自由に練習 with your own mode and size.
+- **Five modes:** 読み (type the reading), 意味から (English → reading), 漢字 (pick
+  the kanji), 英語 (pick the English meaning) and カード (flip and swipe). Or 自由に練習 with your own mode and size.
 - **Missed words** come back a few cards later, and collect in a 苦手 deck.
 - **記録:** streak, accuracy, study days and learned words.
 
@@ -65,8 +65,8 @@ The Azure version (until 2026-12-24) is kept on the `tango-azure` branch.
 
 ## Design and code
 
-- Colours, fonts and shared parts: `tangoapp/static/tango.css`, following the Tango
-  design system (colour names only, no text under 12px).
+- Colours, fonts and shared parts: `tangoapp/static/tango.css`, plus the cozy look in
+  `cozy.css`, following the Tango design system (colour names only, no text under 12px).
 - Interface text in `tangoapp/i18n/ja.json` and `en.json`.
 - Written for a beginner to read: plain code, a one-line comment above every function.
 - How it should feel: `APP-FEEL.md`.

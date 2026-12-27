@@ -17,7 +17,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700;900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
     <link rel="stylesheet" href="/static/tango.css">
 
     <style>
@@ -1410,6 +1410,8 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+        /* 英語: whole meanings instead of a word, so smaller letters. */
+        .choice-grid.is-english .choice-button { min-height: 68px; padding: 6px 10px; font-family: var(--font-sans); font-size: 15px; line-height: 19px; overflow-wrap: anywhere; }
         .choice-button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
         .choice-button.is-correct { border-color: var(--ok); background: var(--ok); color: var(--on-ok); }
         .choice-button.is-wrong { border: 2px solid var(--miss); color: var(--sakura-ink); }
@@ -1588,7 +1590,7 @@
         .missed-dialog-again { margin-left: 8px; margin-right: auto; display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--radius-pill); background: var(--sakura-soft); color: var(--sakura-ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
 
         /* Auto card (after "もう一回"): counts down and fades away; tap to stop, then swipe up/down. */
-        .missed-chev, .missed-countdown, .missed-swipe-hint { display: none; }
+        .missed-countdown, .missed-swipe-hint { display: none; }
         .missed-dialog.is-auto { overflow: visible; padding-top: 30px; padding-bottom: 26px; touch-action: none; user-select: none; -webkit-user-select: none;
             transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1); }
         .missed-dialog.is-auto .missed-dialog-close { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
@@ -1607,18 +1609,17 @@
         .missed-dialog.is-counting .missed-ring-bar { animation: missed-ring var(--missed-ms, 4000ms) linear forwards; }
         @keyframes missed-ring { to { stroke-dashoffset: 62.83; } }
         .missed-ring text { fill: var(--ink); font-size: 10px; font-weight: 700; font-family: inherit; }
-        .missed-dialog.is-auto.is-paused .missed-chev { display: flex; }
-        .missed-chev { position: absolute; left: 50%; width: 24px; height: 24px; margin-left: -12px; align-items: center; justify-content: center; color: var(--sakura-ink); opacity: .85; pointer-events: none; }
-        .missed-chev svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-        .missed-chev-up { top: 6px; animation: chev-up 1s ease-in-out 2; }
-        .missed-chev-dn { bottom: 4px; animation: chev-dn 1s ease-in-out 2; }
-        @keyframes chev-up { 50% { transform: translateY(-3px); } }
-        @keyframes chev-dn { 50% { transform: translateY(3px); } }
+        /* One small up-and-down arrow under the hint. */
+        .missed-dialog.is-auto .missed-swipe-hint { flex-direction: column; gap: 0; }
+        .missed-updown { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: missed-updown 1s ease-in-out 2; }
+        @keyframes missed-updown { 25% { transform: translateY(-3px); } 75% { transform: translateY(3px); } }
+        /* The whole screen can be swiped, so the page behind must not try to scroll. */
+        .missed-dialog.is-auto::backdrop { touch-action: none; }
         .missed-dialog.is-dragging { transition: none; }
         .missed-dialog.is-leaving { opacity: 0; }
         @media (prefers-reduced-motion: reduce) {
             .missed-dialog.is-counting .missed-ring-bar { animation: none; }
-            .missed-chev-up, .missed-chev-dn { animation: none; }
+            .missed-updown { animation: none; }
             .missed-dialog.is-auto { transition: opacity .2s ease; }
         }
 
@@ -1682,7 +1683,10 @@
             .level-picker { padding: var(--space-3) var(--space-4) var(--space-4); }
             .level-picker h2 { font-size: 24px; line-height: 30px; margin-bottom: var(--space-1); }
             .back-button { margin-bottom: var(--space-1); }
-            .mode-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+            .mode-options { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+            /* Five modes in two rows: two on top, three below. */
+            .mode-option { grid-column: span 2; }
+            .mode-option:nth-child(-n+2) { grid-column: span 3; }
             .mode-option { min-height: 52px; padding: var(--space-2) var(--space-3); gap: var(--space-2); }
             .mode-option[aria-checked="true"] { padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
             .mode-icon { min-width: 34px; height: 30px; font-size: 12px; }
@@ -1935,6 +1939,7 @@
         @keyframes splash-ink { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
         @keyframes splash-fade { from { opacity: 0; } to { opacity: .9; } }
     </style>
+    <link rel="stylesheet" href="/static/cozy.css">
 </head>
 
 <body data-screen="home">
@@ -2162,6 +2167,9 @@
                 <button type="button" class="mode-option" role="radio" data-mode="kanji">
                     <span class="mode-text"><strong>{{ t("mode.kanji") }}</strong><span>{{ t("mode.kanjiDesc") }}</span></span>
                 </button>
+                <button type="button" class="mode-option" role="radio" data-mode="english">
+                    <span class="mode-text"><strong>{{ t("mode.english") }}</strong><span>{{ t("mode.englishDesc") }}</span></span>
+                </button>
                 <button type="button" class="mode-option" role="radio" data-mode="flip">
                     <span class="mode-text"><strong>{{ t("mode.flip") }}</strong><span>{{ t("mode.flipDesc") }}</span></span>
                 </button>
@@ -2356,7 +2364,6 @@
         </div>
 
         <dialog class="missed-dialog" id="missed-dialog" aria-labelledby="missed-dialog-word">
-            <span class="missed-chev missed-chev-up" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></span>
             <div class="missed-dialog-head">
                 <span class="missed-dialog-label">{{ t("missed.label") }}</span>
                 <span class="missed-dialog-again hidden" id="missed-dialog-again"></span>
@@ -2382,11 +2389,10 @@
                     <svg class="missed-ring" viewBox="0 0 26 26"><circle class="missed-ring-track" cx="13" cy="13" r="10"/><circle class="missed-ring-bar" cx="13" cy="13" r="10"/><text x="13" y="17" text-anchor="middle" id="missed-count">4</text></svg>
                     {{ t("missed.tapToStop") }}
                 </p>
-                <p class="missed-swipe-hint" aria-hidden="true">{{ t("missed.swipeHint") }}</p>
+                <p class="missed-swipe-hint" aria-hidden="true">{{ t("missed.swipeHint") }}<svg class="missed-updown" viewBox="0 0 24 24"><path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5"/></svg></p>
                 <!-- Screen readers / keyboard: a real button to move on (visually hidden in the auto card). -->
                 <button type="button" class="tg-btn tg-btn-primary missed-dialog-close" id="missed-dialog-close">{{ t("missed.close") }}</button>
             </div>
-            <span class="missed-chev missed-chev-dn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
         </dialog>
 
         <section id="summary-section" class="summary hidden" aria-labelledby="summary-title">
@@ -2898,7 +2904,8 @@
                         exampleHintSentence.textContent = (exampleHintMasked && !answerRevealed) ? exampleHintMasked : exampleHintFull;
                         if (result.translation) {
                             exampleHintTranslation.textContent = result.translation;
-                            exampleHintTranslationButton.classList.remove("hidden");
+                            // In 英語 the translation would give the answer away.
+                            exampleHintTranslationButton.classList.toggle("hidden", cardMode === "english" && !answerRevealed);
                         }
                         renderExampleHintProgress("completed", status.elapsed_seconds);
                         exampleHintButton.textContent = t("ai.another");
@@ -3080,6 +3087,7 @@
             reading: { label: t("mode.reading"), desc: t("mode.readingLong") },
             meaning: { label: t("mode.meaning"), desc: t("mode.meaningLong") },
             kanji: { label: t("mode.kanji"), desc: t("mode.kanjiLong") },
+            english: { label: t("mode.english"), desc: t("mode.englishLong") },
             flip: { label: t("mode.flip"), desc: t("mode.flipLong") }
         };
         const RANDOM_SIZES = [10, 20, 40, 80];
@@ -3187,11 +3195,33 @@
             return originalDeck.filter(entry => entry && entry.word);
         }
 
+        // The short meaning on a 英語 button: the first two meanings if they're short, else one.
+        // Notes in brackets are left out: "to catch (e.g. a ball); to grab" → "to catch; to grab".
+        function choiceMeaning(item) {
+            const whole = String(item && item.meaning || "").trim();
+            const parts = whole.replace(/\([^()]*\)/g, "").split(/[;；]/).map(part => part.replace(/\s+/g, " ").trim()).filter(Boolean);
+            const two = parts.slice(0, 2).join("; ");
+            return (two.length <= 34 ? two : parts[0]) || whole;
+        }
+
+        // Every meaning of a word, one by one, to compare two words.
+        function meaningParts(item) {
+            return String(item && item.meaning || "").toLowerCase().replace(/\([^()]*\)/g, "").split(/[;；,、/]/)
+                .map(part => part.replace(/^\s*(to|a|an|the)\s+/, "").trim()).filter(Boolean);
+        }
+
+        // Words that can be wrong answers in 英語: none may share a meaning with the right one.
+        function englishPool(item) {
+            const right = new Set(meaningParts(item));
+            return choicePool().filter(entry => entry.word !== item.word && entry.meaning && !meaningParts(entry).some(part => right.has(part)));
+        }
+
         // The mode for one card (falls back to reading mode if a card lacks what the mode needs).
         function modeForCard(item) {
             if (item.__prev) return "next";
             let mode = sessionMode;
             if (mode === "meaning" && !item.meaning) mode = "reading";
+            if (mode === "english" && (!item.meaning || englishPool(item).length < 1)) mode = "reading";
             if (mode === "kanji" && (!firstReadingOf(item) || choicePool().length < 2)) mode = "reading";
             return mode;
         }
@@ -3407,6 +3437,7 @@
                     .map(entry => originalDeck.find(other => String(other.word).split(/[、,，/／]/)[0] === entry.name) || { word: entry.name });
                 return drawChoices(item, shuffledCopy(near).slice(0, 3));
             }
+            if (cardMode === "english") return drawChoices(item, englishDistractors(item));
             const target = Array.from(item.word);
             const targetChars = new Set(target);
             const others = choicePool()
@@ -3422,19 +3453,56 @@
             return drawChoices(item, shuffledCopy(others).slice(0, 3));
         }
 
+        // 英語: 3 wrong meanings of about the same length and kind ("to …" with "to …"), all different.
+        function englishDistractors(item) {
+            const text = choiceMeaning(item);
+            const isVerb = value => /^to /i.test(value);
+            const ranked = englishPool(item)
+                .map(entry => {
+                    const other = choiceMeaning(entry);
+                    return { entry, other, score: (isVerb(other) === isVerb(text) ? 0 : 30) + Math.abs(other.length - text.length) + Math.random() * 12 };
+                })
+                .sort((a, b) => a.score - b.score);
+            const seen = new Set([text.toLowerCase()]);
+            const picked = [];
+            for (const { entry, other } of ranked) {
+                if (picked.length === 3) break;
+                if (seen.has(other.toLowerCase())) continue;
+                seen.add(other.toLowerCase());
+                picked.push(entry);
+            }
+            return picked;
+        }
+
+        // What a choice button says: the English meaning in 英語, the word in the other modes.
+        function choiceText(option) {
+            return cardMode === "english" ? choiceMeaning(option) : option.word;
+        }
+
+        // Modes where you pick the answer from 4 buttons.
+        function isChoiceMode() {
+            return cardMode === "kanji" || cardMode === "next" || cardMode === "english";
+        }
+
+        // The question above the 4 buttons.
+        function choiceQuestion() {
+            return cardMode === "next" ? t("choice.next") : cardMode === "english" ? t("choice.english") : t("choice.kanji");
+        }
+
         // Draw the multiple-choice buttons: the right answer plus wrong ones, mixed.
         function drawChoices(item, distractors) {
             const options = shuffledCopy([item, ...distractors]);
             choiceGrid.textContent = "";
             choiceGrid.classList.remove("is-done");
+            choiceGrid.classList.toggle("is-english", cardMode === "english");
             options.forEach((option, index) => {
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "choice-button";
-                button.lang = "ja";
-                button.textContent = option.word;
+                button.lang = cardMode === "english" ? "en" : "ja";
+                button.textContent = choiceText(option);
                 button.dataset.word = option.word;
-                button.setAttribute("aria-label", `${index + 1}: ${option.word}`);
+                button.setAttribute("aria-label", `${index + 1}: ${choiceText(option)}`);
                 button.addEventListener("click", () => chooseOption(option.word));
                 choiceGrid.appendChild(button);
             });
@@ -3444,7 +3512,7 @@
 
         // Handle a tap on a multiple-choice button.
         function chooseOption(word) {
-            if ((cardMode !== "kanji" && cardMode !== "next") || sessionFinished || answerShownAsFeedback || typedResult) return;
+            if (!isChoiceMode() || sessionFinished || answerShownAsFeedback || typedResult) return;
             const item = currentDeck[currentIndex];
             if (!item) return;
             const ok = word === item.word;
@@ -3461,9 +3529,10 @@
                 return;
             }
             typedResult = "wrong";
-            choiceStatus.textContent = t("answer.correctIs", { answer: item.word });
+            choiceStatus.textContent = t("answer.correctIs", { answer: choiceText(item) });
             choiceStatus.className = "kana-status is-wrong";
-            const esc = String(word).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+            const picked = choicePool().find(entry => entry.word === word);
+            const esc = String(cardMode === "english" && picked ? choiceMeaning(picked) : word).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
             missWithPopup(item, t("answer.yours", { answer: `<u>${esc}</u>` }));
         }
 
@@ -3860,7 +3929,7 @@
             answerRevealed = false;
             answerShownAsFeedback = false;
             typedResult = null;
-            cardLabel.textContent = cardMode === "kanji"
+            cardLabel.textContent = cardMode === "english" ? t("card.pickEnglish") : cardMode === "kanji"
                 ? t("card.pickKanji")
                 : cardMode === "flip" ? t("card.tapToSee") : t("card.typeReading");
             setActionLabels("unanswered");
@@ -4060,10 +4129,16 @@
             setTimeout(() => missedDialog.close(), reduceMotion() ? 200 : 280);
         }
 
-        // Drag the paused card up or down.
+        // Is this touch on the card itself (not on the dimmed screen around it)?
+        function onMissedCard(event) {
+            const box = missedDialog.getBoundingClientRect();
+            return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        }
+
+        // Swipe up or down anywhere on the screen: the card follows the finger.
         let missedDrag = null;
         missedDialog.addEventListener("pointerdown", event => {
-            if (!missedDialog.classList.contains("is-auto") || event.target === missedDialog) return;
+            if (!missedDialog.classList.contains("is-auto")) return;
             // A touch stops the countdown (a tap just does that), and a swipe can start right away.
             pauseMissedCard();
             missedDrag = { y: event.clientY, t: performance.now(), dy: 0, id: event.pointerId };
@@ -4090,6 +4165,10 @@
         }
         missedDialog.addEventListener("pointerup", endMissedDrag);
         missedDialog.addEventListener("pointercancel", endMissedDrag);
+        // iPhone: keep the page behind still while swiping outside the card.
+        missedDialog.addEventListener("touchmove", event => {
+            if (missedDialog.classList.contains("is-auto") && event.cancelable) event.preventDefault();
+        }, { passive: false });
 
         // Open the answer card for the missed word (again from the strip, or automatically).
         function openMissedDialog(auto = false) {
@@ -4126,7 +4205,7 @@
         missedStrip.addEventListener("click", openMissedDialog);
         document.getElementById("missed-dialog-close").addEventListener("click", () => missedDialog.close());
         missedDialog.addEventListener("click", event => {
-            if (event.target === missedDialog) {  // tap outside
+            if (event.target === missedDialog && !onMissedCard(event)) {  // tap outside
                 if (missedDialog.classList.contains("is-auto")) leaveMissedCard(0);
                 else missedDialog.close();
             }
@@ -4913,7 +4992,7 @@
                 randomSession.reveal = false;
                 revealMode(sessionMode, () => {
                     sessionStartedAt = Date.now();
-                    if (cardMode !== "kanji" && cardMode !== "flip" && window.matchMedia("(pointer: fine)").matches) {
+                    if (!isChoiceMode() && cardMode !== "flip" && window.matchMedia("(pointer: fine)").matches) {
                         kanaInput.focus({ preventScroll: true });
                     }
                 }, currentDeck.length);
@@ -5183,7 +5262,7 @@
                 return;
             }
 
-            if ((cardMode === "kanji" || cardMode === "next") && /^[1-4]$/.test(event.key)) {
+            if (isChoiceMode() && /^[1-4]$/.test(event.key)) {
                 const button = choiceGrid.querySelectorAll(".choice-button")[Number(event.key) - 1];
                 if (button) {
                     event.preventDefault();
@@ -5354,9 +5433,9 @@
 
         // Get the answer area ready for a new card (typing box or choice buttons).
         function resetKanaAnswer(item) {
-            const choosing = cardMode === "kanji" || cardMode === "next";
-            choiceArea.querySelector(".kana-label").textContent = cardMode === "next" ? t("choice.next") : t("choice.kanji");
-            choiceGrid.setAttribute("aria-label", cardMode === "next" ? t("choice.next") : t("choice.kanji"));
+            const choosing = isChoiceMode();
+            choiceArea.querySelector(".kana-label").textContent = choiceQuestion();
+            choiceGrid.setAttribute("aria-label", choiceQuestion());
             choiceArea.classList.toggle("hidden", !choosing);
             if (choosing) {
                 renderChoices(item);

@@ -21,6 +21,7 @@ const FILES = [
     "/static/sound.js",
     "/static/lines.js",
     "/static/tango.css",
+    "/static/cozy.css",
     "/static/study-log.js",
     "/static/accounts.js",
     "/static/decks-ui.js",

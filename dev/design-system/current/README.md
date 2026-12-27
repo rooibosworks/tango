@@ -43,7 +43,7 @@ Deck colours are the same in both themes and keep their own text colour, so a de
 
 ## Type
 
-Two families from Google Fonts: **Inter Tight** for interface and numbers, **Noto Sans JP** for Japanese (the `sans` stack falls back to it for kana and kanji automatically). The studied word uses the `jp` stack directly.
+One round family from Google Fonts since 2026-12-27: **M PLUS Rounded 1c** (400, 500, 700, 800) for English, kana, kanji and numbers. (Before: Inter Tight and Noto Sans JP.)
 
 - `display` 48px for the one screen title. `title-lg` for deck names and section headings, `title` for level names and meanings, `stat` for numbers (tabular figures).
 - `word` 72px on the card (48px past four characters), `reading` and `example` beneath it.
@@ -56,6 +56,7 @@ Tight negative tracking on Latin display sizes; Japanese stays at default tracki
 
 - Radii run soft to softer: `radius-sm` 12 (panels, tiles), `radius-md` 16 (levels, answers), `radius-lg` 28 (surfaces), `radius-xl` 36 (deck cards), `radius-pill` (buttons, chips, tab bar).
 - A 4px-based scale: `space-4` phone gutter, `space-6` card padding, `space-12` under content so the tab bar never covers it. Content column max 760px.
+- **Cozy look (2026-12-27):** cards and buttons are puffy: a 3px soft edge and a solid 3–6px ledge underneath in the same colour, never a blur. The app's background has faint dots and two hills. See *Patterns → Cozy look*. The component previews here don't show the ledges yet; the app does (`tangoapp/static/cozy.css`).
 - Two shadows: `shadow-card` for resting surfaces, `shadow-float` for menus and the tab bar. Surfaces also carry a `line` border so they hold their edge in dark.
 - Stacking is the signature: deck cards overlap by `space-6`; the flashcard shows two faded layers behind it.
 
