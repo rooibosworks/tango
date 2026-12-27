@@ -259,3 +259,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Get rid of the hill → removed the hills from every page (cozy.css, nav.js), updated the design system; checked in light, dark and winter; committed, asked before pushing.
 - Push → pushed the removal of the hills to main.
 - Keyboard controls such as Space as a click (needs the mouse to stop timers now); Space and Enter → built both as taps everywhere in a lesson, plus arrows and number keys; fixed arrows answering the card behind the meaning card; `keytest.py`; committed, asked before pushing.
+- A button to return to the previous card after marking it correct by accident → mockups A (between the answer buttons), B (pops up after answering), C (top bar) in `dev/mockups/undo/`; suggested A. Not built; waiting for a pick.
