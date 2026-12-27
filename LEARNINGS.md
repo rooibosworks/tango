@@ -106,7 +106,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 - **Let the sound player rest: the 21 GB bug.** *(Tango on the iMac, 2026-12-27.)*
   - **Seen:** the Mac's sound service (`coreaudiod`) used 21 GB on an 8 GB iMac, almost all compressed or in swap (11 GB of swap files), grew about 6 MB a minute, and used half a processor core all the time.
-  - **Tango's part:** `sound.js` woke the speaker (an `AudioContext`) on the first tap and never let it rest. The Tango web app had been open for 50 hours, which fits the size. The growth itself is inside macOS, so the proof is whether it stays small now; the Microsoft Teams sound driver is the other suspect.
+  - **Tango's part:** `sound.js` woke the speaker (an `AudioContext`) on the first tap and never let it rest. The Tango web app had been open for 50 hours, which fits the size. The growth itself is inside macOS, so the proof is whether it stays small now; the Microsoft Teams sound driver is the other suspect. Quitting the web app did not stop the growth: the sound service still held three speaker requests for web processes that were gone.
   - **Fix:** suspend the `AudioContext` 1.5 seconds after the last sound. The memory only comes back after `sudo killall coreaudiod` or a restart.
   - **How it was found:** `top -l 1 -o mem` shows swapped-out memory (`ps` showed only 50 MB); `pmset -g assertions` names what holds the speaker and for how long.
   - **Missed at first:** Claude said it wasn't Tango before checking who held the speaker. Check first.

@@ -274,3 +274,5 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Lower Tango's limit to 512 MB now; double-check the memory leak, I don't think it's true → limit lowered live and in Terraform; the growth is real (measured again), and Tango was keeping the speaker awake: fixed in `sound.js`, `soundtest.py`; asked before pushing.
 - Make notes about this bug, and a note that Claude monitors deployed apps for leaks; push → `LEARNINGS.md`, a house rule in `CLAUDE.md`, a checklist line in `APP-FEEL.md`, and a leak check in incusapp-deploy; pushed both repos.
 - Can Claude kill the sound service for me; I'm away from home → tried: it needs the Mac password typed on the iMac, the box timed out, nothing changed; offered to quit the 単語 app until then.
+- Quit 単語 → quit it on the iMac; the sound service kept growing, so it needs the restart at home.
+- Does Remote Control only work while Claude desktop runs on the iMac? After a reboot, no more commands? → explained: yes, the app has to be open; add it to the login items so it comes back after a reboot.
