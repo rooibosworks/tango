@@ -290,3 +290,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Is a git pull enough to update the login items, or do they call files in the repo? → explained: the screen lock runs its script from ~/incusapp-deploy, so a pull is enough; the Colima and Claude ones hold their settings themselves and only change when their script runs again.
 - Setup should be self contained, not relying on cloned repo files; plan it, as the standard for all repos → planned in incusapp-deploy's HANDOVER.md, Tango's scripts included; nothing built.
 - Build the self-contained setup, push, delete the cloned folders → Tango's scripts use ~/.tango/setup; details in incusapp-deploy.
+- Give me the prompt for the iMac chat; I won't turn on the desktop app's Remote Control again, don't ask → wrote it (install the self-contained copies, trust ~/claude, delete the clones, restart) and a second one for after the restart; noted the wish in HANDOVER.md.
