@@ -297,3 +297,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Rather a houserules-template that new repos copy from, syncing a rule back only when I say so; or a recurring GitHub Action? → recommended the template and changed the draft; Tango keeps its own CLAUDE.md.
 - Make the card appear again; can the template be made at tiramochi? → yes; changed the draft's address, showed the form for tiramochi.
 - Made tiramochi/houserules-template; push to it → pushed the rules; incusapp-deploy's app template points there; Tango keeps its own rules.
+- Push, then the prompt for the iMac chat → pushed Tango and incusapp-deploy; gave the one-line prompts for Job 1 and Job 2.
