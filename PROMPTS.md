@@ -279,3 +279,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - A way to allow remote control without the full Claude desktop open? → explained `claude remote-control` (already installed on the iMac) and offered to make it start at login; nothing changed.
 - Keep Remote Control reachable when the Terminal window closes; make it part of the incus deploy script; plan first → planned it in incusapp-deploy's HANDOVER.md (login item, optional step in the preparation script); nothing built.
 - Try the windowless Remote Control; update incusapp-deploy with the learnings from here → built and tested against a pretend Mac (the iMac's `claude` isn't signed in, so the real try waits); incusapp-deploy updated; asked before pushing.
+- I'm at the iMac, push → pushed both repos; getting the Remote Control script onto the iMac.
