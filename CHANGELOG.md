@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · Prove it in カード
+- **Idea:** Picking the English meaning should be part of the normal card review, not another mode.
+- **Asked for:** after 覚えた, four meanings to pick from.
+- **Changed:** in カード, 覚えた (or a swipe right, or →) on a card you didn't flip shows four English meanings. Right goes on; wrong counts as もう一回. A flipped card goes straight on. ↶ goes back to the card while the meanings show. The separate 英語 mode is gone. `englishtest.py` became `provetest.py`.
+
+---
+
 ## 2026-12-27 · Back to the last card
 - **Idea:** A card marked 覚えた by accident couldn't be taken back.
 - **Asked for:** a button between もう一回 and 覚えた; タップでめくる as helper text instead of something that looks like a button.

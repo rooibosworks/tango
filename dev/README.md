@@ -38,7 +38,7 @@ Restart the server after editing templates (they are cached).
 | `missedswipe.py` | The answer card after a miss (カード and 読み modes) can be swiped away straight away, a tap still stops the countdown, a small drag springs back, an untouched card fades by itself. Needs `python dev/scripts/serve.py` |
 | `spatest.py` | One-page app: tabs open in frames without reloading Home, back/edge swipe/history, ホーム fades like the other tabs, refresh after changes, haptics, pressed buttons (accounts server on 5071; `python dev/scripts/spatest.py http://127.0.0.1:5071 en-US` for English) |
 | `speedtest.py` | Tabs open from the phone's copy in under 0.6 s while the server takes 2.5 s per request, and swiping between tabs. Needs `python dev/scripts/serve_slow.py 5074 owner@example.com` (slow while `/tmp/tango-slow` exists; the test creates it) |
-| `englishtest.py` | 英語 mode: 4 different meanings, the right one among them, right and wrong answers, fair choices for up to 250 words from each list. Needs `serve.py` |
+| `provetest.py` | カード: 覚えた without flipping shows 4 different meanings; right, wrong, flipped; fair choices for up to 250 words from each list. Needs `serve.py` |
 | `fliptest.py` | カード mode: the first tap flips every card, right after a swipe or with a sliding finger; a short drag springs back. Needs `serve.py` |
 | `undotest.py` | ↶ back to the last card: the lesson is exactly as before, across the review round, and the answer stays gone after a sync. Needs `serve.py` and `serve_acct.py 5071` |
 | `keytest.py` | A lesson with only the keyboard: Space and Enter, arrows, number keys, typing still works. Needs `serve.py` |

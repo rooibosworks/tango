@@ -91,7 +91,7 @@ with sync_playwright() as p:
     check(pg.evaluate("getComputedStyle(document.querySelector('.tg-tabbar')).display") == "none", "tab bar hidden during a lesson")
     for i in range(120):
         if pg.is_visible("#summary-section"): break
-        pg.evaluate("markRemembered()"); pg.wait_for_timeout(50)
+        pg.evaluate("if (cardMode === 'flip' && !answerRevealed) revealCurrentAnswer(); markRemembered()"); pg.wait_for_timeout(50)
         if pg.evaluate("document.getElementById('missed-dialog').open"): pg.evaluate("document.getElementById('missed-dialog').close()")
     pg.wait_for_timeout(800)
     check(pg.is_visible("#summary-section"), "lesson finished")

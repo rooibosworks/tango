@@ -30,6 +30,7 @@ with sync_playwright() as p:
     touch(196, 400, 196, 400); check(not shown(), "a second tap flips it back")
     for n in range(3):
         touch(100, 400, 320, 400); pg.wait_for_timeout(350)
+        pg.evaluate("chooseOption(currentDeck[currentIndex].word)"); pg.wait_for_timeout(700)
         touch(196, 400, 196, 400); check(shown(), f"first tap flips right after swipe {n + 1}")
     touch(196, 400, 196, 400)
     for dx, dy in ((9, 0), (12, 2), (16, 2), (20, 4), (0, 16), (3, 20)):

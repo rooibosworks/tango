@@ -12,8 +12,10 @@ AI help.
 **Study**
 - **今日の分 (spaced repetition):** each day's due cards plus a few new words.
   Right answers wait longer (1, 3, 7, 14, 30, 90 days); wrong ones come back tomorrow.
-- **Five modes:** 読み (type the reading), 意味から (English → reading), 漢字 (pick
-  the kanji), 英語 (pick the English meaning) and カード (flip and swipe). Or 自由に練習 with your own mode and size.
+- **Four modes:** 読み (type the reading), 意味から (English → reading), 漢字 (pick
+  the kanji) and カード (flip and swipe; after 覚えた you prove it by picking the
+  English meaning).
+- **Back:** ↶ takes back an answer you gave by accident. Or 自由に練習 with your own mode and size.
 - **Keyboard:** Space or Enter taps, ← again, → got it, 1–4 pick an answer.
 - **Missed words** come back a few cards later, and collect in a 苦手 deck.
 - **記録:** streak, accuracy, study days and learned words.

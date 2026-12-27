@@ -16,7 +16,7 @@ def finish(pg):
         if pg.evaluate("currentRound") == 1 and pg.evaluate("currentIndex") < 3 and not pg.evaluate("!!(currentDeck[currentIndex] && currentDeck[currentIndex].__repeat)"):
             pg.evaluate("markMissed()")
         else:
-            pg.evaluate("markRemembered()")
+            pg.evaluate("if (cardMode === 'flip' && !answerRevealed) revealCurrentAnswer(); markRemembered()")
         pg.wait_for_timeout(60)
         if pg.evaluate("document.getElementById('missed-dialog').open"):
             pg.evaluate("document.getElementById('missed-dialog').close()")

@@ -92,7 +92,7 @@ Two tabs at the top in a `surface-sunken` pill: **今日の分** (the main one, 
 
 **今日の分** (spaced repetition): a `surface-sunken` box (radius-lg) titled 今日の分 with two white number tiles, 復習 (cards due today) and 新しい単語 (new words, with a `sakura-ink` line such as 「世・向 でまとめて」 when new words share a kanji). Below it the mode step (カード is picked by default; 今日の分 remembers its own mode) and the big start button 「カードで今日の分をはじめる（34枚）」. When nothing is left the box says 今日の分はおわり and the button is greyed out.
 
-**Five modes** in two rows: 読み · 意味から, then 漢字 · 英語 · カード. **英語** (2026-12-27) shows only the kanji; you pick the English meaning from 4 buttons (15px, at most two short meanings each). Wrong answers are about as long as the right one, verbs with verbs, and never share a meaning with it.
+**Four modes** in two rows of two: 読み · 意味から, 漢字 · カード. **カード proves it** (2026-12-27): 覚えた on a card that wasn't flipped keeps the card and shows この単語の意味は？ with 4 English meanings below (15px, at most two short meanings each), わからない and ↶. Right: a moment of `ok`, then the next card. Wrong: the missed-word card. Wrong choices are about as long as the right one, verbs with verbs, and never share a meaning with it.
 
 **自由に練習**: numbered steps, **1** mode, **2** word count. The step numbers are 22px `brand-fill` circles with `on-brand-fill` numbers. おまかせ (random mode and count) is a text button at the bottom. Train-line decks add the line picker here as step 1.
 

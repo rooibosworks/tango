@@ -1409,7 +1409,7 @@
             cursor: pointer;
             touch-action: manipulation;
         }
-        /* 英語: whole meanings instead of a word, so smaller letters. */
+        /* Proving the meaning: whole meanings instead of a word, so smaller letters. */
         .choice-grid.is-english .choice-button { min-height: 68px; padding: 6px 10px; font-family: var(--font-sans); font-size: 15px; line-height: 19px; overflow-wrap: anywhere; }
         .choice-button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
         .choice-button.is-correct { border-color: var(--ok); background: var(--ok); color: var(--on-ok); }
@@ -1682,10 +1682,7 @@
             .level-picker { padding: var(--space-3) var(--space-4) var(--space-4); }
             .level-picker h2 { font-size: 24px; line-height: 30px; margin-bottom: var(--space-1); }
             .back-button { margin-bottom: var(--space-1); }
-            .mode-options { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
-            /* Five modes in two rows: two on top, three below. */
-            .mode-option { grid-column: span 2; }
-            .mode-option:nth-child(-n+2) { grid-column: span 3; }
+            .mode-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
             .mode-option { min-height: 52px; padding: var(--space-2) var(--space-3); gap: var(--space-2); }
             .mode-option[aria-checked="true"] { padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
             .mode-icon { min-width: 34px; height: 30px; font-size: 12px; }
@@ -2164,9 +2161,6 @@
                 </button>
                 <button type="button" class="mode-option" role="radio" data-mode="kanji">
                     <span class="mode-text"><strong>{{ t("mode.kanji") }}</strong><span>{{ t("mode.kanjiDesc") }}</span></span>
-                </button>
-                <button type="button" class="mode-option" role="radio" data-mode="english">
-                    <span class="mode-text"><strong>{{ t("mode.english") }}</strong><span>{{ t("mode.englishDesc") }}</span></span>
                 </button>
                 <button type="button" class="mode-option" role="radio" data-mode="flip">
                     <span class="mode-text"><strong>{{ t("mode.flip") }}</strong><span>{{ t("mode.flipDesc") }}</span></span>
@@ -2905,8 +2899,8 @@
                         exampleHintSentence.textContent = (exampleHintMasked && !answerRevealed) ? exampleHintMasked : exampleHintFull;
                         if (result.translation) {
                             exampleHintTranslation.textContent = result.translation;
-                            // In 英語 the translation would give the answer away.
-                            exampleHintTranslationButton.classList.toggle("hidden", cardMode === "english" && !answerRevealed);
+                            // While you prove the meaning, the translation would give the answer away.
+                            exampleHintTranslationButton.classList.toggle("hidden", proving);
                         }
                         renderExampleHintProgress("completed", status.elapsed_seconds);
                         exampleHintButton.textContent = t("ai.another");
@@ -3088,7 +3082,6 @@
             reading: { label: t("mode.reading"), desc: t("mode.readingLong") },
             meaning: { label: t("mode.meaning"), desc: t("mode.meaningLong") },
             kanji: { label: t("mode.kanji"), desc: t("mode.kanjiLong") },
-            english: { label: t("mode.english"), desc: t("mode.englishLong") },
             flip: { label: t("mode.flip"), desc: t("mode.flipLong") }
         };
         const RANDOM_SIZES = [10, 20, 40, 80];
@@ -3197,7 +3190,7 @@
             return originalDeck.filter(entry => entry && entry.word);
         }
 
-        // The short meaning on a 英語 button: the first two meanings if they're short, else one.
+        // The short meaning on an answer button: the first two meanings if they're short, else one.
         // Notes in brackets are left out: "to catch (e.g. a ball); to grab" → "to catch; to grab".
         function choiceMeaning(item) {
             const whole = String(item && item.meaning || "").trim();
@@ -3212,7 +3205,7 @@
                 .map(part => part.replace(/^\s*(to|a|an|the)\s+/, "").trim()).filter(Boolean);
         }
 
-        // Words that can be wrong answers in 英語: none may share a meaning with the right one.
+        // Words that can be wrong answers when you prove the meaning: none may share a meaning with the right one.
         function englishPool(item) {
             const right = new Set(meaningParts(item));
             return choicePool().filter(entry => entry.word !== item.word && entry.meaning && !meaningParts(entry).some(part => right.has(part)));
@@ -3223,7 +3216,6 @@
             if (item.__prev) return "next";
             let mode = sessionMode;
             if (mode === "meaning" && !item.meaning) mode = "reading";
-            if (mode === "english" && (!item.meaning || englishPool(item).length < 1)) mode = "reading";
             if (mode === "kanji" && (!firstReadingOf(item) || choicePool().length < 2)) mode = "reading";
             return mode;
         }
@@ -3439,7 +3431,7 @@
                     .map(entry => originalDeck.find(other => String(other.word).split(/[、,，/／]/)[0] === entry.name) || { word: entry.name });
                 return drawChoices(item, shuffledCopy(near).slice(0, 3));
             }
-            if (cardMode === "english") return drawChoices(item, englishDistractors(item));
+            if (proving) return drawChoices(item, englishDistractors(item));
             const target = Array.from(item.word);
             const targetChars = new Set(target);
             const others = choicePool()
@@ -3455,7 +3447,7 @@
             return drawChoices(item, shuffledCopy(others).slice(0, 3));
         }
 
-        // 英語: 3 wrong meanings of about the same length and kind ("to …" with "to …"), all different.
+        // Proving the meaning: 3 wrong ones of about the same length and kind ("to …" with "to …"), all different.
         function englishDistractors(item) {
             const text = choiceMeaning(item);
             const isVerb = value => /^to /i.test(value);
@@ -3476,19 +3468,19 @@
             return picked;
         }
 
-        // What a choice button says: the English meaning in 英語, the word in the other modes.
+        // What a choice button says: the English meaning while proving it, the word in the other modes.
         function choiceText(option) {
-            return cardMode === "english" ? choiceMeaning(option) : option.word;
+            return proving ? choiceMeaning(option) : option.word;
         }
 
         // Modes where you pick the answer from 4 buttons.
         function isChoiceMode() {
-            return cardMode === "kanji" || cardMode === "next" || cardMode === "english";
+            return cardMode === "kanji" || cardMode === "next" || proving;
         }
 
         // The question above the 4 buttons.
         function choiceQuestion() {
-            return cardMode === "next" ? t("choice.next") : cardMode === "english" ? t("choice.english") : t("choice.kanji");
+            return cardMode === "next" ? t("choice.next") : proving ? t("choice.english") : t("choice.kanji");
         }
 
         // Draw the multiple-choice buttons: the right answer plus wrong ones, mixed.
@@ -3496,12 +3488,12 @@
             const options = shuffledCopy([item, ...distractors]);
             choiceGrid.textContent = "";
             choiceGrid.classList.remove("is-done");
-            choiceGrid.classList.toggle("is-english", cardMode === "english");
+            choiceGrid.classList.toggle("is-english", proving);
             options.forEach((option, index) => {
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "choice-button";
-                button.lang = cardMode === "english" ? "en" : "ja";
+                button.lang = proving ? "en" : "ja";
                 button.textContent = choiceText(option);
                 button.dataset.word = option.word;
                 button.setAttribute("aria-label", `${index + 1}: ${choiceText(option)}`);
@@ -3534,7 +3526,7 @@
             choiceStatus.textContent = t("answer.correctIs", { answer: choiceText(item) });
             choiceStatus.className = "kana-status is-wrong";
             const picked = choicePool().find(entry => entry.word === word);
-            const esc = String(cardMode === "english" && picked ? choiceMeaning(picked) : word).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+            const esc = String(proving && picked ? choiceMeaning(picked) : word).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
             missWithPopup(item, t("answer.yours", { answer: `<u>${esc}</u>` }));
         }
 
@@ -3577,7 +3569,7 @@
 
         // 読み, 意味から, 漢字 and 次の駅: what you type or pick decides. Only カード asks you to judge yourself.
         function inputDecides() {
-            return cardMode !== "flip";
+            return cardMode !== "flip" || proving;
         }
 
         // Set the words on the two answer buttons for this mode.
@@ -3922,6 +3914,7 @@
             deckChipDot.style.background = deckColors[chipDeck] || "var(--sakura)";
             repeatBadge.classList.toggle("hidden", !item.__repeat);
             newBadge.classList.toggle("hidden", !item.__new || Boolean(item.__repeat));
+            proving = false;
             undoButton.disabled = answerHistory.length === 0;
             hideAnswer();
             renderPrompt(item);
@@ -3932,7 +3925,7 @@
             answerRevealed = false;
             answerShownAsFeedback = false;
             typedResult = null;
-            cardLabel.textContent = cardMode === "english" ? t("card.pickEnglish") : cardMode === "kanji"
+            cardLabel.textContent = cardMode === "kanji"
                 ? t("card.pickKanji")
                 : cardMode === "flip" ? t("card.tapToSee") : t("card.typeReading");
             setActionLabels("unanswered");
@@ -3983,6 +3976,8 @@
         // ----- Back to the last card (the ↶ button, or Backspace) -----
         // What the lesson looked like before each answer, newest last.
         let answerHistory = [];
+        // カード: true while the four English meanings are showing, after 覚えた.
+        var proving = false;
         const undoButton = document.getElementById("undo-button");
 
         // Keep a copy of the lesson as it is now, just before an answer changes it.
@@ -3998,10 +3993,24 @@
             });
         }
 
+        // カード, after 覚えた: show four English meanings, so you prove you remember.
+        function startProving(item) {
+            proving = true;
+            resetKanaAnswer(item);
+            setActionLabels("unanswered");
+            undoButton.disabled = false;
+            exampleHintTranslationButton.classList.add("hidden");
+            exampleHintTranslation.classList.add("hidden");
+            cardLabel.textContent = t("choice.english");
+        }
+
         // Take the last answer back: the card returns, and the answer leaves your 記録.
         function undoLastAnswer() {
             // Just answered, and the next card is still on its way: wait for it.
-            if (sessionFinished || !answerHistory.length || (typedResult && !answerShownAsFeedback)) return;
+            if (sessionFinished || (typedResult && !answerShownAsFeedback)) return;
+            // 覚えた by accident, with the meanings showing: just back to the card.
+            if (proving) { renderCard(); return; }
+            if (!answerHistory.length) return;
             const last = answerHistory.pop();
             ({ currentIndex, currentRound, completedRounds, currentDeck, missedThisRound, missedFirstRound,
                 firstRoundRemembered, correctedWords, repeatCounts } = last);
@@ -4336,6 +4345,11 @@
             if (inputDecides() && typedResult !== "correct") return;
 
             const item = currentDeck[currentIndex];
+            // カード: prove it first, unless the card was flipped (the meaning was already there).
+            if (cardMode === "flip" && !proving && !answerRevealed && item.meaning && englishPool(item).length) {
+                startProving(item);
+                return;
+            }
             rememberState(true);
             logAnswer(item, true);
 
@@ -4346,8 +4360,8 @@
                 correctedWords.add(item.word);
             }
 
-            // カード mode: one swipe is enough (the learner already flipped the card if they wanted to).
-            if (cardMode === "flip") {
+            // カード mode with the card flipped (or nothing to prove): straight on.
+            if (cardMode === "flip" && !proving) {
                 const readingWasShown = answerRevealed;
                 currentIndex++;
                 renderCard();
@@ -5504,7 +5518,7 @@
                 if (document.activeElement === kanaInput) kanaInput.blur();
             }
             kanaLabel.textContent = cardMode === "meaning" ? t("field.labelMeaning") : t("field.label");
-            const flipping = cardMode === "flip";
+            const flipping = cardMode === "flip" && !proving;
             if (flipping && document.activeElement === kanaInput) kanaInput.blur();
             setFlipHint(flipping ? "front" : null);
             kanaExpected = (choosing || flipping) ? [] : readingAlternatives(item);
