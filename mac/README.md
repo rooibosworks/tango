@@ -25,4 +25,6 @@ Tango runs at home, so nothing tells you if the Mac loses power, the internet dr
 
 The container then opens that address every 5 minutes while Tango and the tunnel run (or its `/fail` version when something is wrong). If the visits stop, healthchecks.io emails you, and again when Tango is back. Keep the address private: anyone with it could send fake "all fine" pings.
 
+Without it there is still GitHub's **Health check**, but that only looks after a push to `main` or when you start it by hand.
+
 Settings: `~/.tango/settings.json`. Tokens: the macOS Keychain (`tango-…`). Colima's log: `~/.tango/colima.log`. Versions of the makers' downloads: `~/.tango/tools.json`.

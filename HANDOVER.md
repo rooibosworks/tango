@@ -28,6 +28,7 @@ A Japanese vocabulary app: Flask + Jinja + plain JS, on Azure App Service. See `
 ## How changes go live
 
 - **Code:** since 2026-12-24 nothing deploys to Azure (workflow removed; Azure keeps the last deployed version). On the Mac, the container's updater pulls `main` every minute and rolls back a version that doesn't start.
+- **Health check (2026-12-27):** `.github/workflows/health-check.yml` runs on every push to `main` (waits up to 5 minutes until `/api/health` shows that commit) and by hand (only: does it answer). It doesn't watch between pushes; the 5-minute alert ping would, but has no address yet (`mac/README.md`).
 - **Azure setup (Bicep):** only the owner runs `bicep/setup-accounts.ps1`. Never deploy Bicep any other way.
 - Details: `bicep/ACCOUNTS-SETUP.md` ("Two separate deploys").
 

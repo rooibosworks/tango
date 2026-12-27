@@ -180,7 +180,9 @@ check(accounts.store().get("users", "user", new["id"]) is None, "the account row
 check(accounts.store().query("decks", new["id"]) == [], "its decks are gone")
 
 # 11. Health checks.
-check(client.get("/api/health").get_json() == {"status": "ok"}, "/api/health answers without signing in")
+h = client.get("/api/health").get_json()
+check(h.get("status") == "ok", "/api/health answers without signing in")
+check(len(h.get("commit", "")) == 40, "/api/health says which commit is running")
 h = client.get("/api/health/accounts").get_json()
 check(h.get("storage_ok") and h.get("storage") == "SQLite (tango.db)" and h.get("sign_in"), "/api/health/accounts: SQLite and Cloudflare on")
 w = client.get("/api/health/whoami", headers=owner).get_json()

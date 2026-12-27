@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import threading
 import time
 import uuid
@@ -1055,10 +1056,24 @@ def api_news():
 
 # =========================================================================== 11. Health check
 
+def _running_commit():
+    """The Git commit this Tango was started from ("" if Git can't say)."""
+    try:
+        result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=BASE_DIR, capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return result.stdout.strip()
+
+
+# Asked once, at the start: the files can already be newer than the Tango that's running.
+RUNNING_COMMIT = _running_commit()
+
+
 @app.route("/api/health")
 def api_health():
-    """The Mac's updater and alert ping check this to see that Tango is running."""
-    return jsonify({"status": "ok"})
+    """Says that Tango is running, and which version. The Mac's updater, the alert
+    ping and GitHub's health check (.github/workflows/health-check.yml) look at it."""
+    return jsonify({"status": "ok", "commit": RUNNING_COMMIT})
 
 
 if __name__ == "__main__":

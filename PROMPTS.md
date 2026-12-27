@@ -282,3 +282,5 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - I'm at the iMac, push → pushed both repos; getting the Remote Control script onto the iMac.
 - Remote Control on the iMac without a window or the desktop app: set up, fixed and tried from the phone; a claude container kept as a plan → details in incusapp-deploy's PROMPTS.md and HANDOVER.md.
 - Push → pushed incusapp-deploy and Tango's notes.
+- A GitHub Action as a (partial) health check: ask Tango's health page on every push to main, fail if it doesn't come back in time, and startable by hand → added `.github/workflows/health-check.yml`; `/api/health` now says which commit is running, so an old version still answering doesn't count.
+- Push → pushed this and incusapp-deploy; watched the first health check run.

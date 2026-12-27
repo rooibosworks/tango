@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · A health check on GitHub
+- **Idea:** Know when a push breaks Tango, without a separate alert service.
+- **Asked for:** a GitHub Action that asks Tango's health page after every push to `main` and fails if it doesn't answer in time; also startable by hand.
+- **Changed:** new workflow `health-check.yml`. `/api/health` now also says which commit is running, so the check waits (up to 5 minutes) for the new version instead of being happy with the old one. By hand it only checks that Tango answers. It's a partial check: nothing looks between pushes.
+
+---
+
 ## 2026-12-27 · The speaker rests between sounds
 - **Idea:** The iMac's sound service had grown to 21 GB.
 - **Asked for:** double-check that it's real; lower Tango's memory limit to 512 MB.

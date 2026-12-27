@@ -1,0 +1,60 @@
+# The health check: asks Tango on the Mac if it's running.
+#
+# - After every push to main: waits until the Mac runs that push. It fails if that
+#   takes longer than 5 minutes (Tango is down, or the Mac went back to the version before).
+# - By hand (Actions → Health check → Run workflow): only checks that Tango answers.
+#
+# When it fails, the run is red here, and GitHub emails whoever pushed.
+name: Health check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# It only opens a public web page, so it gets no access to this repo.
+permissions: {}
+
+# A newer push replaces a check that's still waiting for an older one.
+concurrency:
+  group: health-check-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Does Tango answer?
+        env:
+          ADDRESS: https://tango.rooibosworks.com/api/health
+          # The version to wait for. Empty when run by hand: any version is fine.
+          WANTED: ${{ github.event_name == 'push' && github.sha || '' }}
+          # How long to keep trying, in seconds: 5 minutes after a push, 1 by hand.
+          PERIOD: ${{ github.event_name == 'push' && 300 || 60 }}
+        run: |
+          # Ask every 10 seconds until the answer is right or the time is up.
+          end=$((SECONDS + PERIOD))
+          while true; do
+            answer=$(curl -fsS -m 10 "$ADDRESS" 2>&1) || true
+            status=$(echo "$answer" | jq -r '.status' 2> /dev/null) || true
+            commit=$(echo "$answer" | jq -r '.commit' 2> /dev/null) || true
+
+            if [ "$status" = "ok" ] && { [ -z "$WANTED" ] || [ "$commit" = "$WANTED" ]; }; then
+              echo "Tango is running (version $commit)."
+              exit 0
+            fi
+            if [ "$SECONDS" -ge "$end" ]; then
+              break
+            fi
+            echo "Not yet: $answer"
+            sleep 10
+          done
+
+          # Time's up: say which of the two problems it is.
+          if [ "$status" = "ok" ]; then
+            echo "::error::Tango answers, but not with this push. It still runs version $commit."
+          else
+            echo "::error::Tango doesn't answer: $answer"
+          fi
+          exit 1

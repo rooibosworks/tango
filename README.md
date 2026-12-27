@@ -51,6 +51,7 @@ AI help.
 | AI | Cloudflare Workers AI |
 | Backups | daily to a private GitHub repo, plus 7 daily snapshots on the iMac; the iPhone keeps its own copy too (`dev/PHONE-BACKUP.md`) |
 | Updates | push to `main` → live within a minute; if it doesn't start, the old version comes back |
+| Health check | after each push GitHub checks that the Mac runs it within 5 minutes; any time by hand: **Actions → Health check → Run workflow** |
 
 The general version of this setup, for any app, is
 [rooibosworks/incusapp-deploy](https://github.com/rooibosworks/incusapp-deploy).
