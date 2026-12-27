@@ -14,29 +14,32 @@
 #     any more, so it would try to build them from source.
 # Run mac/0-install-tools.sh first (git and PowerShell).
 #
-# Options (use the downloaded copy in ~/tango to pass them):
-#   pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-2026-12-24
+# Options (use the installed copy in ~/.tango/setup to pass them):
+#   pwsh ~/.tango/setup/mac/2-install-tango.ps1 -Import ~/tango-export-2026-12-24
 #       also loads the data exported from Azure (dev/scripts/export_azure.py)
-#   pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/Downloads/tango-phone-backup.json
+#   pwsh ~/.tango/setup/mac/2-install-tango.ps1 -Import ~/Downloads/tango-phone-backup.json
 #       or the phone backup (dev/scripts/phone-backup.js): it's turned into the
 #       same kind of folder first (dev/scripts/phone_backup_to_export.py)
-#   pwsh ~/tango/mac/2-install-tango.ps1 -ChangeSettings
+#   pwsh ~/.tango/setup/mac/2-install-tango.ps1 -ChangeSettings
 #       asks all the questions again (domain, emails, tokens)
+#   pwsh ~/.tango/setup/mac/2-install-tango.ps1 -Update
+#       only gets the newest version of these scripts; Tango itself isn't touched
 #
 # Settings are kept in ~/.tango/settings.json, tokens in the macOS Keychain,
 # and Terraform's state in ~/.tango/. Nothing private goes into the repo.
 
 param(
     [string]$Import = "",
-    [switch]$ChangeSettings
+    [switch]$ChangeSettings,
+    [switch]$Update
 )
 
 $ErrorActionPreference = "Stop"
 
 # Where things live.
 $RepoUrl      = "https://github.com/rooibosworks/tango.git"
-$RepoDir      = Join-Path $HOME "tango"
 $TangoDir     = Join-Path $HOME ".tango"
+$SetupDir     = Join-Path $TangoDir "setup"         # the installed copy of the setup files
 $SettingsFile = Join-Path $TangoDir "settings.json"
 $AgentLabel   = "com.komorebidev.tango.colima"
 $AgentFile    = Join-Path $HOME "Library/LaunchAgents/$AgentLabel.plist"
@@ -424,23 +427,34 @@ function Install-ColimaAgent {
 }
 
 
-# --------------------------------------------------------------------------- 5. the repo
+# --------------------------------------------------------------------------- 5. the installed copy of the setup files
 
-# Downloads this repo into ~/tango, or updates it.
-function Update-Repo {
-    Write-Step "Getting Tango's repo into $RepoDir"
-    if (-not (Test-Path $RepoDir)) {
-        Invoke-Checked git clone --quiet $RepoUrl $RepoDir
-    } elseif (Test-Path (Join-Path $RepoDir ".git")) {
-        # The repo moved (komorebidev -> rooibosworks, 2026-12-25): point older copies at the new address.
-        & git -C $RepoDir remote set-url origin $RepoUrl
-        & git -C $RepoDir pull --quiet --ff-only
-        if ($LASTEXITCODE -ne 0) {
-            Write-Host "Couldn't update $RepoDir (changes made there?). Using it as it is." -ForegroundColor Yellow
-        }
-    } else {
-        throw "$RepoDir exists but isn't a copy of the repo. Move it away and run this again."
+# Downloads the newest setup files into the installed copy (~/.tango/setup).
+# Everything on this Mac uses that copy, so no cloned folder has to stay around.
+function Update-Setup {
+    Write-Step "Getting the newest setup files into $SetupDir"
+    $download = Join-Path $TangoDir "download"
+    $new = "$SetupDir.new"
+    Remove-Item $download, $new -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Force -Path $TangoDir | Out-Null
+    & git clone --quiet --depth 1 $RepoUrl $download
+    if ($LASTEXITCODE -ne 0) {
+        if (-not (Test-Path $SetupDir)) { throw "Couldn't download $RepoUrl." }
+        Write-Host "Couldn't download the newest version. Using the installed copy as it is." -ForegroundColor Yellow
+        return
     }
+    # Keep only what the setup uses. The app itself lives in its container.
+    New-Item -ItemType Directory -Force -Path (Join-Path $new "dev") | Out-Null
+    Move-Item (Join-Path $download "mac"), (Join-Path $download "terraform") $new
+    Move-Item (Join-Path $download "dev/scripts") (Join-Path $new "dev")
+    Set-Content -Path (Join-Path $new "VERSION") -Value "$(& git -C $download rev-parse HEAD)"
+    Remove-Item $download -Recurse -Force
+    # Step out of the folder first if we're in it: it's about to be replaced.
+    if ("$PWD".StartsWith($SetupDir)) { Set-Location $HOME }
+    # Only now replace the old copy, so a failed download never leaves the Mac without one.
+    Remove-Item $SetupDir -Recurse -Force -ErrorAction SilentlyContinue
+    Move-Item $new $SetupDir
+    Write-Host "Version $((Get-Content (Join-Path $SetupDir "VERSION")).Substring(0, 7))."
 }
 
 
@@ -460,7 +474,7 @@ function Set-TerraformVariables($config) {
     $env:TF_VAR_open_signup           = $(if ($s.open_signup) { "true" } else { "false" })
     $env:TF_VAR_backup_repo           = $s.backup_repo
     $env:TF_VAR_healthcheck_url       = $s.healthcheck_url
-    # Terraform's working files stay in ~/.tango, not in the repo.
+    # Terraform's working files stay in ~/.tango, not in the setup folder.
     $env:TF_DATA_DIR = Join-Path $TangoDir "terraform-data"
     # Where the incus command keeps its connections on a Mac (Terraform's Incus
     # plugin looks in ~/.config/incus otherwise, and doesn't find Colima's).
@@ -488,7 +502,7 @@ function Import-ExistingEmailCode($tf, $config) {
 # Creates or updates everything in terraform/: the container, the tunnel, the sign-in.
 function Invoke-Terraform($config) {
     Write-Step "Terraform: container, tunnel and sign-in"
-    $tf = Join-Path $RepoDir "terraform"
+    $tf = Join-Path $SetupDir "terraform"
     Set-TerraformVariables $config
     Invoke-Checked terraform "-chdir=$tf" init -input=false -upgrade "-backend-config=path=$(Join-Path $TangoDir 'terraform.tfstate')"
     Import-ExistingEmailCode $tf $config
@@ -507,7 +521,7 @@ function Import-AzureExport($folder) {
     # The phone backup is one .json file: turn it into an export folder first.
     if ($folder.EndsWith(".json")) {
         Write-Host "This is the phone backup. Turning it into an export folder:"
-        $lines = @(& python3 (Join-Path $RepoDir "dev/scripts/phone_backup_to_export.py") $folder)
+        $lines = @(& python3 (Join-Path $SetupDir "dev/scripts/phone_backup_to_export.py") $folder)
         if ($LASTEXITCODE -ne 0) { throw "Could not read the phone backup." }
         $lines | Select-Object -SkipLast 1 | ForEach-Object { Write-Host $_ }
         $folder = $lines[-1]
@@ -599,11 +613,15 @@ function Test-Everything($config) {
 
 # --------------------------------------------------------------------------- run everything
 
+if ($Update) {
+    Update-Setup
+    return
+}
 Test-ThisMac
 Install-Programs
 $config = Get-Settings
 Install-ColimaAgent
-Update-Repo
+Update-Setup
 Invoke-Terraform $config
 if ($Import) { Import-AzureExport $Import }
 Test-Everything $config

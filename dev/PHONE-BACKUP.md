@@ -41,7 +41,7 @@ Any Mac works; it doesn't need a copy of Tango.
 ## Load it into Tango on the Mac
 
 ```
-pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/Downloads/tango-phone-backup.json
+pwsh ~/.tango/setup/mac/2-install-tango.ps1 -Import ~/Downloads/tango-phone-backup.json
 ```
 
 It runs `dev/scripts/phone_backup_to_export.py` first, which turns the file into the same

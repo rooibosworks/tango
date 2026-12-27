@@ -2,7 +2,7 @@
 # Copies all of Tango's data out of Azure into a folder tango-export-<date>/ in your
 # home folder (dev/scripts/export_azure.py does the copying). Run it once, in Terminal,
 # after 0-install-tools.sh:
-#   bash ~/tango/mac/export-from-azure.sh
+#   bash ~/.tango/setup/mac/export-from-azure.sh
 #
 # It needs Python and the Azure command-line tool (az). They go into their own folder,
 # ~/tango-export-env, so Tango and the rest of the Mac don't need them; delete that
@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-REPO_DIR="$HOME/tango"
+REPO_DIR="$HOME/.tango/setup"
 ENV_DIR="$HOME/tango-export-env"
 PY_DIR="$ENV_DIR/python"          # the Python with the Azure libraries
 
@@ -82,4 +82,4 @@ cd "$HOME"
 "$PY_DIR/bin/python" "$REPO_DIR/dev/scripts/export_azure.py"
 
 step "Done. Check the tango-export-<date> folder in your home folder, then install Tango:"
-echo "  pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-<date>"
+echo "  pwsh ~/.tango/setup/mac/2-install-tango.ps1 -Import ~/tango-export-<date>"

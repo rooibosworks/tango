@@ -2,9 +2,9 @@
 the same folder export_azure.py makes, so Tango on the Mac can load it.
 
 Use it on the Mac (only Python's own libraries, so the Mac's python3 is enough):
-    python3 ~/tango/dev/scripts/phone_backup_to_export.py ~/Downloads/tango-phone-backup.json
+    python3 ~/.tango/setup/dev/scripts/phone_backup_to_export.py ~/Downloads/tango-phone-backup.json
 or let the install script do it:
-    pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/Downloads/tango-phone-backup.json
+    pwsh ~/.tango/setup/mac/2-install-tango.ps1 -Import ~/Downloads/tango-phone-backup.json
 
 What you get: a folder tango-export-phone-<date>/ next to the backup, with
   tables.json   your account, your decks and every word in them

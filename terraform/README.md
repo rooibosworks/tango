@@ -46,7 +46,7 @@ Make two tokens at Cloudflare (Profile → API Tokens → Create Token → Start
 The owner makes the Terraform token with a **7-day expiry** (first one: 2026-12-25, so it stops working on 2027-01-01). It's only used while `2-install-tango.ps1` runs, and every run uses it (Terraform checks the tunnel, address and sign-in each time). So, **before running the install again** after it has expired:
 
 1. Make a new one the same way (the two policies above).
-2. Run `pwsh ~/tango/mac/2-install-tango.ps1 -ChangeSettings`, press Enter to keep each answer, paste the new Terraform token when it asks, and press Enter for the other two tokens.
+2. Run `pwsh ~/.tango/setup/mac/2-install-tango.ps1 -ChangeSettings`, press Enter to keep each answer, paste the new Terraform token when it asks, and press Enter for the other two tokens.
 
 If that gets tiresome, make it with **no expiry** instead and keep it in a password manager; the install keeps it in the Mac's Keychain either way. Tango itself keeps running when this token expires: only the install needs it.
 

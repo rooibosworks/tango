@@ -9,7 +9,7 @@
 #
 # To put everything back (normal sleep, FileVault on, no automatic login,
 # Screen Sharing off):
-#   pwsh ~/tango/mac/1-prepare-mac.ps1 -Undo
+#   pwsh ~/.tango/setup/mac/1-prepare-mac.ps1 -Undo
 
 param(
     [switch]$Undo

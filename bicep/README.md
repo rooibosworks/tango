@@ -145,7 +145,7 @@ az webapp config show -n tangoapp-d3c0 -g tango-d3c0 --query alwaysOn
 Before deleting anything (or when the credits run out), copy every account, deck, word and study log to your computer. The subscription must be active. On the Mac, after `mac/0-install-tools.sh`:
 
 ```bash
-bash ~/tango/mac/export-from-azure.sh
+bash ~/.tango/setup/mac/export-from-azure.sh
 ```
 
 It installs its own Python and Azure tool in `~/tango-export-env` (Homebrew on Apple silicon; uv and PyPI on Intel Macs, which Homebrew no longer has ready-made versions for), signs you in with `az login`, and runs `dev/scripts/export_azure.py`.

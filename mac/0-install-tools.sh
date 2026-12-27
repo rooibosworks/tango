@@ -5,19 +5,19 @@
 # It installs:
 #   - Apple's command-line tools (they include git)
 #   - PowerShell (pwsh), which the other scripts run in
-#   - a copy of Tango's repo in ~/tango
+#   - Tango's setup files in ~/.tango/setup
 #
 # Where PowerShell comes from:
 #   - an Apple silicon Mac with Homebrew: Homebrew (brew install powershell)
 #   - an Intel Mac, or a Mac without Homebrew: Microsoft's own installer from GitHub
 #     (Homebrew has no ready-made Intel versions any more, so it would build from source)
 #
-# Safe to run again: it skips what is already there and updates ~/tango.
+# Safe to run again: it skips what is already there and updates ~/.tango/setup.
 
 set -euo pipefail
 
 REPO_URL="https://github.com/rooibosworks/tango.git"
-REPO_DIR="$HOME/tango"
+SETUP_DIR="$HOME/.tango/setup"
 
 # Prints a step heading, so it's easy to see how far the script got.
 step() {
@@ -86,22 +86,21 @@ fi
 export PATH="/usr/local/bin:$PATH"
 pwsh --version
 
-# 4. Tango's repo
-step "Tango's repo in $REPO_DIR"
-if [ ! -d "$REPO_DIR" ]; then
-    git clone --quiet "$REPO_URL" "$REPO_DIR"
-    echo "Downloaded."
-elif [ -d "$REPO_DIR/.git" ]; then
-    # The repo moved (komorebidev → rooibosworks, 2026-12-25): point older copies at the new address.
-    git -C "$REPO_DIR" remote set-url origin "$REPO_URL"
-    git -C "$REPO_DIR" pull --quiet --ff-only || echo "Couldn't update $REPO_DIR (changes made there?). Using it as it is."
-    echo "Updated."
-else
-    echo "$REPO_DIR exists but isn't a copy of the repo. Move it away and run this again."
-    exit 1
-fi
+# 4. The installed copy of the setup files. Nothing on this Mac needs a cloned folder after this.
+step "The setup files in $SETUP_DIR"
+DOWNLOAD="$HOME/.tango/download"
+mkdir -p "$HOME/.tango"
+rm -rf "$DOWNLOAD" "$SETUP_DIR.new"
+git clone --quiet --depth 1 "$REPO_URL" "$DOWNLOAD"
+mkdir -p "$SETUP_DIR.new/dev"
+mv "$DOWNLOAD/mac" "$DOWNLOAD/terraform" "$SETUP_DIR.new/"
+mv "$DOWNLOAD/dev/scripts" "$SETUP_DIR.new/dev/"
+git -C "$DOWNLOAD" rev-parse HEAD > "$SETUP_DIR.new/VERSION"
+rm -rf "$DOWNLOAD" "$SETUP_DIR"
+mv "$SETUP_DIR.new" "$SETUP_DIR"
+echo "Downloaded."
 
 step "Done. Next steps (mac/README.md):"
-echo "  1. Export from Azure:   bash ~/tango/mac/export-from-azure.sh"
-echo "  2. Prepare the Mac:     pwsh ~/tango/mac/1-prepare-mac.ps1"
-echo "  3. Install Tango:       pwsh ~/tango/mac/2-install-tango.ps1 -Import ~/tango-export-<date>"
+echo "  1. Export from Azure:   bash ~/.tango/setup/mac/export-from-azure.sh"
+echo "  2. Prepare the Mac:     pwsh ~/.tango/setup/mac/1-prepare-mac.ps1"
+echo "  3. Install Tango:       pwsh ~/.tango/setup/mac/2-install-tango.ps1 -Import ~/tango-export-<date>"

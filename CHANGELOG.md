@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · The Mac scripts don't need a cloned folder
+- **Idea:** Login items and later runs shouldn't depend on a folder someone may delete.
+- **Asked for:** self-contained after the first run, as the standard for all repos.
+- **Changed:** Tango's Mac scripts keep one installed copy in `~/.tango/setup` and use only that; `2-install-tango.ps1 -Update` gets the newest one without touching Tango. New house rule. Nothing in the app changed.
+
+---
+
 ## 2026-12-27 · A health check on GitHub
 - **Idea:** Know when a push breaks Tango, without a separate alert service.
 - **Asked for:** a GitHub Action that asks Tango's health page after every push to `main` and fails if it doesn't answer in time; also startable by hand.
