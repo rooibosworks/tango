@@ -286,3 +286,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Push → pushed this and incusapp-deploy; watched the first health check run.
 - Check the repo for the latest progress (from the cloud chat) → read what the iMac chat pushed, checked that GitHub's first health check passed; nothing changed.
 - Fix the screen lock script and push → fixed and pushed in incusapp-deploy; this log pushed along.
+- Can I keep prompting here instead of switching to the iMac chat? → explained: yes for code, docs and pushes; the iMac itself is only reachable from its own chat, or here when the Claude app on it shares a folder.
