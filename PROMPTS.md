@@ -265,3 +265,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - B, and push everything together → built it: カード asks for the English meaning after 覚えた (not on flipped cards); 英語 mode removed; tests rewritten; pushed with the keyboard controls, ↶ and the flip hint.
 - ← and → act on the screen below while the mistake card is open; push the fix → already fixed with the keyboard controls but not pushed; added checks for both keys while counting and stopped (`keytest.py`); pushed with the rest.
 - Remove the 練習アプリ subtext under the Tango heading → removed (復習アプリ) from Home in both languages, and put ⚙ back on the top row on computers; committed, asked before pushing.
+- Push → pushed the removed line and the ⚙ fix to main.
