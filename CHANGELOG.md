@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · House rule: stage everything for the owner
+- **Idea:** Copying commands is slow and easy to get wrong.
+- **Asked for:** Claude stages everything as much as possible, even if working out how takes longer.
+- **Changed:** a rule in `CLAUDE.md` and a lesson in `LEARNINGS.md`. Nothing in the app changed.
+
+---
+
 ## 2026-12-27 · The Mac scripts don't need a cloned folder
 - **Idea:** Login items and later runs shouldn't depend on a folder someone may delete.
 - **Asked for:** self-contained after the first run, as the standard for all repos.

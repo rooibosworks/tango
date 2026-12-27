@@ -146,6 +146,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ## 6. Working with Claude
 
+- **Stage everything for the owner.** *Every command to copy is a chance for a typo, the wrong window or the wrong folder. On a Mac: a `.command` file opened with `open` starts a Terminal with the command running, `osascript` shows a password box for `sudo -A`, and steps written in the repo need only one line to start (2026-12-27).*
 - **Keep the house rules in `CLAUDE.md`** (docs every request, mockups before visual work, ask before pushing, change log, restore generated files before committing).
 - **Change log per push:** date, title, then **Idea / Asked for / Changed**. *Easy to see later why something changed.*
 - **Update the docs in the same request**, including a "problems we hit and how we fixed them" table.

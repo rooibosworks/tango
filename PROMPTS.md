@@ -292,3 +292,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Build the self-contained setup, push, delete the cloned folders → Tango's scripts use ~/.tango/setup; details in incusapp-deploy.
 - Give me the prompt for the iMac chat; I won't turn on the desktop app's Remote Control again, don't ask → wrote it (install the self-contained copies, trust ~/claude, delete the clones, restart) and a second one for after the restart; noted the wish in HANDOVER.md.
 - Don't make me run anything, stage it → wrote both iMac jobs into incusapp-deploy's HANDOVER.md; the owner pastes one line per job, then only Enter and the password.
+- Save it as a house rule to stage everything as much as possible, even if it takes longer to work out → added to CLAUDE.md in Tango and incusapp-deploy, and to the template for new apps.
