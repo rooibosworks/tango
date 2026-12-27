@@ -70,11 +70,6 @@
             letter-spacing: -0.03em;
         }
 
-        .subtitle {
-            color: var(--ink-muted);
-            font-size: 14px;
-            line-height: 16px;
-        }
 
         .header-actions {
             display: flex;
@@ -928,7 +923,6 @@
             h1 { font-size: 40px; line-height: 38px; }
             .brand { gap: var(--space-3); }
             .brand-icon { width: 56px; height: 56px; border-radius: 14px; }
-            .subtitle { font-size: 13px; }
             .level-picker { padding: var(--space-5) var(--space-4); }
             .card { min-height: 300px; padding: 60px var(--space-4) var(--space-4); }
             .button-row { gap: var(--space-2); }
@@ -1636,7 +1630,6 @@
             #page-header { margin-bottom: var(--space-3); }
             .deck-section { margin-bottom: 0; }
             .brand-icon { width: 52px; height: 52px; border-radius: 13px; }
-            .subtitle { display: none; }
             .visit-counter { display: none; }
             .home-word { margin-bottom: var(--space-3); }
             .word-bubble { height: 188px; padding-top: var(--space-2); padding-bottom: var(--space-2); }
@@ -1998,7 +1991,6 @@
                 <img class="brand-icon" src="/static/icons/icon-192.png" alt="" width="64" height="64">
                 <div class="brand-text">
                     <h1>Tango</h1>
-                    <div class="subtitle">{{ t("home.subtitle") }}</div>
                     <div class="streak-line is-empty" id="streak-line"><svg class="tg-icon" aria-hidden="true"><use href="#i-flame"/></svg><span id="streak-count">0</span>{{ t("home.streakDays") }}</div>
                 </div>
             </div>

@@ -46,6 +46,9 @@ body {
 .tg-tabbar { border: 3px solid var(--edge); padding: 6px; box-shadow: var(--puff); }
 
 /* ---------- Home ---------- */
+/* On a computer: the round letters are wider, so slimmer buttons keep the top row on one line. */
+.header-actions { flex-wrap: nowrap; }
+.header-actions .tg-btn { padding: 0 13px; }
 .brand-icon { border: 3px solid var(--surface); box-shadow: 0 4px 0 var(--edge); }
 .settings-link { background: var(--surface); border-radius: 50%; box-shadow: var(--puff-sm); }
 .goal-ring circle { stroke-width: 8; }

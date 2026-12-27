@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-27 · No line under Tango
+- **Idea:** The small line under the Tango heading wasn't needed.
+- **Asked for:** remove it.
+- **Changed:** removed from Home (it only showed on computers and tablets). The ⚙ button is back on the same row as the others there.
+
+---
+
 ## 2026-12-27 · Prove it in カード
 - **Idea:** Picking the English meaning should be part of the normal card review, not another mode.
 - **Asked for:** after 覚えた, four meanings to pick from.
