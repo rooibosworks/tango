@@ -1,0 +1,46 @@
+/* Mockup only: a softer, cuter Tango. Colours are all Tango's own (var(--...)); no new ones.
+   .cozy = both strengths; .cozy2 = the full version (round lettering, hills, stitches). */
+.cozy { --edge: color-mix(in srgb, var(--sakura) 34%, var(--line)); --puff: 0 5px 0 var(--edge);
+  background-color: var(--bg); background-image: radial-gradient(var(--sakura-soft) 5px, transparent 5.5px), radial-gradient(var(--sakura-soft) 5px, transparent 5.5px);
+  background-size: 52px 52px; background-position: 0 0, 26px 26px; }
+.cozy .brand-icon { border: 3px solid var(--surface); box-shadow: 0 4px 0 var(--edge); border-radius: 20px !important; }
+.cozy .settings-link, .cozy .session-header .icon-button { background: var(--surface); border-radius: 50%; box-shadow: 0 4px 0 var(--edge); }
+/* speech bubble with a name tag */
+.cozy .word-bubble { border: 3px solid var(--edge); border-radius: 34px 34px 34px 14px; box-shadow: var(--puff); overflow: visible !important; }
+.cozy .bubble-choice { border: 0; border-radius: 999px; background: var(--sakura-soft); box-shadow: 0 3px 0 var(--edge); font-weight: 700; }
+.cozy .goal-tag { border: 2px solid var(--edge); font-weight: 800; }
+.cozy .goal-ring circle { stroke-width: 9; } .cozy .goal-ring-track { stroke: var(--sakura-soft); }
+/* decks: puffy pillows */
+.cozy .tg-deck { border-radius: 32px; border: 3px solid color-mix(in srgb, white 45%, transparent); box-shadow: 0 6px 0 color-mix(in srgb, var(--deck-cocoa) 30%, transparent); }
+.cozy .deck-more { box-shadow: none; }
+.cozy .deck-new { border: 3px dashed var(--edge); background: color-mix(in srgb, var(--surface) 70%, transparent); border-radius: 26px; }
+/* tab bar */
+.cozy .tg-tabbar { border: 3px solid var(--edge); box-shadow: 0 6px 0 var(--edge); }
+.cozy .tg-tab[aria-current] { background: var(--sakura-soft); }
+/* どう練習する？ */
+.cozy .level-picker { border: 3px solid var(--edge); border-radius: 36px; box-shadow: 0 7px 0 var(--edge); }
+.cozy .setup-tabs { padding: 5px; } .cozy .setup-tabs button[aria-selected="true"] { box-shadow: 0 3px 0 var(--edge); }
+.cozy .today-box { background: var(--tint-changed); border: 0; border-radius: 28px; }
+.cozy .today-num { border: 0; border-radius: 24px; box-shadow: 0 4px 0 color-mix(in srgb, var(--deck-peach) 55%, transparent); }
+.cozy .mode-option { border: 0; border-radius: 22px; background: var(--surface-sunken); box-shadow: 0 4px 0 var(--edge); }
+.cozy .mode-option[aria-checked="true"] { background: var(--sakura-soft); outline: 3px solid var(--sakura); outline-offset: -3px; }
+.cozy .start-session { background: var(--brand-fill); color: var(--on-brand-fill); border: 0; border-radius: 999px; box-shadow: 0 6px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--ink)); font-weight: 800; }
+/* lesson */
+.cozy .progress-track { height: 14px; border-radius: 99px; background: var(--surface); box-shadow: inset 0 0 0 3px var(--edge); }
+.cozy .card { border: 3px solid var(--edge); border-radius: 40px; box-shadow: 0 8px 0 var(--edge); }
+.cozy .action-button { border: 0; border-radius: 999px; font-weight: 800; }
+.cozy .missed-button { background: var(--surface); box-shadow: 0 6px 0 var(--edge); }
+.cozy .remembered-button { box-shadow: 0 6px 0 color-mix(in srgb, var(--ok) 70%, var(--ok-ink)); }
+.cozy .flip-hint { box-shadow: 0 3px 0 var(--edge); }
+.cozy .missed-dialog { border: 3px solid var(--edge); border-radius: 40px; box-shadow: 0 8px 0 var(--edge); }
+.cozy .missed-dialog .example { border-radius: 24px; }
+/* ---- the full version ---- */
+.cozy2 { --font-sans: "MRound", "MRoundJ", sans-serif; --font-jp: "MRoundJ", "MRound", sans-serif; }
+.cozy2 *, .cozy2 { font-family: "MRound", "MRoundJ", sans-serif !important; letter-spacing: 0 !important; }
+.cozy2 h1, .cozy2 h2, .cozy2 .tg-deck-title, .cozy2 .tg-deck strong, .cozy2 .word { font-weight: 800 !important; }
+.cozy2 .word-bubble-label { flex: none; margin: -14px 0 0 -10px; padding: 4px 12px; border-radius: 999px; background: var(--brand-fill); color: var(--on-brand-fill); transform: rotate(-3deg); }
+.cozy2 .word-bubble-actions { margin-left: auto; }
+.cozy2 .tg-deck::after, .cozy2 .card::before { content: ""; position: absolute; pointer-events: none; border: 2px dashed color-mix(in srgb, white 55%, transparent); border-radius: 24px; inset: 6px 6px 6px 6px; }
+.cozy2 .tg-deck { position: relative; } .cozy2 .card::before { border-color: var(--sakura-soft); border-radius: 30px; inset: 8px; }
+.cozy2 #hills { position: fixed; left: 0; bottom: 0; width: 100%; height: 150px; z-index: 0; pointer-events: none; }
+.cozy2 main { position: relative; z-index: 1; }
