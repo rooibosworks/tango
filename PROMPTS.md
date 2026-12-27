@@ -287,3 +287,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Check the repo for the latest progress (from the cloud chat) → read what the iMac chat pushed, checked that GitHub's first health check passed; nothing changed.
 - Fix the screen lock script and push → fixed and pushed in incusapp-deploy; this log pushed along.
 - Can I keep prompting here instead of switching to the iMac chat? → explained: yes for code, docs and pushes; the iMac itself is only reachable from its own chat, or here when the Claude app on it shares a folder.
+- Is a git pull enough to update the login items, or do they call files in the repo? → explained: the screen lock runs its script from ~/incusapp-deploy, so a pull is enough; the Colima and Claude ones hold their settings themselves and only change when their script runs again.
