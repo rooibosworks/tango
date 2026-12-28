@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-28 · A bar at the top
+- **Idea:** "Tango" at the top of Home told you nothing; a solid bar like a banking app looks better.
+- **Asked for:** option B: the bar shows your streak and today's cards.
+- **Changed:** on phones every page has a bar in Tango's red. Home: streak, today's cards from all decks, ⚙. Other pages: their name, with an arrow back on 設定, マスコット and a deck. The strip behind the clock takes the bar's colour. Lessons, どう練習する？ and the results have no bar. 追加, マスコット and 設定 now fit the real iPhone page (793 high). Computers keep the large titles. New test `bartest.py`.
+
+---
+
 ## 2026-12-28 · No more English labels on a Japanese phone
 - **Idea:** 追加 still said TANGO / VOCABULARY and STEP 1 · CREATE A DRAFT.
 - **Asked for:** no English in the interface when the phone is Japanese.

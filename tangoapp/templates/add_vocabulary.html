@@ -127,13 +127,15 @@
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></symbol>
 </defs></svg>
 <main class="tab-page">
-  <a class="back-link" href="/">← {{ t("add.back") }}</a>
-  <h1>{{ t("nav.addWords") }}</h1>
+  <header class="top-bar">
+    <a class="back-link tg-desktop-only" href="/">← {{ t("add.back") }}</a>
+    <h1>{{ t("nav.addWords") }}</h1>
+  </header>
 {% if accounts_enabled %}
   <p class="deck-picker-label" id="deck-picker-label">{{ t("add.deck") }}</p>
   <div class="deck-picker" id="deck-picker" role="radiogroup" aria-labelledby="deck-picker-label"></div>
 {% endif %}
-  <p class="muted intro">{{ t("add.intro") }}</p>
+  <p class="muted intro tg-desktop-only">{{ t("add.intro") }}</p>
   <section class="panel" aria-labelledby="generate-heading">
     <span class="section-kicker">{{ t("add.step1") }}</span>
     <h2 id="generate-heading">{{ t("add.genHeading") }}</h2>

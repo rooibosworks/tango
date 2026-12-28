@@ -914,7 +914,6 @@
                 right: 0;
                 margin: 0;
             }
-            .settings-link { position: absolute; top: var(--space-4); right: calc(-1 * var(--space-2)); }
             #page-header { margin-bottom: var(--space-6); }
             .level-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
@@ -2000,8 +1999,11 @@
     </svg>
 
     <main class="container">
-        <header id="page-header">
-            <div class="brand">
+        <header id="page-header" class="top-bar">
+            <!-- On a phone: your streak, today's cards from all decks, and 設定. -->
+            <span class="bar-streak tg-mobile-only is-empty" id="bar-streak"><svg class="tg-icon" aria-hidden="true"><use href="#i-flame"/></svg><span id="bar-streak-count"></span></span>
+            <span class="bar-today tg-mobile-only" id="bar-today"></span>
+            <div class="brand tg-desktop-only">
                 <img class="brand-icon" src="/static/icons/icon-192.png" alt="" width="64" height="64">
                 <div class="brand-text">
                     <h1>Tango</h1>
@@ -3690,8 +3692,20 @@
             return null;
         }
 
+        // 「今日 159枚」 in the bar at the top, or 「今日の分は完了」 when nothing is left.
+        function renderBarToday(count, loaded) {
+            const bar = document.getElementById("bar-today");
+            if (!loaded) { bar.textContent = ""; return; }
+            if (count === 0) { bar.textContent = t("bar.done"); return; }
+            const number = document.createElement("strong");
+            number.textContent = count;
+            bar.replaceChildren(t("bar.today"), number, t("bar.cards", { n: count }));
+        }
+
         // Draw the deck cards on Home with their names, colours and counts.
         function renderDeckCards() {
+            let allToday = 0;        // today's cards from every deck, for the bar at the top
+            let anyLoaded = false;   // false until at least one deck's size is known
             deckStack.querySelectorAll("[data-deck]").forEach(card => {
                 const deckId = card.dataset.deck;
                 const isActive = deckId === activeDeckId;
@@ -3710,6 +3724,8 @@
                 } else if (window.TangoLog && total) {
                     todayCount = TangoLog.todayCount(deckId, total, newPerDay());
                 }
+                allToday += todayCount;
+                if (total) anyLoaded = true;
                 countElement.classList.toggle("is-today", todayCount > 0);
                 if (todayCount > 0) {
                     countElement.textContent = t("deck.today", { n: todayCount });
@@ -3720,6 +3736,7 @@
                 }
                 card.setAttribute("aria-label", t("deck.open", { deck: deckNames[deckId] || deckId }) + (total ? ` (${t("count.words", { n: total })})` : ""));
             });
+            renderBarToday(allToday, anyLoaded);
         }
 
         let missedThisRound = [];
@@ -4879,6 +4896,8 @@
             // Keep the line's space when there is no streak, so the home screen never shifts.
             document.getElementById("streak-line").classList.toggle("is-empty", streak.current === 0);
             document.getElementById("streak-count").textContent = streak.current;
+            document.getElementById("bar-streak").classList.toggle("is-empty", streak.current === 0);
+            document.getElementById("bar-streak-count").textContent = streak.current + t("home.streakDays");
             document.getElementById("summary-streak").classList.toggle("hidden", streak.current === 0);
             document.getElementById("summary-streak-count").textContent = streak.current;
 

@@ -57,8 +57,10 @@ h1{margin:6px 0 2px;font-size:34px;line-height:1.1;font-weight:700;letter-spacin
 </defs></svg>
 
 <main>
-    <a class="back-link" href="/">← {{ t("add.back") }}</a>
-    <h1>{{ t("news.title") }}</h1>
+    <header class="top-bar">
+      <a class="back-link tg-desktop-only" href="/">← {{ t("add.back") }}</a>
+      <h1>{{ t("news.title") }}</h1>
+    </header>
     <p class="news-sub">{{ t("news.source") }}<span id="updated"></span> · <span class="news-mine">{{ t("news.dotted") }}</span>{{ t("news.dottedNote") }}</p>
     <div class="news-chips" id="chips" role="group" aria-label="{{ t("news.categories") }}">
         {% for key in ["main", "society", "science", "economy", "world", "sports"] %}

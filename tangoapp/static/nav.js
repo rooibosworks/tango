@@ -237,6 +237,26 @@
         homeParts().forEach(el => { if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); });
     }
 
+    // The strip behind the phone's clock: the bar's colour when a bar is at the top, else the page's.
+    function paintClockStrip() {
+        const splash = document.getElementById("splash");
+        const homeBar = document.getElementById("page-header");
+        const pageOpen = stack && stack.classList.contains("is-open");
+        const barOnTop = !splash && (pageOpen || (homeBar && homeBar.getClientRects().length > 0));
+        const colours = getComputedStyle(document.documentElement);
+        const colour = colours.getPropertyValue(barOnTop ? "--brand-fill" : "--bg").trim();
+        document.querySelectorAll('meta[name="theme-color"]').forEach(meta => { if (meta.content !== colour) meta.content = colour; });
+    }
+    // Paint it again whenever Home changes screen, a page opens or closes, or the splash leaves.
+    function watchClockStrip() {
+        const observer = new MutationObserver(paintClockStrip);
+        observer.observe(document.body, { childList: true, attributes: true, attributeFilter: ["class", "data-screen"] });
+        observer.observe(stack, { attributes: true, attributeFilter: ["class"] });
+        const homeBar = document.getElementById("page-header");
+        if (homeBar) observer.observe(homeBar, { attributes: true, attributeFilter: ["class"] });
+        paintClockStrip();
+    }
+
     // Measure the real safe areas (around the notch and home bar) in pixels.
     function safeAreas() {
         const probe = document.createElement("div");
@@ -649,6 +669,7 @@
         stack.id = "nav-stack";
         const tabbar = document.querySelector(".tg-tabbar");
         document.body.insertBefore(stack, tabbar || null);
+        watchClockStrip();
         history.replaceState({ slot: "home" }, "", location.pathname + location.search);
         watchFetch(window, "home");
 

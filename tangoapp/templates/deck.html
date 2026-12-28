@@ -82,8 +82,10 @@
     </svg>
 
     <main class="deck-wrap">
-        <a class="deck-back" href="/">← {{ t("nav.home") }}</a>
-        <div class="deck-title"><span class="deck-dot" id="deck-dot"></span><h1 id="deck-name"></h1><span class="deck-total" id="deck-total"></span></div>
+        <header class="top-bar">
+            <a class="deck-back top-bar-back" href="/" aria-label="{{ t("nav.home") }}"><svg class="tg-icon tg-mobile-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="tg-desktop-only">← {{ t("nav.home") }}</span></a>
+            <div class="deck-title"><span class="deck-dot" id="deck-dot"></span><h1 id="deck-name"></h1><span class="deck-total" id="deck-total"></span></div>
+        </header>
         <label class="deck-search">
             <svg class="tg-icon" aria-hidden="true"><use href="#i-search"/></svg>
             <input class="tg-input" type="search" id="deck-search" autocomplete="off" placeholder="{{ t("edit.search") }}" aria-label="{{ t("edit.search") }}">

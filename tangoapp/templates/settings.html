@@ -91,9 +91,9 @@
             .has-account section.account-card { padding: 6px 8px 6px 16px !important; }
             .has-account .card { padding-top: 10px !important; padding-bottom: 10px !important; }
             .has-account .mascot-card { min-height: 0 !important; }
-            /* Short phones: 削除 sits in the title row instead of under everything. */
+            /* Short phones: 削除 sits in the bar at the top instead of under everything. */
             .has-account main { position: relative; }
-            .has-account .account-delete { position: absolute; top: 18px; right: 0; margin: 0; padding: 6px 4px; font-size: 12px; }
+            .has-account .account-delete { position: absolute; z-index: 6; top: calc(12px + var(--sat, env(safe-area-inset-top, 0px))); right: 0; margin: 0; padding: 6px 4px; color: var(--on-brand-fill); font-size: 12px; }
         }
         @media (max-width: 720px) and (max-height: 700px) {
             .has-account .mascot-art { display: none; }
@@ -121,6 +121,7 @@
             /* Shorter phones: drop the helper lines so everything still fits on one screen. */
             .card-sub { display: none; }
             .segment { margin-top: 6px; }
+            .card { padding-top: 10px; padding-bottom: 10px; }
         }
         @media (max-width: 720px) and (max-height: 700px) {
             .card-sub { font-size: 12px; line-height: 16px; }
@@ -145,7 +146,10 @@
     </svg>
 
     <main class="container">
-        <h1>{{ t("nav.settings") }}</h1>
+        <header class="top-bar">
+            <a class="back-link tg-mobile-only top-bar-back" href="/" aria-label="{{ t("nav.home") }}"><svg class="tg-icon tg-mobile-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="tg-desktop-only">← {{ t("nav.home") }}</span></a>
+            <h1>{{ t("nav.settings") }}</h1>
+        </header>
 {% if accounts_enabled %}
         <section class="card account-card" aria-label="{{ t("settings.account") }}">
             <div class="account-row">

@@ -45,6 +45,37 @@ body {
 /* ---------- Tab bar ---------- */
 .tg-tabbar { border: 3px solid var(--edge); padding: 6px; box-shadow: var(--puff); }
 
+/* ---------- The bar at the top (phones) ---------- */
+/* Every page has one: Home shows your streak and today's cards, other pages their name.
+   On a computer the pages keep their own large titles, as if the bar weren't there. */
+@media (min-width: 721px) { .top-bar:not(#page-header):not(.stats-header) { display: contents; } }
+@media (max-width: 720px) {
+    main:has(> .top-bar) { margin-top: 0 !important; padding-top: 0 !important; }
+    #page-header.top-bar, .top-bar.stats-header, .top-bar.top-bar {
+        position: sticky; top: 0; z-index: 5;
+        display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+        box-sizing: border-box; flex: none; height: calc(56px + var(--sat, env(safe-area-inset-top, 0px)));
+        margin: 0 calc(50% - 50vw) 10px; padding: var(--sat, env(safe-area-inset-top, 0px)) var(--space-4) 0;
+        background: var(--brand-fill); color: var(--on-brand-fill);
+    }
+    /* The stitches along the lower edge. */
+    .top-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; border-bottom: 2px dashed var(--stitch); pointer-events: none; }
+    .top-bar h1 { flex: 1; min-width: 0; margin: 0; overflow: hidden; color: inherit; font-size: 21px; line-height: 28px; font-weight: 700; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
+    .top-bar .top-bar-back { display: grid !important; place-items: center; flex: none; align-self: center; width: 44px; height: 44px; margin: 0 -6px 0 -12px; padding: 0; color: inherit; }
+    .top-bar .top-bar-back .tg-icon { width: 24px; height: 24px; }
+    .top-bar .deck-title { flex: 1; min-width: 0; margin: 0; }
+    .top-bar .deck-total { color: inherit; }
+    .top-bar .deck-dot { box-shadow: 0 0 0 2px var(--on-brand-fill); }
+    /* Home: the count stays in the middle, whatever is beside it. */
+    #page-header.top-bar { display: grid; grid-template-columns: 1fr auto 1fr; }
+    #page-header.top-bar .settings-link { grid-column: 3; justify-self: end; width: 40px; height: 40px; margin: 0; box-shadow: none; color: var(--ink); }
+    .bar-streak { justify-self: start; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--on-brand-fill) 18%, transparent); font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .bar-streak .tg-icon { width: 16px; height: 16px; }
+    .bar-streak.is-empty { visibility: hidden; }
+    .bar-today { align-items: baseline; gap: 4px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .bar-today strong { font-size: 23px; line-height: 28px; font-variant-numeric: tabular-nums; }
+}
+
 /* ---------- Home ---------- */
 /* On a computer: the round letters are wider, so slimmer buttons keep the top row on one line. */
 .header-actions { flex-wrap: nowrap; }

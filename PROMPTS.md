@@ -305,3 +305,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 ## 2026-12-28
 
 - No English interface text on a Japanese phone; the top "Tango" as a solid bar like a banking app, mockups of alternatives, and how do other apps do it? → fixed five English labels on 追加 and 検索; mockups in `dev/mockups/top-bar/` (A bar with name, B today bar, C page title bar, D greeting); suggested B; found that the real iPhone page is 793 high, not 852. Waiting for a pick, and for Japanese deck names or not.
+- Do B; deck names come from the database, so leave them; push → built the bar on every page (phones), clock strip colour, `bartest.py`; pushed.
