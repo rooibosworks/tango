@@ -308,19 +308,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
     30% { transform: translateY(-10px); }
 }
 
+/* "Reduce Motion" (iPhone: Settings › Accessibility › Motion): nothing slides, spins or
+   bounces, but Tango must not look frozen either. Everything still fades, at the same pace.
+   The calm version of each movement is at the end of cozy.css. */
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition: none !important; animation: none !important; }
-
-    /* "Reduce Motion" (iPhone: Settings › Accessibility › Motion) still gets a
-       waiting signal: the dots fade in turn instead of bouncing. */
-    .tg-dots span { animation: tg-dots-fade 1.2s ease-in-out infinite !important; }
-    .tg-dots span:nth-child(2) { animation-delay: .15s !important; }
-    .tg-dots span:nth-child(3) { animation-delay: .3s !important; }
-    .tg-dots span:nth-child(4) { animation-delay: .45s !important; }
-}
-@keyframes tg-dots-fade {
-    0%, 60%, 100% { opacity: 1; }
-    30% { opacity: .35; }
+    *, *::before, *::after { transition-property: opacity, visibility, color, background-color, border-color, box-shadow, fill, stroke, stroke-dashoffset !important; }
 }
 
 /* ===== Accounts: sheets, dialogs, toasts, deck menu, import preview (static/accounts.js, decks-ui.js) ===== */
@@ -439,4 +431,3 @@ html.nav-mode-frame .tg-tabbar { visibility: hidden; }
 @keyframes nav-back-in { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 .nav-push-in { animation: nav-push-in .24s cubic-bezier(.2,.8,.2,1); }
 .nav-back-in { animation: nav-back-in .24s cubic-bezier(.2,.8,.2,1); }
-@media (prefers-reduced-motion: reduce) { .nav-push-in, .nav-back-in { animation-duration: .01s; } }

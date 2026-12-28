@@ -60,12 +60,6 @@
     .meaning { margin: 10px 0; overflow-wrap: anywhere; }
     .tag { display: inline-block; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: var(--radius-pill); padding: 3px 10px; font-size: 13px; font-weight: 500; margin: 3px 4px 0 0; }
     .progress { border-radius: var(--radius-sm); background: var(--surface-sunken); padding: 16px; margin-top: 14px; }
-    .progress h3 { margin: 0 0 8px; font-size: 1rem; }
-    .progress ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-    .progress li { display: flex; gap: 8px; }
-    .progress .done { color: var(--muted); }
-    .progress .active { font-weight: 600; }
-    .progress .pending { color: var(--muted); }
     .elapsed { color: var(--muted); font-size: .85rem; margin-top: 8px; }
     .example { border-top: 1px solid var(--line); margin-top: 17px; padding-top: 15px; }
     .example-ja { font-family: var(--font-jp); font-size: 17px; line-height: 28px; }
@@ -121,9 +115,6 @@
       <button class="primary" id="generate-example-button" type="button">{{ t("search.genExample") }}</button>
     </div>
     <div class="progress hidden" id="ai-progress" aria-live="polite">
-      <h3 id="progress-title">{{ t("add.aiProgress") }}</h3>
-      <ol id="progress-steps"></ol>
-      <div class="tg-dots" id="progress-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     </div>
     <p class="status" id="example-status" role="status" aria-live="polite"></p>
     <div class="example hidden" id="example-result">
@@ -143,6 +134,9 @@
   <a class="tg-tab" href="/add-vocabulary"><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("tab.add") }}</a>
 </nav>
 <script src="/static/accounts.js"></script>
+<script src="/static/settings.js"></script>
+<script src="/static/mascot.js"></script>
+<script src="/static/ai-wait.js"></script>
 <script>
   const initialWord = {{ initial_word|tojson }};
   const searchForm = document.getElementById('search-form');
@@ -159,23 +153,12 @@
   const selectedSummary = document.getElementById('selected-summary');
   const generateExampleButton = document.getElementById('generate-example-button');
   const aiProgress = document.getElementById('ai-progress');
-  const progressTitle = document.getElementById('progress-title');
-  const progressSteps = document.getElementById('progress-steps');
-  const progressDots = document.getElementById('progress-dots');
   const exampleStatus = document.getElementById('example-status');
   const exampleResult = document.getElementById('example-result');
   const exampleJapanese = document.getElementById('example-japanese');
   const exampleEnglish = document.getElementById('example-english');
   const sendToAddButton = document.getElementById('send-to-add-button');
 
-  const stageOrder = ['request', 'accepted', 'inference', 'response_received', 'completed'];
-  const stageLabels = {
-    request: t('ai.stage.sending'),
-    accepted: t('ai.stage.accepted'),
-    inference: t('ai.estage.inference'),
-    response_received: t('ai.stage.response'),
-    completed: t('add.stageDone')
-  };
   let selectedEntry = null;
   let searchRequestId = 0;
 
@@ -192,57 +175,34 @@
     return data;
   }
 
-  // Draw the AI progress steps (which step is running, or where it failed).
-  function renderProgress(stage, elapsed, title, failed = false, failedAtStage = null) {
+  // Start an AI job on the server and wait for it with the mascot. Returns the result
+  // after the mascot has cheered; if it fails, the mascot says why.
+  async function runAiJob(endpoint, payload, statusLine) {
+    statusLine.before(aiProgress);   // the mascot waits where you pressed the button
     aiProgress.classList.remove('hidden');
-    progressTitle.textContent = failed ? t('add.progressFailed', { title }) : t('add.progressOf', { title });
-    progressSteps.replaceChildren();
-    const shownStage = failed ? (failedAtStage || 'request') : stage;
-    const currentIndex = stageOrder.indexOf(shownStage);
-    stageOrder.forEach((key, index) => {
-      const item = document.createElement('li');
-      const icon = document.createElement('span');
-      const label = document.createElement('span');
-      const done = index < currentIndex;
-      const isFailed = failed && key === shownStage;
-      const active = !failed && key === shownStage;
-      icon.textContent = done ? '✓' : isFailed ? '✕' : active ? '●' : '○';
-      label.textContent = stageLabels[key];
-      item.className = done ? 'done' : (active || isFailed ? 'active' : 'pending');
-      item.append(icon, label);
-      progressSteps.appendChild(item);
-    });
-    // Deck-colour dots replace the elapsed-time counter while the AI works.
-    progressDots.classList.toggle('hidden', failed || stage === 'completed');
-  }
-
-  // Start an AI job on the server, then check on it every second until it is done.
-  async function runAiJob(endpoint, payload, title) {
-    const startedAt = Date.now();
-    let lastStage = 'request';
-    renderProgress(lastStage, 0, title);
-    const startedResponse = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const started = await readResponse(startedResponse);
-    if (!started.job_id || !started.status_url) throw new Error(t("search.noJob"));
-    lastStage = 'accepted';
-    renderProgress(lastStage, (Date.now() - startedAt) / 1000, title);
-
-    while (true) {
-      await new Promise(resolve => setTimeout(resolve, 700));
-      const statusResponse = await fetch(started.status_url, { cache: 'no-store' });
-      const status = await readResponse(statusResponse);
-      const elapsed = status.elapsed_seconds ?? ((Date.now() - startedAt) / 1000);
-      if (status.status === 'failed') {
-        renderProgress('failed', elapsed, title, true, status.failed_at_stage || 'inference');
-        throw new Error(status.error || t('add.aiFailed'));
+    const wait = TangoWait.start(aiProgress);
+    try {
+      const started = await readResponse(await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }));
+      if (!started.job_id || !started.status_url) throw new Error(t("search.noJob"));
+      while (true) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const status = await readResponse(await fetch(started.status_url, { cache: 'no-store' }));
+        if (status.status === 'failed') throw new Error(status.error || t('add.aiFailed'));
+        wait.update(status);
+        if (status.status === 'completed') {
+          await wait.finish();
+          aiProgress.classList.add('hidden');
+          return status.result;
+        }
       }
-      lastStage = status.stage || 'accepted';
-      renderProgress(lastStage, elapsed, title);
-      if (status.status === 'completed') return { result: status.result, elapsed };
+    } catch (error) {
+      wait.fail(error.message || t('add.aiFailed'));
+      error.shown = true;   // the mascot already says it
+      throw error;
     }
   }
 
@@ -464,21 +424,19 @@
     if (!word) return;
     aiLookupButton.disabled = true;
     aiResults.replaceChildren();
-    setStatus(aiLookupStatus, t("search.aiChecking"));
+    setStatus(aiLookupStatus);
     try {
-      const { result, elapsed } = await runAiJob('/api/vocabulary/generate/start', { word }, t("search.aiLookup"));
+      const result = await runAiJob('/api/vocabulary/generate/start', { word }, aiLookupStatus);
       if (result?.matched) {
         const entry = result.entry || {};
         showEntry(entry, t("search.aiSearch"), { useExistingExample: true });
-        if (selectedEntry.example && selectedEntry.translation) {
-          renderProgress('completed', elapsed, t("search.aiLookup"));
-        }
         setStatus(aiLookupStatus, t("search.aiMade"), 'success');
       } else {
         renderAiAlternatives(result?.alternatives || []);
       }
     } catch (error) {
-      setStatus(aiLookupStatus, error.message || t("search.aiFailed"), 'error');
+      if (error.shown) setStatus(aiLookupStatus);
+      else setStatus(aiLookupStatus, error.message || t("search.aiFailed"), 'error');
     } finally {
       aiLookupButton.disabled = false;
     }
@@ -490,9 +448,9 @@
     generateExampleButton.disabled = true;
     sendToAddButton.classList.add('hidden');
     exampleResult.classList.add('hidden');
-    setStatus(exampleStatus, t("search.askingExample"));
+    setStatus(exampleStatus);
     try {
-      const { result, elapsed } = await runAiJob('/api/vocabulary/hint/start', selectedEntry, t("search.exampleJob"));
+      const result = await runAiJob('/api/vocabulary/hint/start', selectedEntry, exampleStatus);
       selectedEntry.example = result?.example || '';
       selectedEntry.translation = result?.translation || '';
       if (!selectedEntry.example || !selectedEntry.translation) {
@@ -502,10 +460,10 @@
       exampleEnglish.textContent = selectedEntry.translation;
       exampleResult.classList.remove('hidden');
       sendToAddButton.classList.remove('hidden');
-      renderProgress('completed', elapsed, t("search.exampleJob"));
       setStatus(exampleStatus, t("search.exampleMade"), 'success');
     } catch (error) {
-      setStatus(exampleStatus, error.message || t("search.exampleFailed"), 'error');
+      if (error.shown) setStatus(exampleStatus);
+      else setStatus(exampleStatus, error.message || t("search.exampleFailed"), 'error');
     } finally {
       generateExampleButton.disabled = false;
     }

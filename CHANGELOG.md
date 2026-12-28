@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-28 · Animations that finish, also with Reduce Motion
+- **Idea:** With "Reduce Motion" Tango looked stiff, the splash was sometimes gone in a flash, and the waiting dots weren't cute.
+- **Asked for:** the thinking mascot (F) while the AI works; real animations for reduced motion in the whole app; a splash that always takes the same time; animations finish before anything new appears.
+- **Changed:** your mascot waits with you: it thinks out loud, shows the seconds and the AI's own thoughts (not for quiz hints), and cheers before the answer appears. With "Reduce Motion", sliding, spinning and bouncing became fades and a slow breath, at the same pace. The splash plays to the end and stays 0.9 seconds, about 2.8 seconds in all, on fast and slow phones. Fixed: on 検索 the AI's progress was hidden; ↶ after turning a card had no animation. New `ai-wait.js` and `calmtest.py`.
+
+---
+
 ## 2026-12-28 · The AI doesn't get stuck any more
 - **Idea:** Some words ended in a read timeout, and nobody could tell why.
 - **Asked for:** medium thinking, at most 30 seconds, the real reason when it fails, a tip about what to type, and a better prompt. No usage page, no records.

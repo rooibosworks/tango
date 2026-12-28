@@ -17,6 +17,14 @@ Since 2026-12-27, in `tangoapp/static/cozy.css` (loaded after each page's own st
 
 Every page starts with a solid bar in `brand-fill` with `on-brand-fill` text: 56px high, edge to edge, sticky, with a dashed `--stitch` line 4px above its lower edge. **Home** never shows the app's name; it shows the streak (a 32px pill), 今日 *n* 枚 for all decks in the middle (number 23px), and ⚙ in a 40px `surface` circle. With nothing left: 今日の分は完了. **Other pages** show their name (21px, 700); pages one step deeper (設定, マスコット, a deck) have a 44px back arrow. The strip behind the clock takes the same colour (`theme-color`). Lessons, どう練習する？ and the results have no bar, and the strip is `bg`. Computers keep large titles without a bar. Design for a page of 393×793.
 
+## Waiting for the AI
+
+The mascot waits with you (`ai-wait.js`): 92px, swaying 5°, with a `sakura-soft` bubble (うーん… → ふむふむ → なるほど… → もうすこし, a new one every 3.2 s), the seconds, and the AI's own thoughts in two 12px lines. States: 考えています, 答えを書いています, できました！ (cheer and hop, 1.4 s, only then the answer), できませんでした (the reason and a tip in `sakura-soft`, 14px). On 追加 it takes the place of the buttons. In a lesson it is small (60px) and never shows thoughts. With the mascot off: the four coloured dots.
+
+## Motion
+
+Animations finish before the next thing appears and always take the same time, however fast things load; the splash is about 2.8 s. With "Reduce Motion" every animation keeps its pace but only fades: pages and cards cross-fade, the mascot breathes (3 to 5% larger and back), snow and petals glow where they are. Nothing slides, turns or bounces, and nothing is ever simply switched off.
+
 ## Navigation (a straight line)
 
 Studying goes in one line: **ホーム → どう練習する？ → lesson → results**. Every step has a way back exactly one step, and a way to Home.

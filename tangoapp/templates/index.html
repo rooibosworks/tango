@@ -5,8 +5,8 @@
 {% include "_i18n.html" %}
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
     <title>Tango</title>
-    <meta name="theme-color" content="#FFF5F5" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#161214" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#A84D5B" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#A84D5B" media="(prefers-color-scheme: dark)">
 
     <!-- Sakura Soft icons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -494,26 +494,6 @@
             display: flex;
             gap: var(--space-2);
             flex-wrap: wrap;
-        }
-
-        .tutor-progress {
-            padding-left: 1.4rem;
-            margin: var(--space-2) 0;
-            color: var(--ink-muted);
-            font-size: 14px;
-            line-height: 20px;
-        }
-
-        .tutor-progress li { margin: 6px 0; }
-        .tutor-progress li.done { color: var(--ink-muted); }
-        .tutor-progress li.active { color: var(--ink); font-weight: 600; }
-        .tutor-progress li.failed { color: var(--error); font-weight: 600; }
-
-        .tutor-status {
-            margin: var(--space-2) 0;
-            color: var(--ink-muted);
-            font-size: 14px;
-            line-height: 20px;
         }
 
         .tutor-content {
@@ -1230,7 +1210,6 @@
         .undo-button:disabled { opacity: .4; cursor: default; }
         .card.is-returning { animation: card-return .28s cubic-bezier(.2,.8,.2,1); }
         @keyframes card-return { from { transform: translateX(var(--from, 70%)) rotate(4deg); opacity: 0; } to { transform: none; opacity: 1; } }
-        @media (prefers-reduced-motion: reduce) { .card.is-returning { animation: none; } }
         .card.is-flipping { animation: card-flip .32s ease; }
         .reading-flash {
             position: absolute;
@@ -1255,12 +1234,7 @@
             60% { opacity: .9; transform: translateY(-4px); }
             100% { opacity: 0; transform: translateY(-16px); }
         }
-        @media (prefers-reduced-motion: reduce) {
-            .reading-flash { animation-name: reading-flash-fade; }
-            @keyframes reading-flash-fade { 0% { opacity: 0; } 15%, 60% { opacity: .9; } 100% { opacity: 0; } }
-        }
         @keyframes card-flip { 0% { transform: rotateY(0); } 50% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
-        @media (prefers-reduced-motion: reduce) { .card.is-flipping { animation: none; } }
         .mode-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .mode-text strong { font-size: 16px; line-height: 22px; font-weight: 600; }
         .mode-text span { color: var(--ink-muted); font-size: 12px; line-height: 16px; }
@@ -1360,7 +1334,6 @@
         @keyframes mode-shuffle-c { 0% { transform: translateX(100px) rotate(8deg); } 33% { transform: none; } 66% { transform: translateX(-100px) rotate(-6deg); } 100% { transform: translateX(112px) rotate(6deg) scale(.88); } }
         @keyframes mode-front-flip { 0% { transform: translateY(-10px) scale(1.06) rotateY(0); } 50% { transform: translateY(-10px) scale(1.06) rotateY(90deg); } 100% { transform: translateY(-10px) scale(1.06) rotateY(0); } }
         @keyframes mode-flip { 0%, 50% { opacity: 0; } 100% { opacity: 1; } }
-        @media (prefers-reduced-motion: reduce) { .mode-card-label { opacity: 1; } }
         .mode-reveal-result { min-height: 56px; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; }
         .mode-reveal.is-landed .mode-reveal-result { opacity: 1; transform: none; }
         .mode-reveal-name { margin: 0; font-size: 22px; font-weight: 700; }
@@ -1585,6 +1558,8 @@
         .tip-offer { display: flex; align-items: center; gap: 10px; margin-top: var(--space-3); }
         .tip-face { flex: none; width: 60px; height: 60px; }
         .tip-face svg { display: block; width: 100%; height: 100%; }
+        .tip-face.is-thinking { animation: ai-wait-tilt 1.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+        .tip-face.is-cheering { animation: mascot-hop .6s cubic-bezier(.3,.7,.4,1) 2; transform-origin: 50% 100%; }
         .tip-button { flex: 1; min-height: 48px; padding: 6px var(--space-3); border: 0; border-radius: 20px; background: var(--sakura-soft); color: var(--ink); font: inherit; font-size: 15px; line-height: 20px; font-weight: 700; text-wrap: balance; cursor: pointer; touch-action: manipulation; }
         .tip-button:disabled { color: var(--ink-muted); cursor: default; }
         .tip-box { margin-top: var(--space-4); padding: 14px var(--space-4); border-radius: 22px; background: var(--sakura-soft); }
@@ -1623,11 +1598,6 @@
         .missed-dialog.is-auto::backdrop { touch-action: none; }
         .missed-dialog.is-dragging { transition: none; }
         .missed-dialog.is-leaving { opacity: 0; }
-        @media (prefers-reduced-motion: reduce) {
-            .missed-dialog.is-counting .missed-ring-bar { animation: none; }
-            .missed-updown { animation: none; }
-            .missed-dialog.is-auto { transition: opacity .2s ease; }
-        }
 
         /* ----- One screen, no page scrolling (phones) -----
            Each main screen fits the visible height; if something can't fit, only
@@ -1889,7 +1859,7 @@
             justify-content: center;
             background: var(--brand-fill);
             color: var(--on-brand-fill);
-            transition: opacity .4s ease;
+            transition: opacity .45s ease;
         }
         .splash.is-leaving { opacity: 0; pointer-events: none; }
         .splash-kanji {
@@ -1965,15 +1935,17 @@
                 const key = hour >= 4 && hour < 11 ? "splash.morning" : hour >= 11 && hour < 18 ? "splash.afternoon" : "splash.evening";
                 greet.textContent = t(key, { name: greet.dataset.name });
             }
-            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            // Fade the opening splash screen out, then remove it.
-            function leave() {
-                if (!splash.isConnected || splash.classList.contains("is-leaving")) return;
-                splash.classList.add("is-leaving");
-                setTimeout(() => splash.remove(), reduce ? 0 : 420);
-            }
-            splash.addEventListener("click", leave);
-            setTimeout(leave, reduce ? 700 : 1500);
+            // The splash always takes the same time, however fast or slow Tango loads: first its own
+            // animations play to the end, then a moment to read it, then it fades out.
+            const READ_MS = 900;
+            const FADE_MS = 450;
+            const playing = splash.getAnimations ? splash.getAnimations({ subtree: true }) : [];
+            Promise.allSettled(playing.map(animation => animation.finished)).then(() => {
+                setTimeout(() => {
+                    splash.classList.add("is-leaving");
+                    setTimeout(() => splash.remove(), FADE_MS);
+                }, READ_MS);
+            });
         })();
     </script>
 
@@ -2267,9 +2239,7 @@
 
                     <section class="example-hint-panel hidden" id="example-hint-panel" aria-live="polite">
                         <h2>{{ t("ai.hintTitle") }}</h2>
-                        <ol class="tutor-progress" id="example-hint-progress"></ol>
-                        <div class="tg-dots hidden" id="example-hint-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                        <p class="tutor-status" id="example-hint-status" role="status"></p>
+                        <div id="example-hint-wait"></div>
                         <p class="example-hint-sentence" id="example-hint-sentence" lang="ja"></p>
                         <p class="example-hint-translation hidden" id="example-hint-translation"></p>
                         <div class="example-hint-actions">
@@ -2287,9 +2257,7 @@
 
                     <section class="tutor-explanation hidden" id="tutor-explanation" aria-live="polite">
                         <h2>{{ t("ai.explainTitle") }}</h2>
-                        <ol class="tutor-progress" id="tutor-progress"></ol>
-                        <div class="tg-dots hidden" id="tutor-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                        <p class="tutor-status" id="tutor-status" role="status"></p>
+                        <div id="tutor-wait"></div>
                         <div class="tutor-content" id="tutor-explanation-content"></div>
                         <button type="button" class="tg-btn tg-btn-outline tg-btn-sm tutor-retry hidden" id="tutor-retry-button">
                             {{ t("common.retry") }}
@@ -2465,6 +2433,7 @@
     <script src="/static/study-log.js"></script>
     <script src="/static/settings.js"></script>
     <script src="/static/mascot.js"></script>
+    <script src="/static/ai-wait.js"></script>
     <script src="/static/sound.js"></script>
     <script src="/static/lines.js"></script>
     <script src="/static/accounts.js"></script>
@@ -2513,43 +2482,23 @@
         const tutorControls = document.getElementById("tutor-controls");
         const tutorHelpButton = document.getElementById("tutor-help-button");
         const tutorExplanation = document.getElementById("tutor-explanation");
-        const tutorProgress = document.getElementById("tutor-progress");
-        const tutorStatus = document.getElementById("tutor-status");
-        const tutorDots = document.getElementById("tutor-dots");
+        const tutorWaitBox = document.getElementById("tutor-wait");
+        let tutorWait = null;          // the mascot that waits for the explanation
         const tutorExplanationContent = document.getElementById("tutor-explanation-content");
         const tutorRetryButton = document.getElementById("tutor-retry-button");
 
         // AI example hints are generated on demand and only after the learner clicks.
         const exampleHintButton = document.getElementById("example-hint-button");
         const exampleHintPanel = document.getElementById("example-hint-panel");
-        const exampleHintProgress = document.getElementById("example-hint-progress");
-        const exampleHintStatus = document.getElementById("example-hint-status");
-        const exampleHintDots = document.getElementById("example-hint-dots");
+        const exampleHintWaitBox = document.getElementById("example-hint-wait");
+        let exampleHintWait = null;    // the mascot that waits for the hint
         const exampleHintSentence = document.getElementById("example-hint-sentence");
         const exampleHintTranslation = document.getElementById("example-hint-translation");
         const exampleHintTranslationButton = document.getElementById("example-hint-translation-button");
         let exampleHintRequestId = 0;
-        let lastObservedExampleHintStage = "sending";
-
-        const exampleHintStages = [
-            ["sending", t("ai.stage.sending")],
-            ["accepted", t("ai.stage.accepted")],
-            ["inference", t("ai.stage.inference")],
-            ["response_received", t("ai.stage.response")],
-            ["completed", t("ai.stage.completed")]
-        ];
 
         let currentTutorItem = null;
         let tutorRequestId = 0;
-        let lastObservedTutorStage = "sending";
-
-        const tutorStages = [
-            ["sending", t("ai.estage.sending")],
-            ["accepted", t("ai.stage.accepted")],
-            ["inference", t("ai.estage.inference")],
-            ["response_received", t("ai.stage.response")],
-            ["completed", t("ai.estage.completed")]
-        ];
 
         // Render common Markdown without relying on external CDN scripts.
         // All model-provided text is HTML-escaped before safe formatting tags are added.
@@ -2752,70 +2701,11 @@
             renderTutorMarkdownFallback(source);
         }
 
-        // Draw the AI tutor's progress steps (or where it failed).
-        function renderTutorProgress(stage, elapsedSeconds) {
-            const isFailed = stage === "failed";
-            const shownStage = isFailed ? lastObservedTutorStage : stage;
-            const activeIndex = tutorStages.findIndex(([key]) => key === shownStage);
-            tutorProgress.replaceChildren();
-
-            tutorStages.forEach(([key, label], index) => {
-                const item = document.createElement("li");
-                const done = stage === "completed" || (!isFailed && index < activeIndex);
-                const active = !isFailed && stage !== "completed" && index === activeIndex;
-                item.textContent = `${done ? "✓" : active ? "●" : "○"} ${label}`;
-                if (done) item.classList.add("done");
-                if (active) item.classList.add("active");
-                tutorProgress.appendChild(item);
-            });
-
-            if (isFailed) {
-                const failure = document.createElement("li");
-                failure.className = "failed";
-                failure.textContent = "! " + t("ai.error");
-                tutorProgress.appendChild(failure);
-            }
-
-            // Deck-colour dots replace the elapsed-time counter while the AI works.
-            tutorStatus.textContent = "";
-            tutorDots.classList.toggle("hidden", stage === "completed" || isFailed);
-        }
-
-        // Draw the example-hint progress steps (or where it failed).
-        function renderExampleHintProgress(stage, elapsedSeconds) {
-            const failed = stage === "failed";
-            const visibleStage = failed ? lastObservedExampleHintStage : stage;
-            const activeIndex = exampleHintStages.findIndex(([key]) => key === visibleStage);
-            exampleHintProgress.replaceChildren();
-
-            exampleHintStages.forEach(([key, label], index) => {
-                const item = document.createElement("li");
-                const done = stage === "completed" || (!failed && index < activeIndex);
-                const active = !failed && stage !== "completed" && index === activeIndex;
-                item.textContent = `${done ? "✓" : active ? "●" : "○"} ${label}`;
-                if (done) item.classList.add("done");
-                if (active) item.classList.add("active");
-                exampleHintProgress.appendChild(item);
-            });
-
-            if (failed) {
-                const failure = document.createElement("li");
-                failure.className = "failed";
-                failure.textContent = "! " + t("ai.hintFailed");
-                exampleHintProgress.appendChild(failure);
-            }
-            // Deck-colour dots replace the elapsed-time counter while the AI works.
-            exampleHintStatus.textContent = "";
-            exampleHintDots.classList.toggle("hidden", stage === "completed" || failed);
-        }
-
         // Clear the example hint when a new card is shown.
         function resetExampleHintForNewCard() {
             exampleHintRequestId++;
             exampleHintPanel.classList.add("hidden");
-            exampleHintProgress.replaceChildren();
-            exampleHintStatus.textContent = "";
-            exampleHintDots.classList.add("hidden");
+            if (exampleHintWait) exampleHintWait.stop();
             exampleHintSentence.textContent = "";
             exampleHintFull = "";
             exampleHintMasked = "";
@@ -2825,7 +2715,6 @@
             exampleHintTranslationButton.textContent = t("ai.showTranslation");
             exampleHintButton.disabled = false;
             exampleHintButton.textContent = t("ai.hintButton");
-            lastObservedExampleHintStage = "sending";
         }
 
         // In 意味から and 漢字 the word itself is the answer, so the hint sentence
@@ -2858,15 +2747,13 @@
             if (!item || sessionFinished) return;
 
             const requestId = ++exampleHintRequestId;
-            lastObservedExampleHintStage = "sending";
             exampleHintPanel.classList.remove("hidden");
-            exampleHintProgress.replaceChildren();
             exampleHintSentence.textContent = "";
             exampleHintTranslation.textContent = "";
             exampleHintTranslation.classList.add("hidden");
             exampleHintTranslationButton.classList.add("hidden");
-            exampleHintStatus.textContent = "";
-            renderExampleHintProgress("sending", 0);
+            exampleHintWait = TangoWait.start(exampleHintWaitBox, { small: true });
+            const wait = exampleHintWait;
             exampleHintButton.disabled = true;
             exampleHintButton.textContent = t("ai.hintWorking");
 
@@ -2890,9 +2777,6 @@
                     throw new Error(t("ai.noJob"));
                 }
 
-                lastObservedExampleHintStage = "accepted";
-                renderExampleHintProgress("accepted", 0);
-
                 while (requestId === exampleHintRequestId) {
                     const statusResponse = await fetch(started.status_url, { cache: "no-store" });
                     const status = await statusResponse.json();
@@ -2901,16 +2785,16 @@
                     }
                     if (requestId !== exampleHintRequestId) return;
 
-                    if (status.stage && status.stage !== "failed") {
-                        lastObservedExampleHintStage = status.stage;
-                    }
-                    renderExampleHintProgress(status.stage || lastObservedExampleHintStage, status.elapsed_seconds);
+                    wait.update(status);
 
                     if (status.status === "completed") {
                         const result = status.result || {};
                         if (!result.example) {
                             throw new Error(t("ai.noSentence"));
                         }
+                        await wait.finish();
+                        if (requestId !== exampleHintRequestId) return;   // another card came meanwhile
+                        wait.stop();
                         exampleHintFull = result.example;
                         exampleHintMasked = hintNeedsMask() ? maskedHint(result, item) : "";
                         if (exampleHintMasked === null) exampleHintMasked = t("ai.maskedLater");
@@ -2920,7 +2804,6 @@
                             // While you prove the meaning, the translation would give the answer away.
                             exampleHintTranslationButton.classList.toggle("hidden", proving);
                         }
-                        renderExampleHintProgress("completed", status.elapsed_seconds);
                         exampleHintButton.textContent = t("ai.another");
                         break;
                     }
@@ -2931,8 +2814,7 @@
                 }
             } catch (error) {
                 if (requestId === exampleHintRequestId) {
-                    renderExampleHintProgress("failed");
-                    exampleHintStatus.textContent = t("ai.failed", { detail: error && error.message ? error.message : t("ai.unknown") });
+                    wait.fail(error && error.message ? error.message : t("ai.unknown"));
                     exampleHintButton.textContent = t("common.retry");
                 }
             } finally {
@@ -2965,13 +2847,10 @@
             tutorControls.classList.add("hidden");
             tutorExplanation.classList.add("hidden");
             tutorExplanationContent.textContent = "";
-            tutorProgress.replaceChildren();
-            tutorStatus.textContent = "";
-            tutorDots.classList.add("hidden");
+            if (tutorWait) tutorWait.stop();
             tutorRetryButton.classList.add("hidden");
             tutorHelpButton.disabled = false;
             tutorHelpButton.textContent = t("ai.explainButton");
-            lastObservedTutorStage = "sending";
         }
 
         // Ask the AI tutor to explain this word (shown after a miss).
@@ -2980,11 +2859,11 @@
 
             const requestId = ++tutorRequestId;
             currentTutorItem = item;
-            lastObservedTutorStage = "sending";
             tutorExplanation.classList.remove("hidden");
             tutorExplanationContent.textContent = "";
             tutorRetryButton.classList.add("hidden");
-            renderTutorProgress("sending");
+            tutorWait = TangoWait.start(tutorWaitBox);
+            const wait = tutorWait;
             tutorHelpButton.disabled = true;
             tutorHelpButton.textContent = t("ai.explainWorking");
 
@@ -3006,8 +2885,6 @@
                 }
                 if (requestId !== tutorRequestId) return;
 
-                lastObservedTutorStage = "accepted";
-                renderTutorProgress("accepted");
                 const statusUrl = started.status_url || `/api/vocabulary/explain/${encodeURIComponent(started.job_id)}`;
                 if (!started.job_id || !statusUrl) {
                     throw new Error(t("ai.noJob"));
@@ -3021,14 +2898,13 @@
                     }
                     if (requestId !== tutorRequestId) return;
 
-                    if (status.stage && status.stage !== "failed") {
-                        lastObservedTutorStage = status.stage;
-                    }
-                    renderTutorProgress(status.stage || lastObservedTutorStage, status.elapsed_seconds);
+                    wait.update(status);
 
                     if (status.status === "completed") {
+                        await wait.finish();
+                        if (requestId !== tutorRequestId) return;   // another card came meanwhile
+                        wait.stop();
                         renderTutorMarkdown(status.explanation || t("ai.emptyRetry"));
-                        renderTutorProgress("completed", status.elapsed_seconds);
                         tutorHelpButton.textContent = t("ai.explainAgain");
                         break;
                     }
@@ -3039,10 +2915,7 @@
                 }
             } catch (error) {
                 if (requestId === tutorRequestId) {
-                    renderTutorProgress("failed");
-                    const detail = error && error.message ? error.message : t("ai.unknown");
-                    tutorStatus.textContent = t("ai.failed", { detail });
-                    tutorExplanationContent.textContent = t("ai.explainFailed");
+                    wait.fail(error && error.message ? error.message : t("ai.unknown"));
                     tutorRetryButton.classList.remove("hidden");
                 }
             } finally {
@@ -3553,7 +3426,6 @@
 
         // ランダム mode: spin and show which mode was picked, then call done().
         function revealMode(mode, done, count) {
-            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             document.getElementById("mode-card-label").textContent = MODES[mode].label;
             document.getElementById("mode-reveal-name").textContent = count ? t("random.modeCount", { mode: MODES[mode].label, n: count }) : t("random.mode", { mode: MODES[mode].label });
             document.getElementById("mode-reveal-desc").textContent = MODES[mode].desc;
@@ -3570,15 +3442,10 @@
                     modeReveal.classList.add("hidden");
                     modeReveal.classList.remove("is-leaving", "is-spinning", "is-landed");
                     done();
-                }, reduce ? 0 : 300);
+                }, 300);
             };
             modeReveal.onclick = finish;
 
-            if (reduce) {
-                modeReveal.classList.add("is-landed");
-                timers.push(setTimeout(finish, 1200));
-                return;
-            }
             void modeReveal.offsetWidth;
             modeReveal.classList.add("is-spinning");
             timers.push(setTimeout(() => modeReveal.classList.add("is-landed"), 1450));
@@ -4054,7 +3921,7 @@
             renderCard();
             // It slides back in from the side it left on.
             flashcard.style.setProperty("--from", last.ok ? "70%" : "-70%");
-            flashcard.classList.remove("is-entering", "is-returning");
+            flashcard.classList.remove("is-entering", "is-returning", "is-flipping");
             void flashcard.offsetWidth;
             flashcard.classList.add("is-returning");
         }
@@ -4216,7 +4083,7 @@
             missedDialog.classList.remove("is-dragging");
             missedDialog.classList.add("is-leaving");
             if (direction && !reduceMotion()) missedDialog.style.transform = `translateY(${direction * 70}vh)`;
-            setTimeout(() => missedDialog.close(), reduceMotion() ? 200 : 280);
+            setTimeout(() => missedDialog.close(), 280);
         }
 
         // Is this touch on the card itself (not on the dimmed screen around it)?
@@ -4309,6 +4176,7 @@
             const face = document.getElementById("tip-face");
             face.classList.toggle("hidden", !id);
             face.innerHTML = id ? TangoMascot.svg(id, expression, 60) : "";
+            face.classList.remove("is-thinking", "is-cheering");
         }
 
         // A fresh card: the button is back and the last tip is gone.
@@ -4347,20 +4215,29 @@
             const request = ++tipRequest;
             tipButton.disabled = true;
             tipButton.textContent = t("tip.working");
+            document.getElementById("tip-face").classList.add("is-thinking");
+            const startedAt = Date.now();
             try {
                 const response = await fetch("/api/vocabulary/memory-tip/start", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ word: item.word, reading: item.reading || "", meaning: item.meaning || "" })
                 });
-                if (!response.ok) throw new Error("not started");
+                if (!response.ok) throw new Error("");
                 const started = await response.json();
                 // Ask how it's going until it's done, or until this card is gone.
                 while (request === tipRequest && missedDialog.open) {
                     const answer = await fetch(started.status_url, { cache: "no-store" });
                     const job = await answer.json();
-                    if (!answer.ok || job.status === "failed") throw new Error("failed");
+                    if (!answer.ok || job.status === "failed") throw new Error(job.error || "");
                     if (job.status === "completed") {
+                        // Think for a moment, cheer, and only then show the tip.
+                        await new Promise(resolve => setTimeout(resolve, Math.max(0, 1300 - (Date.now() - startedAt))));
+                        if (request !== tipRequest) return;
+                        drawTipFace("cheer");
+                        document.getElementById("tip-face").classList.add("is-cheering");
+                        tipButton.textContent = t("wait.done");
+                        await new Promise(resolve => setTimeout(resolve, 1200));
                         if (request === tipRequest) showTip(job.result);
                         return;
                     }
@@ -4369,7 +4246,8 @@
             } catch (error) {
                 if (request !== tipRequest) return;
                 tipButton.disabled = false;
-                tipButton.textContent = t("tip.failed");
+                drawTipFace("encourage");
+                tipButton.textContent = (error.message ? error.message + " " : "") + t("tip.failed");
             }
         }
         tipButton.addEventListener("click", askForTip);
@@ -5522,9 +5400,9 @@
                 void flashcard.offsetWidth;
                 flashcard.classList.add("is-entering");
             };
-            if (reduce) { finish(); return; }
             flashcard.classList.add("is-flying");
-            flashcard.style.transform = `translateX(${direction * 120}%) rotate(${direction * 14}deg)`;
+            // "Reduce Motion": the card fades out where it is.
+            if (!reduce) flashcard.style.transform = `translateX(${direction * 120}%) rotate(${direction * 14}deg)`;
             setTimeout(finish, 200);
         }
 

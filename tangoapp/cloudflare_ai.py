@@ -56,12 +56,15 @@ def problem_from_response(response):
     first = errors[0] if errors and isinstance(errors[0], dict) else {}
     detail = f"{first.get('message', '')} (HTTP {response.status_code}, code {first.get('code', '-')})".strip()
     reason = REASON_FOR_CODE.get(first.get("code"))
+    # The number may differ between Cloudflare's own systems; this sentence is clear enough.
+    if "daily free allocation" in detail:
+        reason = "allowance"
     if not reason:
         reason = {401: "key", 403: "key", 408: "too_long", 429: "busy"}.get(response.status_code, "cloudflare")
     return AiProblem(reason, detail)
 
 
-def read_stream(response, started, on_thinking=None):
+def read_stream(response, started, on_progress=None):
     """Read the AI's answer while it is being written. Returns the answer text.
 
     Cloudflare sends lines like: data: {"choices": [{"delta": {"content": "…"}}]}
@@ -90,13 +93,15 @@ def read_stream(response, started, on_thinking=None):
         thought = delta.get("reasoning_content") or delta.get("reasoning")
         if thought:
             thinking += thought
-            if on_thinking:
-                on_thinking(thinking)
+            if on_progress:
+                on_progress(thinking, False)
         if delta.get("content"):
             answer += delta["content"]
             # Models often send an empty line or two first: that's not an answer yet.
             if answer_started is None and answer.strip():
                 answer_started = now
+                if on_progress:
+                    on_progress(thinking, True)
         if choice.get("finish_reason") == "length":
             cut_off = True
     if cut_off:
@@ -106,7 +111,7 @@ def read_stream(response, started, on_thinking=None):
     return answer
 
 
-def ask_once(messages, on_thinking=None):
+def ask_once(messages, on_progress=None):
     """Send one question to Cloudflare and return the answer text, or raise AiProblem."""
     account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
     api_token = os.getenv("CLOUDFLARE_API_TOKEN")
@@ -129,7 +134,7 @@ def ask_once(messages, on_thinking=None):
         with response:   # closes the connection, also when we stop early
             if response.status_code != 200:
                 raise problem_from_response(response)
-            return read_stream(response, started, on_thinking)
+            return read_stream(response, started, on_progress)
     except requests.exceptions.ConnectTimeout as exc:
         raise AiProblem("offline", str(exc)) from exc
     except requests.Timeout as exc:
@@ -142,16 +147,17 @@ def ask_once(messages, on_thinking=None):
         raise AiProblem("offline", str(exc)) from exc
 
 
-def run_ai(messages, on_thinking=None):
+def run_ai(messages, on_progress=None):
     """Ask the AI. Tries once more when Cloudflare says it's busy.
 
-    on_thinking is called with everything the AI has thought so far, while it thinks.
+    on_progress(thinking, writing) is called while the AI works: everything it has thought
+    so far, and whether it has started writing the answer.
     Returns the answer in the usual shape: {"choices": [{"message": {"content": "…"}}]}."""
     try:
-        answer = ask_once(messages, on_thinking)
+        answer = ask_once(messages, on_progress)
     except AiProblem as problem:
         if problem.reason != "busy":
             raise
         time.sleep(BUSY_WAIT_SECONDS)
-        answer = ask_once(messages, on_thinking)
+        answer = ask_once(messages, on_progress)
     return {"choices": [{"message": {"content": answer}}]}

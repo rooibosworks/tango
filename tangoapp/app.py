@@ -464,9 +464,14 @@ def job_lang(job_id):
         return jobs.get(job_id, {}).get("lang")
 
 
-def show_thinking(job_id):
-    """A function that puts what the AI is thinking in the job, for the page to show."""
-    return lambda thinking: update_job(job_id, thinking=thinking[-1500:])
+def show_progress(job_id, with_thinking=True):
+    """A function that puts the AI's progress in the job, for the page to show:
+    what it's thinking, and whether it has started writing the answer."""
+    def on_progress(thinking, writing):
+        update_job(job_id, writing=writing)
+        if with_thinking:
+            update_job(job_id, thinking=thinking[-1500:])
+    return on_progress
 
 
 def word_tip(word):
@@ -504,6 +509,7 @@ def job_status(job_id):
     job["elapsed_seconds"] = round(time.time() - job.pop("created_at"), 1)
     job.pop("finished_at", None)
     job.pop("lang", None)
+    job["thinking_limit"] = THINKING_SECONDS
     return jsonify(job)
 
 
@@ -558,7 +564,7 @@ def clean_alternatives(items):
     return alternatives
 
 
-def make_card(word, on_response=None, on_thinking=None):
+def make_card(word, on_response=None, on_progress=None):
     """Ask the AI for a new card. If it can't tell which word was meant, it
     returns up to three alternatives instead (matched = False).
     on_response is called the moment the AI answers (to update the progress steps)."""
@@ -576,7 +582,7 @@ def make_card(word, on_response=None, on_thinking=None):
         )},
         {"role": "user", "content": f"Create a vocabulary entry for this Japanese input: {word}"},
     ]
-    ai_result = run_ai(messages, on_thinking)
+    ai_result = run_ai(messages, on_progress)
     if on_response:
         on_response()
     entry, raw_output = extract_ai_json(ai_result)
@@ -600,7 +606,7 @@ def make_card(word, on_response=None, on_thinking=None):
     return {"matched": True, "entry": card, "raw_output": raw_output}
 
 
-def suggest_words(word, on_response=None, on_thinking=None):
+def suggest_words(word, on_response=None, on_progress=None):
     """Ask the AI for up to three words the learner probably meant."""
     messages = [
         {"role": "system", "content": (
@@ -612,14 +618,14 @@ def suggest_words(word, on_response=None, on_thinking=None):
         )},
         {"role": "user", "content": f"Suggest up to three likely intended Japanese words for this input: {word}"},
     ]
-    ai_result = run_ai(messages, on_thinking)
+    ai_result = run_ai(messages, on_progress)
     if on_response:
         on_response()
     entry, raw_output = extract_ai_json(ai_result)
     return {"alternatives": clean_alternatives(entry.get("alternatives", [])), "raw_output": raw_output}
 
 
-def make_example(word, reading, meaning, on_response=None, hint=False, mask=False, on_thinking=None):
+def make_example(word, reading, meaning, on_response=None, hint=False, mask=False, on_progress=None):
     """Ask the AI for one example sentence and its English translation.
 
     hint: the sentence is a quiz hint, so it must not give the reading away.
@@ -651,7 +657,7 @@ def make_example(word, reading, meaning, on_response=None, hint=False, mask=Fals
             "Create a natural example sentence and its English translation."
         )},
     ]
-    ai_result = run_ai(messages, on_thinking)
+    ai_result = run_ai(messages, on_progress)
     if on_response:
         on_response()
     entry, raw_output = extract_ai_json(ai_result)
@@ -667,7 +673,7 @@ def make_example(word, reading, meaning, on_response=None, hint=False, mask=Fals
     return result
 
 
-def make_memory_tip(word, reading, meaning, lang, on_response=None, on_thinking=None):
+def make_memory_tip(word, reading, meaning, lang, on_response=None, on_progress=None):
     """Ask the AI for a way to remember a word: its parts, and a short picture or story.
 
     lang: "ja" or "en", the language of the page (the tip follows it)."""
@@ -685,7 +691,7 @@ def make_memory_tip(word, reading, meaning, lang, on_response=None, on_thinking=
         )},
         {"role": "user", "content": f"Word: {word}\nReading: {reading}\nMeaning: {meaning}\nHow can I remember it?"},
     ]
-    ai_result = run_ai(messages, on_thinking)
+    ai_result = run_ai(messages, on_progress)
     if on_response:
         on_response()
     entry, _ = extract_ai_json(ai_result)
@@ -725,20 +731,20 @@ def run_card_job(job_id, operation, data):
         update_job(job_id, stage="response_received")
 
     # A quiz hint's thinking could give the answer away, so that one stays hidden.
-    thinking = None if operation in ("hint-example", "memory-tip") else show_thinking(job_id)
+    progress = show_progress(job_id, with_thinking=operation not in ("hint-example", "memory-tip"))
 
     try:
         if operation == "generate":
-            result = make_card(data["word"], ai_answered, on_thinking=thinking)
+            result = make_card(data["word"], ai_answered, on_progress=progress)
         elif operation == "suggest":
-            result = suggest_words(data["word"], ai_answered, on_thinking=thinking)
+            result = suggest_words(data["word"], ai_answered, on_progress=progress)
         elif operation == "enrich-example":
-            result = make_example(data["word"], data["reading"], data["meaning"], ai_answered, on_thinking=thinking)
+            result = make_example(data["word"], data["reading"], data["meaning"], ai_answered, on_progress=progress)
         elif operation == "hint-example":
             result = make_example(data["word"], data["reading"], data["meaning"], ai_answered,
-                                  hint=True, mask=data["mask"])
+                                  hint=True, mask=data["mask"], on_progress=progress)
         elif operation == "memory-tip":
-            result = make_memory_tip(data["word"], data["reading"], data["meaning"], data["lang"], ai_answered)
+            result = make_memory_tip(data["word"], data["reading"], data["meaning"], data["lang"], ai_answered, on_progress=progress)
         else:
             raise ValueError("Unsupported AI operation.")
         finish_job(job_id, result=result)
@@ -754,8 +760,7 @@ def run_card_job(job_id, operation, data):
             failed_at_stage=stage if stage not in ("accepted", "failed", "completed") else "inference",
             # The AI's answer couldn't be read: maybe it didn't know the word,
             # so the page may offer to look for alternatives.
-            suggest_available=operation == "generate" and (
-                isinstance(exc, ValueError) or getattr(exc, "reason", "") in ("too_long", "empty")),
+            suggest_available=operation == "generate" and isinstance(exc, ValueError),
         )
 
 
@@ -851,7 +856,7 @@ def run_explain_job(job_id, data):
         )},
     ]
     try:
-        result = run_ai(messages, show_thinking(job_id))
+        result = run_ai(messages, show_progress(job_id))
         update_job(job_id, stage="response_received")
         explanation = str(result["choices"][0]["message"]["content"]).strip()
         if not explanation:

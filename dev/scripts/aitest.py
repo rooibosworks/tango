@@ -28,6 +28,7 @@ class Cloudflare(BaseHTTPRequestHandler):
     def do_POST(self):
         seen.append(json.loads(self.rfile.read(int(self.headers["Content-Length"])))); mode = plan["mode"]
         if mode == "busy once": plan["mode"] = "good"; return self.refuse(429, 3040, "Capacity temporarily exceeded, please try again.")
+        if mode == "allowance text": return self.refuse(429, 4006, "you have used up your daily free allocation of 10,000 neurons")
         errors = {"busy": (429, 3040), "allowance": (429, 3036), "model": (410, 5028), "key": (401, 10000), "paid": (403, 5035), "cloudflare": (500, 9999)}
         if mode in errors: return self.refuse(*errors[mode], f"pretend {mode}")
         self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Transfer-Encoding", "chunked"); self.end_headers()
@@ -60,17 +61,18 @@ check(job["status"] == "completed" and job["result"]["entry"]["reading"] == "し
 check(len(set(thoughts)) > 1 and "考え2" in thoughts[-1], "the page can follow the thinking while it happens")
 check(seen[-1]["reasoning_effort"] == "medium" and seen[-1]["stream"] and seen[-1]["max_completion_tokens"] > 0, "Tango asks for medium thinking, with a limit")
 check("lang" not in job, "the job's own notes stay on the server")
+check(job["writing"] and job["thinking_limit"] == ai.THINKING_SECONDS, "the page hears when the answer starts, and the limit")
 plan["field"] = "reasoning"; job, thoughts = card("支度", "good"); check(thoughts and job["status"] == "completed", "the other name for the thinking works too"); plan["field"] = "reasoning_content"
 ai.THINKING_SECONDS = 1; tango.THINKING_SECONDS = 1
 start = time.time(); job, thoughts = card("したく", "too_long"); took = time.time() - start; time.sleep(.3)
 check(job["status"] == "failed" and took < 2 and "考え続けた" in job["error"], f"thinking too long is stopped ({took:.1f} s): {job['error']}")
-check("漢字で" in job["error"] and job["suggest_available"] and job["thinking"], "with a tip about what was typed, other words, and what it was thinking")
+check("漢字で" in job["error"] and not job["suggest_available"] and job["thinking"], "with a tip about what was typed, what it was thinking, and no second long wait")
 check(plan["stopped"], "and the connection is closed, so the AI isn't left writing")
 job, _ = card("支度", "silent"); check("考え続けた" in job["error"], "a silent AI counts as too long")
 for word, tip in (("shitaku", "ローマ字"), ("出かける支度をする", "漢字や送りがな"), ("支度、準備", "1つだけ"), ("生", "1文字"), ("支渡", "送りがな")):
     check(tip in card(word, "empty")[0]["error"], f"tip for {word}")
 count = len(seen); job, _ = card("支度", "busy once"); check(job["status"] == "completed" and len(seen) == count + 2, "busy: tries once more by itself")
-for mode, ja, en in (("busy", "混み合って", "busy"), ("allowance", "無料枠", "allowance"), ("model", "使えなくなって", "available"), ("key", "APIキー", "key"), ("paid", "有料プラン", "paid"), ("cloudflare", "pretend cloudflare", "pretend cloudflare"), ("unreadable", "読み取れません", "read")):
+for mode, ja, en in (("busy", "混み合って", "busy"), ("allowance", "無料枠", "allowance"), ("allowance text", "無料枠", "allowance"), ("model", "使えなくなって", "available"), ("key", "APIキー", "key"), ("paid", "有料プラン", "paid"), ("cloudflare", "pretend cloudflare", "pretend cloudflare"), ("unreadable", "読み取れません", "read")):
     a, b = card("支度", mode)[0]["error"], card("支度", mode, "en")[0]["error"]
     check(ja in a and en in b, f"{mode}: {a}")
 count = len(seen); card("支度", "allowance"); check(len(seen) == count + 1, "allowance used up: no second try")

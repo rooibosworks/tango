@@ -22,6 +22,7 @@ const FILES = [
     "/static/lines.js",
     "/static/tango.css",
     "/static/cozy.css",
+    "/static/ai-wait.js",
     "/static/study-log.js",
     "/static/accounts.js",
     "/static/decks-ui.js",

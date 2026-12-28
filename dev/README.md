@@ -41,6 +41,7 @@ Restart the server after editing templates (they are cached).
 | `provetest.py` | カード: 覚えた without flipping shows 4 different meanings; right, wrong, flipped; fair choices for up to 250 words from each list. Needs `serve.py` |
 | `fliptest.py` | カード mode: the first tap flips every card, right after a swipe or with a sliding finger; a short drag springs back. Needs `serve.py` |
 | `aitest.py` | The AI with a pretend Cloudflare on this computer: streamed answers, the 30-second limit, every failure's reason and tip. Needs nothing |
+| `calmtest.py` | Splash time, "Reduce Motion" (fades only, nothing slides), and the AI's waiting mascot, which finishes before the answer. Parts: `splash` (run it alone: it measures time), `app`, `ai`. Needs `serve_acct.py 5071` |
 | `bartest.py` | The bar at the top of every page, the clock strip's colour, no English on a Japanese phone, and that pages fit the real iPhone page. Needs `serve_acct.py 5071` |
 | `soundtest.py` | Sounds wake the speaker, play to the end and let it rest again. Needs `serve.py` |
 | `tiptest.py` | The mascot's memory tip on the mistake card, with a pretend AI: both languages, phones and a computer, long tips fit, failing and late answers. Needs `serve.py` |

@@ -96,15 +96,7 @@
     .tag { display: inline-block; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: var(--radius-pill); padding: 3px 10px; font-size: 13px; font-weight: 500; margin: 3px 4px 0 0; }
     .meaning-text { margin: 10px 0; overflow-wrap: anywhere; }
     .field-preview { border-radius: var(--radius-sm); background: var(--surface-sunken); padding: 10px 12px; margin: 10px 0; }
-    .ai-progress { border-radius: var(--radius-sm); padding: 16px; margin-top: 12px; background: var(--surface-sunken); }
-    .ai-progress h3 { margin: 0 0 8px; font-size: 1rem; }
-    .ai-progress ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-    .ai-progress li { display: flex; gap: 9px; align-items: flex-start; }
-    .ai-progress .stage-icon { width: 1.35rem; flex: 0 0 1.35rem; text-align: center; }
-    .ai-progress .stage-active { font-weight: 600; }
-    .ai-progress .stage-done { color: var(--muted); }
-    .ai-progress .stage-pending { color: var(--muted); }
-    .ai-progress .elapsed { margin-top: 10px; color: var(--muted); font-size: .85rem; }
+    .ai-progress { border-radius: var(--radius-sm); padding: 16px; margin: 0 0 12px; background: var(--surface-sunken); }
     .step-number { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; margin-right: 7px; background: var(--inverse); color: var(--on-inverse); font-size: 13px; }
     @media (max-width: 650px) {
       main { margin-top: 22px; }
@@ -144,17 +136,14 @@
         <label for="word-input">{{ t("add.wordLabel") }}</label>
         <input id="word-input" name="word" type="text" required autocomplete="off" placeholder="{{ t("add.wordPlaceholder") }}">
       </div>
-      <div class="actions">
+      <!-- The mascot waits here instead of the buttons; for other jobs it moves next to them. -->
+      <div id="ai-progress" class="ai-progress hidden" aria-live="polite"></div>
+      <div class="actions" id="generate-actions">
         <button id="generate-button" class="primary" type="submit">{{ t("add.genButton") }}</button>
         <button id="jisho-button" type="button">{{ t("add.jishoButton") }}</button>
         <button id="manual-button" type="button">{{ t("add.manualButton") }}</button>
       </div>
       <div id="generate-status" class="status" role="status" aria-live="polite"></div>
-      <section id="ai-progress" class="ai-progress hidden" aria-live="polite">
-        <h3 id="ai-progress-title">{{ t("add.aiProgress") }}</h3>
-        <ol id="ai-progress-steps"></ol>
-        <div class="tg-dots" id="ai-progress-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-      </section>
     </form>
   </section>
   <section id="suggest-section" class="panel hidden" aria-labelledby="suggest-heading">
@@ -220,6 +209,9 @@
   <a class="tg-tab" href="/add-vocabulary" aria-current="page"><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("tab.add") }}</a>
 </nav>
 <script src="/static/accounts.js"></script>
+<script src="/static/settings.js"></script>
+<script src="/static/mascot.js"></script>
+<script src="/static/ai-wait.js"></script>
 <script>
   const generateForm = document.getElementById('generate-form');
   const wordInput = document.getElementById('word-input');
@@ -289,49 +281,16 @@
     return data;
   }
   const aiProgress = document.getElementById('ai-progress');
-  const aiProgressTitle = document.getElementById('ai-progress-title');
-  const aiProgressSteps = document.getElementById('ai-progress-steps');
-  const aiProgressDots = document.getElementById('ai-progress-dots');
-  const stageOrder = ['request', 'accepted', 'inference', 'response_received', 'completed'];
-  let lastAiJobElapsed = 0;
-  const stageLabels = {
-    request: t('ai.stage.sending'),
-    accepted: t('ai.stage.accepted'),
-    inference: t('ai.estage.inference'),
-    response_received: t('ai.stage.response'),
-    completed: t('add.stageDone')
-  };
-  // Draw the AI progress steps (which step is running, or where it failed).
-  function renderAiProgress(title, currentStage, elapsed, failed = false, failedAtStage = null) {
+  const generateActions = document.getElementById('generate-actions');
+  // Start an AI job on the server and wait for it with the mascot. Returns the result
+  // after the mascot has cheered; if it fails, the mascot says why.
+  // place: the mascot waits right above this element.
+  async function runTrackedAiJob(endpoint, payload, place) {
+    place.before(aiProgress);
     aiProgress.classList.remove('hidden');
-    aiProgress.classList.toggle('is-failed', Boolean(failed));
-    aiProgressTitle.textContent = failed ? t('add.progressFailed', { title }) : t('add.progressOf', { title });
-    aiProgressSteps.replaceChildren();
-    const displayStage = failed ? (failedAtStage || 'request') : currentStage;
-    const currentIndex = stageOrder.indexOf(displayStage);
-    stageOrder.forEach((stage, index) => {
-      const item = document.createElement('li');
-      const icon = document.createElement('span');
-      icon.className = 'stage-icon';
-      const label = document.createElement('span');
-      const isDone = failed ? index < currentIndex : currentIndex > index;
-      const isFailed = failed && stage === displayStage;
-      const isActive = !failed && currentIndex === index;
-      icon.textContent = isDone ? '✓' : isFailed ? '✕' : isActive ? '●' : '○';
-      label.textContent = stageLabels[stage];
-      item.className = isDone ? 'stage-done' : isActive || isFailed ? 'stage-active' : 'stage-pending';
-      item.append(icon, label);
-      aiProgressSteps.appendChild(item);
-    });
-    // Deck-colour dots replace the elapsed-time counter while the AI works.
-    aiProgressDots.classList.toggle('hidden', failed || currentStage === 'completed');
-  }
-  // Start an AI job on the server, then check on it every second until it is done.
-  async function runTrackedAiJob(endpoint, payload, title) {
-    aiProgress.classList.remove('hidden');
-    const clientStartedAt = Date.now();
-    let lastStage = 'request';
-    renderAiProgress(title, lastStage, 0);
+    // A new card: the mascot takes the place of the buttons while it waits.
+    generateActions.classList.toggle('hidden', place === generateActions);
+    const wait = TangoWait.start(aiProgress);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -342,31 +301,28 @@
       if (!started.job_id || !started.status_url) {
         throw new Error(t("ai.noJob"));
       }
-      lastStage = 'accepted';
-      renderAiProgress(title, lastStage, (Date.now() - clientStartedAt) / 1000);
       while (true) {
-        await new Promise(resolve => setTimeout(resolve, 700));
+        await new Promise(resolve => setTimeout(resolve, 500));
         const statusResponse = await fetch(started.status_url, { cache: 'no-store' });
         const status = await readResponse(statusResponse);
-        const elapsed = status.elapsed_seconds ?? ((Date.now() - clientStartedAt) / 1000);
         if (status.status === 'failed') {
-          renderAiProgress(title, 'failed', elapsed, true, status.failed_at_stage || 'inference');
           const error = new Error(status.error || t('add.aiFailed'));
           error.suggestAvailable = Boolean(status.suggest_available);
           throw error;
         }
-        lastStage = status.stage || 'accepted';
+        wait.update(status);
         if (status.status === 'completed') {
-          lastAiJobElapsed = elapsed;
+          await wait.finish();
+          aiProgress.classList.add('hidden');
           return status.result || {};
         }
-        renderAiProgress(title, lastStage, elapsed);
       }
     } catch (error) {
-      if (!aiProgress.classList.contains('is-failed')) {
-        renderAiProgress(title, lastStage, (Date.now() - clientStartedAt) / 1000, true, lastStage);
-      }
+      wait.fail(error.message || t('add.aiFailed'));
+      error.shown = true;   // the mascot already says it
       throw error;
+    } finally {
+      generateActions.classList.remove('hidden');
     }
   }
   // Show the AI's other word ideas as buttons; tapping one fills in the card.
@@ -436,9 +392,8 @@
       const data = await runTrackedAiJob(
         '/api/vocabulary/suggest/start',
         { word: inputWord },
-        t("add.altTitle")
+        suggestStatus
       );
-      renderAiProgress(t("add.altTitle"), 'completed', lastAiJobElapsed);
       renderSuggestionResults(inputWord, data.alternatives || []);
     } catch (error) {
       setStatus(
@@ -460,12 +415,12 @@
     }
     suggestSection.classList.add('hidden');
     suggestResults.replaceChildren();
-    setStatus(generateStatus, t("add.generating"));
+    setStatus(generateStatus);
     setStatus(saveStatus);
     previewSection.classList.add('hidden');
     rawSection.classList.add('hidden');
     try {
-      const data = await runTrackedAiJob('/api/vocabulary/generate/start', { word }, t("add.genTitle"));
+      const data = await runTrackedAiJob('/api/vocabulary/generate/start', { word }, generateActions);
       document.getElementById('raw-output').value = data.raw_output || '';
       const entry = data.entry || null;
       const hasUsableEntry = entry && entry.word && entry.reading && entry.meaning;
@@ -484,15 +439,12 @@
       for (const key of Object.keys(fields)) fields[key].value = entry[key] || '';
       rawSection.classList.toggle('hidden', !data.raw_output);
       previewSection.classList.remove('hidden');
-      renderAiProgress(t("add.genTitle"), 'completed', lastAiJobElapsed);
       setStatus(generateStatus, t('add.drafted', { note: readingNotice }), 'success');
       setStatus(saveStatus);
       previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
-      setStatus(generateStatus, error.message || t("add.draftFailed"), 'error');
-      if (!aiProgress.classList.contains('hidden')) {
-        aiProgressTitle.textContent = t('add.progressFailed', { title: t('add.genTitle') });
-      }
+      if (error.shown) setStatus(generateStatus);
+      else setStatus(generateStatus, error.message || t("add.draftFailed"), 'error');
       // If the model returned an unusable response, try a separate candidate search.
       if (error.suggestAvailable) {
         await requestAlternativeSuggestions(word, t("add.aiDraftFailed"));
@@ -506,12 +458,11 @@
     const word = fields.word.value.trim() || wordInput.value.trim();
     const reading = fields.reading.value.trim() || result.reading || '';
     const meaning = fields.meaning.value.trim() || result.meaning || '';
-    setStatus(saveStatus, t("add.askingExample"));
+    setStatus(saveStatus);
     try {
-      const data = await runTrackedAiJob('/api/vocabulary/enrich-example/start', { word, reading, meaning }, t("add.exampleTitle"));
+      const data = await runTrackedAiJob('/api/vocabulary/enrich-example/start', { word, reading, meaning }, saveStatus);
       fields.example.value = data.example || '';
       fields.translation.value = data.translation || '';
-      renderAiProgress(t("add.exampleTitle"), 'completed', lastAiJobElapsed);
       setStatus(saveStatus, t("add.exampleDone"), 'success');
     } catch (error) {
       // Keep the selected Jisho values; AI example generation is best-effort.

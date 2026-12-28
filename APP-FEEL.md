@@ -21,6 +21,8 @@ It's a normal website (Flask on Azure App Service) added to the Home Screen. It 
 7. **Navigation is a straight line.** ‹ always goes exactly one step back; every screen has a way Home.
 8. **Right and wrong answers give a small vibration.**
 9. **Updates never interrupt.** A new version downloads quietly and shows on the next open, never in the middle of a lesson.
+10. **Animations finish before the next thing appears,** and always take the same time, however fast or slow things load.
+11. **"Reduce Motion" gets its own calm animations** (fades at the same pace), never none.
 
 ---
 
@@ -105,6 +107,7 @@ Each step lists the problem it fixed. They build on each other; do them in this 
 - [ ] A new page? Add it to `slotOf`, `PARENT`, `DEPTH` (and `TAB`/`ROOT`) in `nav.js`, and to `PAGES` in `sw.js`. Say what saved data it shows in `WATCHES`.
 - [ ] A new script or style file? Add it to `FILES` in `sw.js`.
 - [ ] Nothing stays open for no reason: sound rests after playing, timers and background asking stop when the page or card is gone.
+- [ ] Every new `@keyframes` that moves something has a calm twin at the end of `cozy.css`, and the next thing waits until it's done.
 - [ ] Safe areas written as `var(--sa*, env(…))`.
 - [ ] Buttons are real `<button>`s (or `.tg-btn` / `role="button"`), so they shrink when pressed.
 - [ ] Fits without scrolling at 393×852 with larger text, in Japanese and English.

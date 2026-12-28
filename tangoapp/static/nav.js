@@ -242,7 +242,8 @@
         const splash = document.getElementById("splash");
         const homeBar = document.getElementById("page-header");
         const pageOpen = stack && stack.classList.contains("is-open");
-        const barOnTop = !splash && (pageOpen || (homeBar && homeBar.getClientRects().length > 0));
+        // The splash has the bar's colour too.
+        const barOnTop = splash || (pageOpen || (homeBar && homeBar.getClientRects().length > 0));
         const colours = getComputedStyle(document.documentElement);
         const colour = colours.getPropertyValue(barOnTop ? "--brand-fill" : "--bg").trim();
         document.querySelectorAll('meta[name="theme-color"]').forEach(meta => { if (meta.content !== colour) meta.content = colour; });
@@ -385,17 +386,20 @@
     // Play an animation on an element; returns a promise that finishes when it ends.
     function animate(el, keyframes, ms) {
         if (!el || !el.animate) return Promise.resolve();
-        const animation = el.animate(keyframes, { duration: reduceMotion() ? Math.min(ms, 120) : ms, easing: "cubic-bezier(.2,.8,.2,1)" });
+        const animation = el.animate(keyframes, { duration: ms, easing: "cubic-bezier(.2,.8,.2,1)" });
         return animation.finished.catch(() => {});
     }
     // Animate a page coming in: slide from the right (going deeper) or fade and rise.
+    // With "Reduce Motion" both only fade.
     function enter(el, dir) {
-        if (dir === "push" && !reduceMotion()) return animate(el, [{ transform: "translateX(100%)" }, { transform: "translateX(0)" }], DURATION);
+        if (reduceMotion()) return animate(el, [{ opacity: 0 }, { opacity: 1 }], 240);
+        if (dir === "push") return animate(el, [{ transform: "translateX(100%)" }, { transform: "translateX(0)" }], DURATION);
         return animate(el, [{ opacity: 0, transform: dir === "back" ? "none" : "translateY(8px)" }, { opacity: 1, transform: "none" }], 180);
     }
     // Animate a page going away: slide to the right (going back) or fade out.
     function leave(el, dir) {
-        if (dir === "back" && !reduceMotion()) return animate(el, [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], DURATION);
+        if (reduceMotion()) return animate(el, [{ opacity: 1 }, { opacity: 0 }], 200);
+        if (dir === "back") return animate(el, [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], DURATION);
         return animate(el, [{ opacity: 1 }, { opacity: 0 }], 160);
     }
 

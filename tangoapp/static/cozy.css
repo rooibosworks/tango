@@ -138,3 +138,68 @@ body { display: flow-root; }
     .level-options { gap: 2px !important; padding: 3px; }
     .level-button strong { letter-spacing: -.07em; }
 }
+
+/* ---------- Waiting for the AI (ai-wait.js) ---------- */
+.ai-wait { display: flex; align-items: center; gap: var(--space-3); text-align: left; animation: bubble-pop .3s ease both; }
+.ai-wait-side { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100px; }
+.ai-wait-bubble { padding: 4px 10px; border-radius: 14px 14px 14px 4px; background: var(--sakura-soft); color: var(--ink); font-size: 13px; line-height: 18px; font-weight: 700; white-space: nowrap; }
+.ai-wait-bubble.is-new { animation: ai-wait-word .4s ease both; }
+.ai-wait-mascot { display: grid; place-items: center; width: 92px; height: 92px; transform-origin: 50% 100%; animation: ai-wait-tilt 1.6s ease-in-out infinite alternate; }
+.ai-wait-mascot svg { display: block; width: 92px; height: 92px; }
+.ai-wait[data-state="done"] .ai-wait-mascot { animation: mascot-hop .6s cubic-bezier(.3,.7,.4,1) 2; }
+.ai-wait[data-state="failed"] .ai-wait-mascot { animation: none; }
+.ai-wait-text { flex: 1; min-width: 0; }
+.ai-wait-title { display: block; font-size: 17px; line-height: 24px; font-weight: 700; }
+.ai-wait-time { display: block; color: var(--ink-muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+/* The newest thoughts: two lines, the last ones at the bottom. */
+.ai-wait-thought { display: flex; align-items: flex-end; height: 50px; margin: var(--space-2) 0 0; padding: 7px 10px; overflow: hidden; border-radius: 12px; background: var(--bg); color: var(--ink-muted); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.ai-wait-thought.hidden { display: none; }
+.ai-wait[data-state="failed"] .ai-wait-thought { height: auto; background: var(--sakura-soft); color: var(--ink); font-size: 14px; line-height: 20px; }
+.ai-wait.is-small .ai-wait-side { width: 76px; gap: 2px; }
+.ai-wait.is-small .ai-wait-mascot, .ai-wait.is-small .ai-wait-mascot svg { width: 60px; height: 60px; }
+/* 追加 on a phone: when the AI was stopped, the reason, the tip and the buttons fit on one screen. */
+@media (max-width: 720px) {
+    .panel:has(#generate-form .ai-wait[data-state="failed"]) > :is(.section-kicker, h2) { display: none; }
+    #generate-form .ai-progress { margin-bottom: 6px; padding: 8px 12px; }
+    .panel:has(#generate-form .ai-wait[data-state="failed"]) { padding-top: 10px; padding-bottom: 10px; }
+}
+@keyframes ai-wait-tilt { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes ai-wait-word { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes bubble-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+/* ---------- The calm version of every movement ("Reduce Motion") ---------- */
+/* Same names and same pace as the lively ones, so nothing else in Tango has to know: sliding
+   and spinning become a fade, bouncing becomes a slow breath. This file loads last, so these win. */
+@media (prefers-reduced-motion: reduce) {
+    /* Things that come in */
+    @keyframes nav-push-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes nav-back-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes card-enter { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes card-return { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes bubble-pop { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes ai-wait-word { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes splash-ink { from { opacity: 0; } to { opacity: 1; } }
+    /* Turning a card: out and in again */
+    @keyframes card-flip { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes mode-front-flip { 0% { opacity: 1; } 50% { opacity: .2; } 100% { opacity: 1; } }
+    /* ランダム: the three cards light up in turn */
+    @keyframes mode-shuffle-a { 0%, 30%, 60%, 100% { opacity: 1; } 15%, 45%, 75% { opacity: .3; } }
+    @keyframes mode-shuffle-b { 0%, 35%, 65%, 100% { opacity: 1; } 20%, 50%, 80% { opacity: .3; } }
+    @keyframes mode-shuffle-c { 0%, 40%, 70%, 100% { opacity: 1; } 25%, 55%, 85% { opacity: .3; } }
+    /* The mascot breathes instead of hopping and swaying */
+    @keyframes mascot-hop { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+    @keyframes mascot-jump { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+    @keyframes mascot-bob { 0%, 100% { transform: none; } 50% { transform: scale(1.03); } }
+    @keyframes ai-wait-tilt { from { transform: none; } to { transform: scale(1.04); } }
+    /* Answers, hints and waiting dots */
+    @keyframes reading-flash { 0%, 100% { opacity: 0; } 15%, 60% { opacity: .9; } }
+    @keyframes kana-pop { from { opacity: .4; } to { opacity: 1; } }
+    @keyframes kana-shake { 0%, 50%, 100% { opacity: 1; } 25%, 75% { opacity: .45; } }
+    @keyframes missed-updown { 0%, 50%, 100% { opacity: 1; } 25%, 75% { opacity: .35; } }
+    @keyframes tg-dots-bob { 0%, 60%, 100% { opacity: 1; } 30% { opacity: .3; } }
+    /* Snow, petals and leaves glow softly where they are instead of falling */
+    @keyframes season-fall { 0%, 100% { opacity: .1; } 50% { opacity: .75; } }
+    .season-decor span { animation-duration: 6s !important; }
+    /* A card you let go of may still glide back under your finger. */
+    .card.is-settling { transition-property: transform !important; }
+}
