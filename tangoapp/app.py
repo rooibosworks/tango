@@ -38,7 +38,7 @@ from flask import Flask, jsonify, redirect, render_template, request, send_from_
 
 import accounts
 import i18n
-from cloudflare_ai import run_ai
+from cloudflare_ai import THINKING_SECONDS, AiProblem, run_ai
 from i18n import current_lang, t
 
 app = Flask(__name__)
@@ -437,7 +437,8 @@ def start_job(work, *args):
         for old_id, job in list(jobs.items()):
             if job.get("finished_at", now) < now - 15 * 60:
                 del jobs[old_id]
-        jobs[job_id] = {"status": "running", "stage": "accepted", "created_at": now}
+        # The job runs after the request is over, so it keeps the page's language.
+        jobs[job_id] = {"status": "running", "stage": "accepted", "created_at": now, "lang": current_lang()}
     threading.Thread(target=work, args=(job_id, *args), daemon=True).start()
     return job_id
 
@@ -457,6 +458,43 @@ def fail_job(job_id, error, **extra):
     update_job(job_id, status="failed", stage="failed", error=error, finished_at=time.time(), **extra)
 
 
+def job_lang(job_id):
+    """The language of the page that started this job."""
+    with jobs_lock:
+        return jobs.get(job_id, {}).get("lang")
+
+
+def show_thinking(job_id):
+    """A function that puts what the AI is thinking in the job, for the page to show."""
+    return lambda thinking: update_job(job_id, thinking=thinking[-1500:])
+
+
+def word_tip(word):
+    """Which tip could help when the AI gets stuck on what was typed? (a key in the language files)"""
+    if re.search(r"[A-Za-z]", word):
+        return "ai.tip.letters"      # romaji or English
+    if re.search(r"[\s、。，．!?！？「」]", word) or len(word) > 12:
+        return "ai.tip.oneWord"      # a sentence, or several words
+    if re.fullmatch(r"[ぁ-ゖァ-ヺー]+", word):
+        return "ai.tip.kanji"        # only kana: many words can sound the same
+    if len(word) == 1:
+        return "ai.tip.single"       # one kanji can be many words
+    return "ai.tip.spelling"
+
+
+def failure_text(exc, lang, typed=""):
+    """What went wrong, in plain words. typed: what the learner typed, when a tip could help."""
+    if not isinstance(exc, AiProblem):
+        # A ValueError means the AI did answer, but not in the form Tango asked for.
+        return t("ai.why.unreadable" if isinstance(exc, ValueError) else "ai.why.other", lang=lang)
+    text = t(f"ai.why.{exc.reason}", lang=lang, n=THINKING_SECONDS)
+    if exc.reason in ("cloudflare", "model") and exc.detail:
+        text += f" ({exc.detail})"
+    if typed and exc.reason in ("too_long", "empty"):
+        text += " " + t(word_tip(typed), lang=lang)
+    return text
+
+
 def job_status(job_id):
     """What the page sees when it asks how a job is going."""
     with jobs_lock:
@@ -465,6 +503,7 @@ def job_status(job_id):
         return jsonify({"error": "AI request not found or expired."}), 404
     job["elapsed_seconds"] = round(time.time() - job.pop("created_at"), 1)
     job.pop("finished_at", None)
+    job.pop("lang", None)
     return jsonify(job)
 
 
@@ -519,29 +558,25 @@ def clean_alternatives(items):
     return alternatives
 
 
-def make_card(word, on_response=None):
+def make_card(word, on_response=None, on_thinking=None):
     """Ask the AI for a new card. If it can't tell which word was meant, it
     returns up to three alternatives instead (matched = False).
     on_response is called the moment the AI answers (to update the progress steps)."""
     messages = [
         {"role": "system", "content": (
-            "You help a learner create Japanese vocabulary flashcards. Return exactly one JSON object "
-            "with no Markdown or explanation. First decide whether the input can be confidently identified "
-            "as one real Japanese word or expression. If it can, return keys matched (boolean true), word, "
-            "reading, meaning, example, translation, and alternatives (empty array). The word should use "
-            "standard Japanese spelling; if there is an obvious, high-confidence typo correction, use the "
-            "corrected standard spelling. reading is the complete hiragana reading, meaning is a concise "
-            "English meaning, example is one natural Japanese sentence using the word, and translation is "
-            "its accurate English translation. If the input is not recognizable, is likely misspelled and "
-            "cannot be corrected confidently, or is too ambiguous to identify one intended word, do NOT "
-            "invent a vocabulary card. Instead return matched (boolean false) and alternatives: an array of "
-            "up to three objects containing word, reading, and meaning strings, ranked by likelihood. "
-            "Suggest real Japanese words that plausibly match the spelling, sound, or likely intended meaning. "
-            "If none are plausible, return an empty alternatives array. Never make up a word or claim certainty."
+            "You make Japanese vocabulary flashcards for a learner. Answer with one JSON object and nothing else.\n"
+            "1. If the input is a real Japanese word or expression, or has one obvious typo: return matched (true), "
+            "word (standard spelling), reading (complete, in hiragana), meaning (concise, in English), example (one "
+            "natural Japanese sentence using the word), translation (of the example, in English) and alternatives "
+            "(an empty list).\n"
+            "2. Otherwise: return matched (false) and alternatives, a list of up to three real Japanese words the "
+            "learner may have meant, most likely first, each with word, reading and meaning. The list may be empty.\n"
+            "Decide quickly. If a word has several meanings or readings, take the most common one and go on; don't "
+            "compare rare ones. If you still can't tell what the word is after a short look, use 2. Never invent a word."
         )},
         {"role": "user", "content": f"Create a vocabulary entry for this Japanese input: {word}"},
     ]
-    ai_result = run_ai(messages)
+    ai_result = run_ai(messages, on_thinking)
     if on_response:
         on_response()
     entry, raw_output = extract_ai_json(ai_result)
@@ -565,29 +600,26 @@ def make_card(word, on_response=None):
     return {"matched": True, "entry": card, "raw_output": raw_output}
 
 
-def suggest_words(word, on_response=None):
+def suggest_words(word, on_response=None, on_thinking=None):
     """Ask the AI for up to three words the learner probably meant."""
     messages = [
         {"role": "system", "content": (
-            "You are a Japanese vocabulary matching assistant. The input could be misspelled, "
-            "partially remembered, entered in the wrong script, or an uncertain fragment. Return exactly "
-            "one JSON object with key alternatives, an array of up to three objects with string fields "
-            "word, reading, and meaning. Rank suggestions by likelihood of being the word the learner intended. "
-            "Consider close kana/kanji spellings, similar sounds, common transcription mistakes, and related "
-            "meanings when appropriate. Suggest only real, standard Japanese words; do not invent entries. "
-            "The suggestions must be alternatives, not just a repetition of the input. If no plausible candidates "
-            "exist, return an empty array. Do not include Markdown or text outside JSON."
+            "A learner typed a Japanese word that may be misspelled, half remembered or in the wrong script. "
+            "Answer with one JSON object and nothing else: alternatives, a list of up to three real, standard "
+            "Japanese words they may have meant, most likely first, each with word, reading and meaning (in "
+            "English). Look at similar spellings and sounds. Take the first good ideas and don't compare rare "
+            "words. Don't repeat the input. If nothing fits, return an empty list."
         )},
         {"role": "user", "content": f"Suggest up to three likely intended Japanese words for this input: {word}"},
     ]
-    ai_result = run_ai(messages)
+    ai_result = run_ai(messages, on_thinking)
     if on_response:
         on_response()
     entry, raw_output = extract_ai_json(ai_result)
     return {"alternatives": clean_alternatives(entry.get("alternatives", [])), "raw_output": raw_output}
 
 
-def make_example(word, reading, meaning, on_response=None, hint=False, mask=False):
+def make_example(word, reading, meaning, on_response=None, hint=False, mask=False, on_thinking=None):
     """Ask the AI for one example sentence and its English translation.
 
     hint: the sentence is a quiz hint, so it must not give the reading away.
@@ -619,7 +651,7 @@ def make_example(word, reading, meaning, on_response=None, hint=False, mask=Fals
             "Create a natural example sentence and its English translation."
         )},
     ]
-    ai_result = run_ai(messages)
+    ai_result = run_ai(messages, on_thinking)
     if on_response:
         on_response()
     entry, raw_output = extract_ai_json(ai_result)
@@ -635,7 +667,7 @@ def make_example(word, reading, meaning, on_response=None, hint=False, mask=Fals
     return result
 
 
-def make_memory_tip(word, reading, meaning, lang, on_response=None):
+def make_memory_tip(word, reading, meaning, lang, on_response=None, on_thinking=None):
     """Ask the AI for a way to remember a word: its parts, and a short picture or story.
 
     lang: "ja" or "en", the language of the page (the tip follows it)."""
@@ -653,7 +685,7 @@ def make_memory_tip(word, reading, meaning, lang, on_response=None):
         )},
         {"role": "user", "content": f"Word: {word}\nReading: {reading}\nMeaning: {meaning}\nHow can I remember it?"},
     ]
-    ai_result = run_ai(messages)
+    ai_result = run_ai(messages, on_thinking)
     if on_response:
         on_response()
     entry, _ = extract_ai_json(ai_result)
@@ -692,13 +724,16 @@ def run_card_job(job_id, operation, data):
     def ai_answered():
         update_job(job_id, stage="response_received")
 
+    # A quiz hint's thinking could give the answer away, so that one stays hidden.
+    thinking = None if operation in ("hint-example", "memory-tip") else show_thinking(job_id)
+
     try:
         if operation == "generate":
-            result = make_card(data["word"], ai_answered)
+            result = make_card(data["word"], ai_answered, on_thinking=thinking)
         elif operation == "suggest":
-            result = suggest_words(data["word"], ai_answered)
+            result = suggest_words(data["word"], ai_answered, on_thinking=thinking)
         elif operation == "enrich-example":
-            result = make_example(data["word"], data["reading"], data["meaning"], ai_answered)
+            result = make_example(data["word"], data["reading"], data["meaning"], ai_answered, on_thinking=thinking)
         elif operation == "hint-example":
             result = make_example(data["word"], data["reading"], data["meaning"], ai_answered,
                                   hint=True, mask=data["mask"])
@@ -713,12 +748,14 @@ def run_card_job(job_id, operation, data):
             stage = jobs.get(job_id, {}).get("stage", "inference")
         fail_job(
             job_id,
-            str(exc) or "AI processing failed.",
+            # Only a new word is typed by hand; for the others the word is already right.
+            failure_text(exc, job_lang(job_id), data["word"] if operation in ("generate", "suggest") else ""),
             # Which progress step went wrong (the page marks it with ✕).
             failed_at_stage=stage if stage not in ("accepted", "failed", "completed") else "inference",
             # The AI's answer couldn't be read: maybe it didn't know the word,
             # so the page may offer to look for alternatives.
-            suggest_available=operation == "generate" and isinstance(exc, ValueError),
+            suggest_available=operation == "generate" and (
+                isinstance(exc, ValueError) or getattr(exc, "reason", "") in ("too_long", "empty")),
         )
 
 
@@ -764,7 +801,7 @@ def enrich_vocabulary_example():
         return jsonify(make_example(data["word"], data["reading"], data["meaning"]))
     except Exception as exc:
         app.logger.exception("Example generation failed")
-        return jsonify({"error": str(exc) or "Example generation failed."}), 502
+        return jsonify({"error": failure_text(exc, current_lang())}), 502
 
 
 @app.route("/api/vocabulary/hint/start", methods=["POST"])
@@ -814,16 +851,15 @@ def run_explain_job(job_id, data):
         )},
     ]
     try:
-        result = run_ai(messages)
+        result = run_ai(messages, show_thinking(job_id))
         update_job(job_id, stage="response_received")
         explanation = str(result["choices"][0]["message"]["content"]).strip()
         if not explanation:
             raise ValueError("The AI returned an empty explanation.")
         finish_job(job_id, explanation=explanation)
-    except Exception:
+    except Exception as exc:
         app.logger.exception("Vocabulary explanation failed for %s", data["word"])
-        # The job runs outside the request, so pass the page's language along.
-        fail_job(job_id, t("ai.explainFailedServer", lang=data["lang"]))
+        fail_job(job_id, failure_text(exc, job_lang(job_id)))
 
 
 @app.route("/api/vocabulary/explain", methods=["POST"])
@@ -832,7 +868,6 @@ def start_vocabulary_explanation():
                        ["word", "reading", "meaning", "example", "translation"])
     if not data["word"]:
         return jsonify({"error": "A word is required."}), 400
-    data["lang"] = current_lang()
     job_id = start_job(run_explain_job, data)
     return jsonify({"job_id": job_id, "status_url": f"/api/vocabulary/explain/{job_id}"}), 202
 

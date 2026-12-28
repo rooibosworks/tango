@@ -40,6 +40,7 @@ Restart the server after editing templates (they are cached).
 | `speedtest.py` | Tabs open from the phone's copy in under 0.6 s while the server takes 2.5 s per request, and swiping between tabs. Needs `python dev/scripts/serve_slow.py 5074 owner@example.com` (slow while `/tmp/tango-slow` exists; the test creates it) |
 | `provetest.py` | カード: 覚えた without flipping shows 4 different meanings; right, wrong, flipped; fair choices for up to 250 words from each list. Needs `serve.py` |
 | `fliptest.py` | カード mode: the first tap flips every card, right after a swipe or with a sliding finger; a short drag springs back. Needs `serve.py` |
+| `aitest.py` | The AI with a pretend Cloudflare on this computer: streamed answers, the 30-second limit, every failure's reason and tip. Needs nothing |
 | `bartest.py` | The bar at the top of every page, the clock strip's colour, no English on a Japanese phone, and that pages fit the real iPhone page. Needs `serve_acct.py 5071` |
 | `soundtest.py` | Sounds wake the speaker, play to the end and let it rest again. Needs `serve.py` |
 | `tiptest.py` | The mascot's memory tip on the mistake card, with a pretend AI: both languages, phones and a computer, long tips fit, failing and late answers. Needs `serve.py` |

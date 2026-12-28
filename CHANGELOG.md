@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-28 · The AI doesn't get stuck any more
+- **Idea:** Some words ended in a read timeout, and nobody could tell why.
+- **Asked for:** medium thinking, at most 30 seconds, the real reason when it fails, a tip about what to type, and a better prompt. No usage page, no records.
+- **Changed:** Tango sets the AI's thinking level (it was at the highest) and stops it after 30 seconds. Every failure says its real reason in your language; for a new word it adds a tip. Busy is tried once more by itself. Shorter card prompts. New test `aitest.py`.
+
+---
+
 ## 2026-12-28 · A bar at the top
 - **Idea:** "Tango" at the top of Home told you nothing; a solid bar like a banking app looks better.
 - **Asked for:** option B: the bar shows your streak and today's cards.

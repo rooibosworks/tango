@@ -106,6 +106,13 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ## 5. App and design
 
+- **A new AI model may think before it answers. Always set how hard, and for how long.** *(Tango, 2026-12-28.)*
+  - **Seen:** some new words ended in "read timeout" after 60 seconds, others worked. It looked like Cloudflare was down; it wasn't.
+  - **Cause (from Cloudflare's docs, not yet measured on the real AI):** Qwen 3.8 27B thinks at its highest level (`xhigh`) unless told otherwise, and Tango never set a level or a limit. The prompt made it worse: "decide confidently", "rank by likelihood", "never make up a word". Easy words needed little thinking, unclear ones went on for minutes. An older model without thinking (Azure) never had this.
+  - **Fix:** `reasoning_effort` medium, at most 30 seconds of thinking, a token limit, and a prompt that says "decide quickly, take the most common meaning". The answer is streamed, so the thinking can be shown and stopped.
+  - **Thinking is billed as output,** the expensive part ($3.20 per million tokens here, against $0.45 for input).
+  - **Say the real reason.** Read the provider's error number before raising: "allowance used up", "busy" and "model retired" all looked the same. When the AI gets stuck, tell the person what they could type instead.
+  - **When you switch models, read its page first:** thinking level and its default, price of output, retirement date, paid plan or not.
 - **Test a Home Screen app at its real height.** *On the owner's iPhone the strip behind the clock takes 59 points, so a 852-point screen leaves 793 for the page. Tests at 852 said 追加 fitted while it touched the tab bar (Tango, 2026-12-28).*
 - **Let the sound player rest: the 21 GB bug.** *(Tango on the iMac, 2026-12-27.)*
   - **Seen:** the Mac's sound service (`coreaudiod`) used 21 GB on an 8 GB iMac, almost all compressed or in swap (11 GB of swap files), grew about 6 MB a minute, and used half a processor core all the time.
