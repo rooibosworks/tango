@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-28 · No more English labels on a Japanese phone
+- **Idea:** 追加 still said TANGO / VOCABULARY and STEP 1 · CREATE A DRAFT.
+- **Asked for:** no English in the interface when the phone is Japanese.
+- **Changed:** the line above the title is gone on 追加 and 検索; the step labels and two hidden ones (other words, dictionary) are in both language files.
+
+---
+
 ## 2026-12-27 · House rule: stage everything for the owner
 - **Idea:** Copying commands is slow and easy to get wrong.
 - **Asked for:** Claude stages everything as much as possible, even if working out how takes longer.

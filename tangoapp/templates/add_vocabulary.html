@@ -44,7 +44,6 @@
     a:hover { color: var(--accent-hover); }
     .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; font-size: .94rem; margin-bottom: 18px; }
     .back-link:hover { color: var(--accent); }
-    .eyebrow { margin: 0 0 6px; color: var(--sakura-ink); font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: .08em; }
     h1 { margin: 0 0 8px; font-size: clamp(2.25rem, 7vw, 3rem); line-height: 1.05; font-weight: 600; letter-spacing: -.03em; }
     h2 { margin: 0 0 8px; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
     p { margin: 0 0 14px; }
@@ -127,9 +126,8 @@
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></symbol>
 </defs></svg>
-<main>
+<main class="tab-page">
   <a class="back-link" href="/">← {{ t("add.back") }}</a>
-  <p class="eyebrow">TANGO / VOCABULARY</p>
   <h1>{{ t("nav.addWords") }}</h1>
 {% if accounts_enabled %}
   <p class="deck-picker-label" id="deck-picker-label">{{ t("add.deck") }}</p>
@@ -137,7 +135,7 @@
 {% endif %}
   <p class="muted intro">{{ t("add.intro") }}</p>
   <section class="panel" aria-labelledby="generate-heading">
-    <span class="section-kicker">STEP 1 · CREATE A DRAFT</span>
+    <span class="section-kicker">{{ t("add.step1") }}</span>
     <h2 id="generate-heading">{{ t("add.genHeading") }}</h2>
     <form id="generate-form">
       <div class="field">
@@ -158,21 +156,21 @@
     </form>
   </section>
   <section id="suggest-section" class="panel hidden" aria-labelledby="suggest-heading">
-    <span class="section-kicker">ALTERNATIVE WORDS</span>
+    <span class="section-kicker">{{ t("add.altKicker") }}</span>
     <h2 id="suggest-heading">{{ t("add.suggestHeading") }}</h2>
     <p class="muted">{{ t("add.suggestNote") }}</p>
     <div id="suggest-status" class="status" role="status" aria-live="polite"></div>
     <div id="suggest-results"></div>
   </section>
   <section id="jisho-section" class="panel hidden" aria-labelledby="jisho-heading">
-    <span class="section-kicker">DICTIONARY REFERENCE</span>
+    <span class="section-kicker">{{ t("add.dictKicker") }}</span>
     <h2 id="jisho-heading">{{ t("add.jishoHeading") }}</h2>
     <p class="muted">{{ t("add.jishoNote") }}</p>
     <div id="jisho-status" class="status" role="status" aria-live="polite"></div>
     <div id="jisho-results"></div>
   </section>
   <section id="preview-section" class="panel hidden" aria-labelledby="preview-heading">
-    <span class="section-kicker">STEP 2 · REVIEW</span>
+    <span class="section-kicker">{{ t("add.step2") }}</span>
     <h2 id="preview-heading">{{ t("add.reviewHeading") }}</h2>
     <p class="muted">{{ t("add.reviewNote") }}</p>
     <form id="save-form">

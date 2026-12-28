@@ -32,7 +32,6 @@
     main { width: min(820px, calc(100% - 32px)); margin: 34px auto 72px; }
     a { color: var(--accent); text-underline-offset: 3px; }
     .back-link { display: inline-block; color: var(--muted); text-decoration: none; margin-bottom: 18px; }
-    .eyebrow { margin: 0 0 6px; color: var(--sakura-ink); font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: .08em; }
     h1 { margin: 0 0 8px; font-size: clamp(2.25rem,7vw,3rem); line-height: 1.05; font-weight: 600; letter-spacing: -.03em; }
     h2 { margin: 0 0 8px; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
     p { margin: 0 0 12px; }
@@ -84,9 +83,8 @@
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></symbol>
 </defs></svg>
-<main>
+<main class="tab-page">
   <a class="back-link" href="/">← {{ t("search.back") }}</a>
-  <p class="eyebrow">TANGO / VOCABULARY SEARCH</p>
   <h1>{{ t("nav.searchWords") }}</h1>
   <p class="muted">{{ t("search.intro") }}</p>
 

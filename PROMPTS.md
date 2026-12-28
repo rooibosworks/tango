@@ -301,3 +301,7 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - I don't see Devices in claude.ai in the browser after the restart → the iMac signed in again by itself with ~/claude (23:29), Tango answers; gave the direct link: the browser shows computers in the environment menu, not under Devices.
 - Check the repo → read the iMac's results: everything came back after the restart without the clones, sound service still 10 MB; left: day and week leak checks, a small clone in ~/claude, the -ClaudeRemote step still asks for typed commands.
 - Build and push the staged Remote Control setup → built and pushed in incusapp-deploy; this log pushed along.
+
+## 2026-12-28
+
+- No English interface text on a Japanese phone; the top "Tango" as a solid bar like a banking app, mockups of alternatives, and how do other apps do it? → fixed five English labels on 追加 and 検索; mockups in `dev/mockups/top-bar/` (A bar with name, B today bar, C page title bar, D greeting); suggested B; found that the real iPhone page is 793 high, not 852. Waiting for a pick, and for Japanese deck names or not.

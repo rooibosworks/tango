@@ -106,6 +106,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ## 5. App and design
 
+- **Test a Home Screen app at its real height.** *On the owner's iPhone the strip behind the clock takes 59 points, so a 852-point screen leaves 793 for the page. Tests at 852 said 追加 fitted while it touched the tab bar (Tango, 2026-12-28).*
 - **Let the sound player rest: the 21 GB bug.** *(Tango on the iMac, 2026-12-27.)*
   - **Seen:** the Mac's sound service (`coreaudiod`) used 21 GB on an 8 GB iMac, almost all compressed or in swap (11 GB of swap files), grew about 6 MB a minute, and used half a processor core all the time.
   - **Tango's part:** `sound.js` woke the speaker (an `AudioContext`) on the first tap and never let it rest. The Tango web app had been open for 50 hours, which fits the size. The growth itself is inside macOS, so the proof is whether it stays small now; the Microsoft Teams sound driver is the other suspect. Quitting the web app did not stop the growth: the sound service still held three speaker requests for web processes that were gone.

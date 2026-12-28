@@ -94,7 +94,7 @@ body { display: flow-root; }
 .note { line-height: 16px; margin-top: var(--space-2); }
 @media (max-width: 720px) {
     /* 検索 and 追加: the tab bar's own space is enough below the page. */
-    body > main:has(.eyebrow) { margin-bottom: 20px; }
+    body > main.tab-page { margin-bottom: 20px; }
 }
 @media (max-height: 700px) {
     /* Small iPhones: thinner edges, so 設定 still fits. */
