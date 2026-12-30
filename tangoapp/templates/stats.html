@@ -183,7 +183,7 @@
                 <input type="file" id="import-input" accept="application/json,.json" class="hidden">
             </div>
             <p class="backup-status" id="backup-status" role="status"></p>
-            <p class="backup-note">{{ t("stats.backupNote") }}</p>
+            <p class="backup-note" data-guide>{{ t("stats.backupNote") }}</p>
         </section>
     </main>
 
@@ -200,6 +200,7 @@
     <script src="/static/mascot.js"></script>
     <script src="/static/accounts.js"></script>
     <script src="/static/cheer.js"></script>
+    <script src="/static/guide.js"></script>
     <script>
         const DECK_COLOR_CSS = { sakura: "var(--sakura)", peach: "var(--deck-peach)", sand: "var(--deck-sand)", cocoa: "var(--deck-cocoa)" };
         let DECKS = [

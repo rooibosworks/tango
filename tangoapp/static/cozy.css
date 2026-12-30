@@ -214,6 +214,18 @@ body { display: flow-root; }
 @keyframes cheer-card-out { 0% { opacity: 0; transform: translateY(20px) scale(.8); } 25% { opacity: 1; transform: translate(6px, -70px) rotate(6deg); } 55% { opacity: 1; transform: translate(34px, -130px) rotate(-10deg); } 100% { opacity: 0; transform: translate(80px, -215px) rotate(30deg) scale(.5); } }
 @keyframes cheer-card-back { 0% { opacity: 0; transform: translate(110px, -150px) rotate(16deg); } 25% { opacity: 1; } 50% { opacity: 1; transform: translate(6px, -50px); } 100% { opacity: 0; transform: translate(130px, -70px) rotate(70deg); } }
 
+/* ---------- The mascot explains (guide.js) ---------- */
+.guide { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 14px; }
+.guide-mascot { flex: none; width: 60px; height: 60px; transform-origin: 50% 100%; animation: guide-hello .5s ease both; }
+.guide-mascot svg { display: block; width: 100%; height: 100%; }
+.guide .guide-bubble { flex: 0 1 auto; min-width: 0; max-width: 620px; margin: 0; padding: 9px 14px 10px; border: 2px solid var(--edge); border-radius: 20px 20px 20px 6px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 21px; text-align: left; transform-origin: 0 100%; animation: cheer-words .3s ease .35s both; }
+/* 今日の分: the title is in the bubble too, so the page stays as high as it was. */
+.today-box .guide { align-items: center; margin: 0; }
+.today-box .guide-mascot { width: 52px; height: 52px; }
+.today-box .guide .guide-bubble { padding: 3px 12px 4px; }
+.today-box .guide .today-sub { margin: 0; }
+@keyframes guide-hello { 0% { opacity: 0; transform: translateY(24px) scale(.8); } 60% { opacity: 1; transform: translateY(-5px) scale(1.04); } 100% { opacity: 1; transform: none; } }
+
 /* ---------- The calm version of every movement ("Reduce Motion") ---------- */
 /* Same names and same pace as the lively ones, so nothing else in Tango has to know: sliding
    and spinning become a fade, bouncing becomes a slow breath. This file loads last, so these win. */
@@ -245,6 +257,7 @@ body { display: flow-root; }
     @keyframes cheer-gulp { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
     @keyframes cheer-hop { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
     @keyframes cheer-shake { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+    @keyframes guide-hello { from { opacity: 0; } to { opacity: 1; } }
     @keyframes cheer-words { from { opacity: 0; } to { opacity: 1; } }
     @keyframes cheer-spark { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
     @keyframes cheer-card-in { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }

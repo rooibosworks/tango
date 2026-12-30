@@ -82,7 +82,7 @@
     <a class="back-link tg-desktop-only" href="/">← {{ t("search.back") }}</a>
     <h1>{{ t("nav.searchWords") }}</h1>
   </header>
-  <p class="muted">{{ t("search.intro") }}</p>
+  <p class="muted" data-guide>{{ t("search.intro") }}</p>
 
   <section class="panel">
     <form id="search-form">
@@ -100,7 +100,7 @@
 
   <section class="panel hidden" id="ai-fallback-section" aria-labelledby="ai-fallback-heading">
     <h2 id="ai-fallback-heading">{{ t("search.notFound") }}</h2>
-    <p id="ai-fallback-message" class="muted">{{ t("search.notFoundNote") }}</p>
+    <p id="ai-fallback-message" class="muted" data-guide>{{ t("search.notFoundNote") }}</p>
     <div class="actions">
       <button class="primary" id="ai-lookup-button" type="button">{{ t("search.askAi") }}</button>
     </div>
@@ -137,6 +137,7 @@
 <script src="/static/settings.js"></script>
 <script src="/static/mascot.js"></script>
 <script src="/static/ai-wait.js"></script>
+<script src="/static/guide.js"></script>
 <script>
   const initialWord = {{ initial_word|tojson }};
   const searchForm = document.getElementById('search-form');

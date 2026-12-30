@@ -2113,8 +2113,10 @@
                 <button type="button" role="tab" data-tab="free">{{ t("setup.tabFree") }}</button>
             </div>
             <div class="today-box today-only" id="today-box">
-                <p class="today-title" id="today-title">{{ t("today.title") }}</p>
-                <p class="today-sub" id="today-sub">{{ t("today.sub") }}</p>
+                <div class="today-words" data-guide>
+                    <p class="today-title" id="today-title">{{ t("today.title") }}</p>
+                    <p class="today-sub" id="today-sub">{{ t("today.sub") }}</p>
+                </div>
                 <div class="today-nums">
                     <div class="today-num"><strong id="today-due">0</strong><span>{{ t("today.review") }}</span></div>
                     <div class="today-num"><strong id="today-new">0</strong><span>{{ t("today.new") }}</span><em id="today-kanji"></em></div>
@@ -2177,7 +2179,7 @@
                 <span class="random-start-text"><strong>{{ t("setup.random") }}</strong></span>
             </button>
 
-            <p class="level-note free-only">{{ t("setup.note") }}</p>
+            <p class="level-note free-only tg-desktop-only" data-guide>{{ t("setup.note") }}</p>
         </section>
 
         <section id="study-section">
@@ -2438,6 +2440,7 @@
     <script src="/static/lines.js"></script>
     <script src="/static/accounts.js"></script>
     <script src="/static/cheer.js"></script>
+    <script src="/static/guide.js"></script>
     <script src="/static/decks-ui.js"></script>
     <script>
         const pageHeader = document.getElementById("page-header");
