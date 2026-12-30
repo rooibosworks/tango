@@ -116,13 +116,18 @@
                     await api(`/api/decks/${encodeURIComponent(deckId)}`, { method: "PATCH", body: JSON.stringify({ lineMode: next }) });
                     await refreshDecks();
                     hooks.onChanged(deckId, { lineMode: true });
-                } catch (error) { ui().toast(t("err.save"), error.message); }
+                } catch (error) { TangoCheer.sorry(t("err.save"), error.message); }
                 return;
             }
             close();
             if (act === "rename") openRename(deckId);
             if (act === "words") { TangoNav.go(`/deck/${encodeURIComponent(deckId)}`); return; }
-            if (act === "export") exportDeck(deckId).catch(error => ui().toast(t("err.export"), error.message));
+            if (act === "export") {
+                try {
+                    const filename = await exportDeck(deckId);
+                    TangoCheer.show({ title: t("cheer.exported"), detail: filename, deck: deckById(deckId) });
+                } catch (error) { TangoCheer.sorry(t("err.export"), error.message); }
+            }
             if (act === "import") pickFile(file => importIntoDeck(deckId, file));
             if (act === "delete") confirmDelete(deckId);
         });
@@ -145,7 +150,8 @@
                 await api(`/api/decks/${encodeURIComponent(deckId)}`, { method: "PATCH", body: JSON.stringify({ name, color: getColor() }) });
                 close();
                 await refreshDecks();
-            } catch (error) { ui().toast(t("err.save"), error.message); }
+                TangoCheer.show({ title: t("cheer.saved"), detail: t("deck.nameColor"), deck: deckById(deckId) });
+            } catch (error) { TangoCheer.sorry(t("err.save"), error.message); }
         });
     }
 
@@ -171,18 +177,23 @@
         }));
     }
 
+    // The first words of a list, for the cards that drop into the deck.
+    function cardWords(words) {
+        return Array.isArray(words) ? words.slice(0, 4).map(item => String((item && item.word) || "")) : [];
+    }
+
     // Make a new deck (optionally with words from a file), then show it.
     async function createDeck(name, color, words, close) {
-        if (!name) { ui().toast(t("deck.needName")); return; }
+        if (!name) { TangoCheer.sorry(t("deck.needName")); return; }
         try {
             const deck = await api("/api/decks", { method: "POST", body: JSON.stringify({ name, color, words }) });
             close();
             await refreshDecks();
-            ui().toast(t("deck.created", { deck: deck.name }), words ? t("count.words", { n: words.length }) : "");
+            TangoCheer.show({ title: t("cheer.newDeck"), detail: t("deck.created", { deck: deck.name }), deck: { name, color }, cards: cardWords(words), move: "in" });
             if (words) suggestLineMode(deck.id, words);
         } catch (error) {
             if (error.body && error.body.problems) showProblems(error.body);
-            else ui().toast(t("err.create"), error.message);
+            else TangoCheer.sorry(t("err.create"), error.message);
         }
     }
 
@@ -273,7 +284,7 @@
             preview = await api(`/api/decks/${encodeURIComponent(deckId)}/import/preview`, { method: "POST", body: JSON.stringify({ words }) });
         } catch (error) {
             if (error.body && error.body.problems) showProblems(error.body);
-            else ui().toast(t("err.check"), error.message);
+            else TangoCheer.sorry(t("err.check"), error.message);
             return;
         }
         const deck = deckById(deckId);
@@ -325,11 +336,15 @@
                 close();
                 await refreshDecks();
                 hooks.onChanged(deckId, { words: true });
-                ui().toast(t("import.applied", { n: result.count }), "", { label: t("import.undo"), run: () => undoImport(deckId) });
+                TangoCheer.show({
+                    title: t("cheer.imported"), detail: t("import.applied", { n: result.count }),
+                    deck, cards: cardWords([...preview.added, ...preview.changed.map(change => change.after)]), move: "in",
+                    action: { label: t("import.undo"), run: () => undoImport(deckId) }
+                });
                 if (!deck.lineMode) suggestLineMode(deckId, words);
             } catch (error) {
                 applyButton.disabled = false;
-                ui().toast(t("err.apply"), error.message);
+                TangoCheer.sorry(t("err.apply"), error.message);
             }
         });
     }
@@ -340,8 +355,8 @@
             const result = await api(`/api/decks/${encodeURIComponent(deckId)}/import/undo`, { method: "POST", body: "{}" });
             await refreshDecks();
             hooks.onChanged(deckId, { words: true });
-            ui().toast(t("import.undone", { n: result.count }));
-        } catch (error) { ui().toast(t("err.undo"), error.message); }
+            TangoCheer.show({ title: t("cheer.undone"), detail: t("import.undone", { n: result.count }), deck: deckById(deckId) });
+        } catch (error) { TangoCheer.sorry(t("err.undo"), error.message); }
     }
 
     // ----- 路線モード suggestion -----
@@ -364,7 +379,8 @@
                 await api(`/api/decks/${encodeURIComponent(deckId)}`, { method: "PATCH", body: JSON.stringify({ lineMode: true }) });
                 await refreshDecks();
                 hooks.onChanged(deckId, { lineMode: true });
-            } catch (error) { ui().toast(t("err.save"), error.message); }
+                TangoCheer.show({ title: t("cheer.done"), detail: t("cheer.lineOn"), deck: deckById(deckId) });
+            } catch (error) { TangoCheer.sorry(t("err.save"), error.message); }
         });
     }
 
@@ -386,10 +402,10 @@
                 close();
                 await refreshDecks();
                 hooks.onDeleted(deckId);
-                ui().toast(t("deck.deleted", { deck: deck.name }), t("deck.backupSaved"));
+                TangoCheer.show({ title: t("cheer.deleted"), detail: `${t("deck.deleted", { deck: deck.name })} · ${t("deck.backupSaved")}`, mood: "calm" });
             } catch (error) {
                 close();
-                ui().toast(t("err.delete"), error.message);
+                TangoCheer.sorry(t("err.delete"), error.message);
             }
         });
     }

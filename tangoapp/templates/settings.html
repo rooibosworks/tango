@@ -229,6 +229,7 @@
     <script src="/static/mascot.js"></script>
     <script src="/static/sound.js"></script>
     <script src="/static/accounts.js"></script>
+    <script src="/static/cheer.js"></script>
     <script>
         // ----- Account (only with accounts) -----
         if (document.getElementById("account-email")) {
@@ -278,7 +279,7 @@
                         TangoNav.go("/logout");
                     } else {
                         close();
-                        TangoAccount.ui.toast(t("err.delete"));
+                        TangoCheer.sorry(t("err.delete"));
                     }
                 });
             });

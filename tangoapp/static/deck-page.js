@@ -26,6 +26,9 @@
         return body;
     }
 
+    // This deck's name and colour, for the mascot's animation.
+    const thisDeck = () => ({ name: state.deck.name, color: state.deck.color });
+
     const wordsUrl = (suffix = "") => `/api/decks/${encodeURIComponent(deckId)}/words${suffix}`;
 
     // ----- List -----
@@ -150,6 +153,7 @@
                 element.querySelector('[name="example"]').value = result.example || "";
                 if (result.translation) element.querySelector('[name="translation"]').value = result.translation;
                 setStatus(result.example ? t("edit.aiDone") : t("edit.aiFailed"), !result.example);
+                if (result.example) TangoCheer.show({ title: t("wait.sayDone"), detail: t("edit.aiDone") });
             } catch (error) {
                 setStatus(`${t("edit.aiFailed")} (${error.message})`, true);
             } finally {
@@ -171,7 +175,7 @@
                 state.words[index] = Object.assign({}, result.entry, { id: result.id });
                 close();
                 render();
-                ui().toast(t("edit.saved"));
+                TangoCheer.show({ title: t("cheer.saved"), detail: t("cheer.inDeck", { deck: thisDeck().name }), deck: thisDeck(), cards: [result.entry.word], move: "in" });
             } catch (error) {
                 setStatus(error.message, true);
                 button.disabled = false;
@@ -188,7 +192,11 @@
                 close();
                 renderHeader();
                 render();
-                ui().toast(t("edit.deleted", { word: item.word }), "", { label: t("import.undo"), run: () => undoDelete(result.entry) });
+                TangoCheer.show({
+                    title: t("cheer.deleted"), detail: t("edit.deleted", { word: item.word }),
+                    deck: thisDeck(), cards: [item.word], move: "out", mood: "calm",
+                    action: { label: t("import.undo"), run: () => undoDelete(result.entry) }
+                });
             } catch (error) {
                 setStatus(error.message, true);
             }
@@ -201,8 +209,9 @@
             await api(wordsUrl(), { method: "POST", body: JSON.stringify({ entry }) });
             if (window.TangoLog) TangoLog.restoreItem(deckId, entry.word);
             await load();
+            TangoCheer.show({ title: t("cheer.undone"), detail: t("cheer.inDeck", { deck: thisDeck().name }), deck: thisDeck(), cards: [entry.word], move: "in" });
         } catch (error) {
-            ui().toast(t("err.undo"), error.message);
+            TangoCheer.sorry(t("err.undo"), error.message);
         }
     }
 
@@ -223,9 +232,10 @@
                 closeEdit();
                 renderHeader();
                 render();
-                ui().toast(t("edit.moved", { deck: result.to.name }));
+                const target = others.find(deck => deck.id === to) || result.to;
+                TangoCheer.show({ title: t("cheer.moved"), detail: t("edit.moved", { deck: target.name }), deck: target, from: thisDeck(), cards: [item.word], move: "over" });
             } catch (error) {
-                ui().toast(t("err.save"), error.message);
+                TangoCheer.sorry(t("err.save"), error.message);
             }
         }));
     }

@@ -199,6 +199,7 @@
     <script src="/static/settings.js"></script>
     <script src="/static/mascot.js"></script>
     <script src="/static/accounts.js"></script>
+    <script src="/static/cheer.js"></script>
     <script>
         const DECK_COLOR_CSS = { sakura: "var(--sakura)", peach: "var(--deck-peach)", sand: "var(--deck-sand)", cocoa: "var(--deck-cocoa)" };
         let DECKS = [
@@ -400,6 +401,7 @@
             link.click();
             link.remove();
             setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            TangoCheer.show({ title: t("cheer.exported"), detail: link.download });
         });
 
         document.getElementById("import-input").addEventListener("change", async event => {
@@ -409,6 +411,7 @@
             try {
                 const total = TangoLog.importJson(await file.text());
                 status.textContent = t("stats.imported", { n: total });
+                TangoCheer.show({ title: t("cheer.imported"), detail: t("stats.imported", { n: total }) });
                 renderAll();
             } catch (error) {
                 status.textContent = t("stats.importFailed", { detail: error.message });

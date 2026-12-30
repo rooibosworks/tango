@@ -85,7 +85,7 @@ with sync_playwright() as p:
     w=pg.evaluate(f"fetch('/api/vocabulary?deck={newid}').then(r=>r.json())")
     ok("deck now 雰囲気(changed)+散策", [x["word"] for x in w]==["雰囲気","散策"] and w[0]["meaning"]=="atmosphere; mood", w)
     # undo
-    pg.tap(".tg-toast button"); pg.wait_for_timeout(1200)
+    pg.tap(".cheer button"); pg.wait_for_timeout(1200)
     w=pg.evaluate(f"fetch('/api/vocabulary?deck={newid}').then(r=>r.json())")
     ok("undo restores", sorted(x["word"] for x in w)==sorted(["雰囲気","出世"]), w)
     # bad file

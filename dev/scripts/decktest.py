@@ -65,8 +65,8 @@ with sync_playwright() as p:
     before=pg.evaluate("document.querySelectorAll('.word-row').length")
     pg.click(".word-row >> nth=0"); pg.wait_for_timeout(300); pg.click("[data-delete]"); pg.wait_for_timeout(700)
     ok("deleted", pg.evaluate("document.querySelectorAll('.word-row').length")==before-1)
-    pg.click(".tg-toast button"); pg.wait_for_timeout(1200)
-    after=pg.evaluate("document.querySelectorAll('.word-row').length"); toast=pg.evaluate("document.querySelector('.tg-toast') && document.querySelector('.tg-toast').innerText")
+    pg.click(".cheer button"); pg.wait_for_timeout(1200)
+    after=pg.evaluate("document.querySelectorAll('.word-row').length"); toast=pg.evaluate("document.querySelector('.cheer') && document.querySelector('.cheer').innerText")
     ok("undo restores", after==before and third in pg.inner_text("#deck-list"), (before, after, third, toast))
     ok("no errors", not errs, errs)
     # english

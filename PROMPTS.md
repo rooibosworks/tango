@@ -314,3 +314,9 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Cuter animations while waiting for the AI, also with reduced motion: a Japanese pedestrian signal, others from my history, a mini Shibuya crossing with shibas that cross when it's done (finish the animation before the result), a subway passing stations, a streetcar, manga style → eight live mockups in `dev/mockups/ai-waiting/`; waiting for a pick.
 - F for the wait; real animations for reduced motion in the whole app; the splash sometimes goes way too fast: consistent, like Apple, animations finish first; push when all done → `ai-wait.js`, calm twins of all animations in `cozy.css`, splash of a fixed length, `calmtest.py`; pushed with the AI fix.
 - How would Tango know the allowance is gone? → explained: Cloudflare's error 3036; Tango also looks for the sentence "daily free allocation".
+
+## 2026-12-30
+
+- When saving, play a cute mascot animation, and the same for everything that only shows text; are three buttons on a page too much? → explained: one or two prominent buttons is the usual advice; listed every action that only showed text (some showed nothing) and drew three animation ideas.
+- No need for a mockup, just push it (the buttons) → one big 保存, the AI button beside the example, 下書きを破棄 as a quiet link.
+- Animation too, just push it → built the card dropping into its deck with the cheering mascot (`cheer.js`) for every confirmation, `cheertest.py`, design system updated; pushed.

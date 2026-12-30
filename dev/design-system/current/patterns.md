@@ -21,6 +21,21 @@ Every page starts with a solid bar in `brand-fill` with `on-brand-fill` text: 56
 
 The mascot waits with you (`ai-wait.js`): 92px, swaying 5°, with a `sakura-soft` bubble (うーん… → ふむふむ → なるほど… → もうすこし, a new one every 3.2 s), the seconds, and the AI's own thoughts in two 12px lines. States: 考えています, 答えを書いています, できました！ (cheer and hop, 1.4 s, only then the answer), できませんでした (the reason and a tip in `sakura-soft`, 14px). On 追加 it takes the place of the buttons. In a lesson it is small (60px) and never shows thoughts. With the mascot off: the four coloured dots.
 
+## The mascot confirms
+
+Everything that worked plays an animation first and shows the words after it (`cheer.js`). It plays at the bottom, just above the tab bar (at the window's lower edge on a computer), and never blocks a tap. It replaced the toast on 2026-12-30.
+
+- **Into the deck:** the deck rises in its own colour, the mascot (108px) peeks out behind it, and a 60×72 word card drops in. When it lands, the deck squashes, the mascot hops twice, and stars and hearts fly out. Only then the bubble appears: a 17px line (保存したよ！) and a 13px `ink-muted` line. About one second of animation, then 3 seconds to read.
+- **The card tells what happened:** saved or edited: into the deck. Moved: from one deck to the other. Deleted: out of the deck and away, with a calm face and no stars. Imported: up to four cards, one after another. Not saved: it bounces off.
+- **Without a deck** (name, study record, Jisho details): the mascot alone, 122px.
+- **Undo:** a `sakura-soft` pill 元に戻す in the bubble, which then stays 8 seconds.
+- **Failed:** the bubble is `tint-missing` with `miss-ink` text, the mascot shakes its head, never a cheer. It stays 5 seconds.
+- Mascot off: only the card and the deck. AI answers already end with the waiting mascot's cheer, so they don't get a second one.
+
+## One big button
+
+A page has one big button for its main action. A helper button sits next to the fields it fills in (AIで例文・英訳を作成 is on the 例文 line, small, 44px high). Throwing something away is a quiet underlined 14px `ink-muted` link, apart from the main button (下書きを破棄: 16px below 保存 on a phone, at the far right on a computer).
+
 ## Motion
 
 Animations finish before the next thing appears and always take the same time, however fast things load; the splash is about 2.8 s. With "Reduce Motion" every animation keeps its pace but only fades: pages and cards cross-fade, the mascot breathes (3 to 5% larger and back), snow and petals glow where they are. Nothing slides, turns or bounces, and nothing is ever simply switched off.
@@ -140,12 +155,11 @@ Opened from a deck's ⋯ menu (単語を見る・編集 / View and edit words, t
 - **Actions row:** secondary 別のデッキへ移動, a `miss-ink` text button 削除, and the primary 保存 on the right.
 - **Status line:** a 13px line under the fields shows errors in `miss-ink`, such as a missing required field or a word already in a deck.
 - **Move** opens a second sheet listing the other decks with their colour dots.
-- **Delete** removes the card at once and shows a toast with 元に戻す. Every change keeps the card's progress (see TangoLog.moveItem in the app).
+- **Delete** removes the card at once and the mascot offers 元に戻す (*The mascot confirms*). Every change keeps the card's progress (see TangoLog.moveItem in the app).
 
-## Dialog and toast
+## Dialog
 
 - **Dialog:** centred on `surface` with `radius-lg` and `shadow-float`. Full-width 50px buttons. The final destructive action is the `danger` button (削除する, バックアップして削除).
-- **Toast:** at the top, an `inverse` pill with `on-inverse` text, and an optional underlined action such as 元に戻す.
 
 ## ニュース (NHK headlines)
 

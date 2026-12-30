@@ -230,7 +230,7 @@
     function homeParts() {
         return Array.from(document.body.children).filter(el =>
             el !== stack && !el.classList.contains("tg-tabbar") && !el.classList.contains("nav-edge") &&
-            !/^(SCRIPT|STYLE|TEMPLATE)$/.test(el.tagName) && !el.classList.contains("tg-toast"));
+            !/^(SCRIPT|STYLE|TEMPLATE)$/.test(el.tagName) && !el.classList.contains("cheer"));
     }
     // Make Home untouchable (inert) while a page is open on top of it, or usable again.
     function setHomeInert(on) {

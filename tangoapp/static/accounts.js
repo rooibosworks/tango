@@ -1,6 +1,6 @@
 // Tango accounts (only when the server has ACCOUNTS_ENABLED): who is signed in, and
 // keeping this device's progress in sync with the account. Also small shared UI pieces
-// (sheet, dialog, toast) used by the deck screens.
+// (sheet, dialog) used by the deck screens.
 //
 // Progress lives in this browser's localStorage, exactly as before. This file copies it
 // to and from the account so the iPhone, iPad and Safari all see the same streaks,
@@ -206,7 +206,7 @@
                 rawSetItem.call(localStorage, BASE_KEY, JSON.stringify({ user: state.me.id, keys: merged.keys, etag }));
                 state.lastSync = Date.now();
                 state.offline = false;
-                if (firstUpload) toast(t("sync.moved"), t("sync.movedSub"));
+                if (firstUpload && window.TangoCheer) TangoCheer.show({ title: t("cheer.done"), detail: t("sync.moved") });
                 if (changedHere) window.dispatchEvent(new CustomEvent("tango:synced"));
                 break;
             }
@@ -303,27 +303,6 @@
         return { element, close };
     }
 
-    let toastTimer = null;
-    // A short message at the top of the screen, with an optional button such as 元に戻す.
-    function toast(message, sub = "", action = null) {
-        document.querySelectorAll(".tg-toast").forEach(el => el.remove());
-        const element = document.createElement("div");
-        element.className = "tg-toast";
-        element.setAttribute("role", "status");
-        element.innerHTML = `<span>${escapeHtml(message)}${sub ? `<br><span style="opacity:.75">${escapeHtml(sub)}</span>` : ""}</span>`;
-        if (action) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = action.label;
-            button.addEventListener("click", () => { element.remove(); action.run(); });
-            element.appendChild(button);
-        }
-        document.body.appendChild(element);
-        requestAnimationFrame(() => element.classList.add("is-open"));
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { element.classList.remove("is-open"); setTimeout(() => element.remove(), 300); }, action ? 8000 : 4000);
-    }
-
     // The greeting on the opening screen, by time of day: "こんばんは、ロブさん".
     function greeting(name) {
         const hour = new Date().getHours();
@@ -372,6 +351,8 @@
                 }
                 close();
                 changed();
+                // スキップ needs no cheer; a new name or a changed one does.
+                if (window.TangoCheer && (name || !first)) TangoCheer.show({ title: t(name ? "cheer.name" : "cheer.saved"), detail: name });
             } catch (error) {
                 element.querySelector("#name-error").classList.remove("hidden");
                 element.querySelectorAll("button").forEach(button => { button.disabled = false; });
@@ -428,6 +409,6 @@
         cachedMe: readCache,
         changed,
         nameSheet,
-        ui: { sheet, dialog, toast, escapeHtml, download, relativeTime }
+        ui: { sheet, dialog, escapeHtml, download, relativeTime }
     };
 })();

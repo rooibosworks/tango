@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-30 · Your mascot confirms it, and one big button on 追加
+- **Idea:** "Saved" was only a line of text, easy to miss; and three buttons in a row felt like too much.
+- **Asked for:** a cuter mascot animation when saving, and everywhere else that only showed text: the animation first, then the words. The new button layout. Both without mockups.
+- **Changed:** the word card drops into its deck, your mascot hops, and then the words appear. Moving, deleting (with 元に戻す), importing, exporting, new decks, names, Jisho details and the study record have their own version; a failure shakes its head and says why. Renaming a deck and exporting used to say nothing. On 追加, 保存 is the only big button, the AI button sits beside the example, and 下書きを破棄 is a quiet link. The old message at the top is gone. New `cheer.js` and `cheertest.py`.
+
+---
+
 ## 2026-12-28 · Animations that finish, also with Reduce Motion
 - **Idea:** With "Reduce Motion" Tango looked stiff, the splash was sometimes gone in a flash, and the waiting dots weren't cute.
 - **Asked for:** the thinking mascot (F) while the AI works; real animations for reduced motion in the whole app; a splash that always takes the same time; animations finish before anything new appears.

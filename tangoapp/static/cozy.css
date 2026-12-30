@@ -40,7 +40,7 @@ body {
 .segment button[aria-checked="true"], .setup-tabs button[aria-selected="true"] { box-shadow: 0 2px 0 var(--edge); }
 
 /* 検索 and 追加 have their own plain buttons. */
-.panel button:not(.primary):not(.icon-button), .panel a.button { border-color: var(--edge); box-shadow: var(--puff-sm); }
+.panel button:not(.primary):not(.icon-button):not(.quiet-button), .panel a.button { border-color: var(--edge); box-shadow: var(--puff-sm); }
 
 /* ---------- Tab bar ---------- */
 .tg-tabbar { border: 3px solid var(--edge); padding: 6px; box-shadow: var(--puff); }
@@ -167,6 +167,53 @@ body { display: flow-root; }
 @keyframes ai-wait-word { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @keyframes bubble-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 
+/* ---------- The mascot confirms (cheer.js) ---------- */
+/* At the bottom, just above the tab bar. Everything rises from behind that line (clip-path). */
+.cheer { position: fixed; left: 14px; right: 14px; bottom: max(0px, calc(var(--tabbar-space) - 14px)); z-index: 950; display: flex; align-items: flex-end; gap: 10px; max-width: 420px; margin: 0 auto; pointer-events: none; clip-path: inset(-100vh -100vw 0); font-family: var(--font-sans); transition: opacity .3s ease; }
+.cheer.is-leaving { opacity: 0; }
+.cheer-scene { position: relative; flex: none; width: 134px; height: 158px; }
+.cheer-peek { position: absolute; left: 13px; top: 0; animation: cheer-peek .45s cubic-bezier(.3,1.5,.5,1) .12s both; }
+.cheer.no-deck .cheer-scene { width: 122px; height: 122px; }
+.cheer.no-deck .cheer-peek { left: 0; }
+.cheer-mascot { transform-origin: 50% 100%; }
+.cheer-mascot svg { display: block; }
+.cheer.is-cheer .cheer-mascot { animation: cheer-hop .55s ease-in-out var(--landing) 2; }
+.cheer.is-sorry .cheer-mascot { animation: cheer-shake .7s ease var(--landing); }
+/* The deck */
+.cheer-deck { position: absolute; left: 0; right: 0; bottom: 5px; height: 61px; animation: cheer-rise .35s cubic-bezier(.2,.8,.2,1) both; }
+.cheer-deck-front { height: 100%; box-sizing: border-box; padding: 16px 13px 0; overflow: hidden; border: 3px solid var(--stitch); border-radius: 20px; box-shadow: 0 4px 0 color-mix(in srgb, var(--deck-cocoa) 28%, transparent); color: var(--on-deck); font-size: 14px; line-height: 24px; font-weight: 700; text-align: center; text-overflow: ellipsis; white-space: nowrap; transform-origin: 50% 100%; animation: cheer-gulp .4s ease var(--landing); }
+.cheer-deck-front::after { content: ""; position: absolute; inset: 7px; border: 2px dashed var(--stitch); border-radius: 13px; }
+.cheer-from { position: absolute; left: 160px; bottom: 5px; width: 96px; height: 50px; border: 3px solid var(--stitch); border-radius: 18px; box-shadow: 0 4px 0 color-mix(in srgb, var(--deck-cocoa) 28%, transparent); animation: cheer-visit 1.4s ease both; }
+/* The cards */
+.cheer-card { position: absolute; left: 37px; bottom: 40px; display: grid; place-items: center; box-sizing: border-box; width: 60px; height: 72px; padding: 4px; overflow: hidden; border: 3px solid var(--edge); border-radius: 14px; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); font-size: 19px; line-height: 1.2; font-weight: 700; text-align: center; overflow-wrap: anywhere; opacity: 0; transform: translateY(-120px); }
+.move-in .cheer-card { animation: cheer-card-in .62s cubic-bezier(.45,.05,.75,.6) var(--start) both; }
+.move-over .cheer-card { animation: cheer-card-over .75s ease-in-out .42s both; }
+.move-out .cheer-card { animation: cheer-card-out .95s ease .55s both; }
+.move-back .cheer-card { animation: cheer-card-back .8s ease .45s both; }
+/* Stars and hearts */
+.cheer-spark { position: absolute; left: 50%; top: 55%; width: 14px; height: 14px; margin: -7px; opacity: 0; transform: translate(var(--x), var(--y)); animation: cheer-spark .75s cubic-bezier(.2,.7,.3,1) var(--landing) both; }
+.cheer-spark svg { display: block; }
+/* The words, after the animation */
+.cheer-bubble { flex: 0 1 auto; min-width: 0; margin-bottom: 26px; padding: 10px 16px 11px; border: 3px solid var(--edge); border-radius: 24px 24px 24px 8px; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); transform-origin: 0 100%; animation: cheer-words .32s ease calc(var(--landing) + .25s) both; }
+.cheer-bubble strong { display: block; font-size: 17px; line-height: 24px; font-weight: 800; }
+.cheer-bubble span { display: block; color: var(--ink-muted); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.is-sorry .cheer-bubble { background: var(--tint-missing); }
+.is-sorry .cheer-bubble :is(strong, span) { color: var(--miss-ink); }
+.cheer-action { min-height: 44px; margin: 6px 0 2px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--sakura-soft); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; pointer-events: auto; }
+.cheer-action:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+@keyframes cheer-hop { 0%, 100% { transform: none; } 12% { transform: scale(1.08, .9); } 45% { transform: translateY(-20px) scale(.95, 1.06); } 82% { transform: scale(1.06, .93); } }
+@keyframes cheer-peek { from { transform: translateY(170px); } to { transform: none; } }
+@keyframes cheer-rise { from { transform: translateY(100px); } to { transform: none; } }
+@keyframes cheer-visit { 0% { transform: translateY(100px); } 25%, 80% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes cheer-gulp { 0%, 100% { transform: none; } 40% { transform: scale(1.09, .84); } 70% { transform: scale(.96, 1.07); } }
+@keyframes cheer-shake { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-7deg); } 40%, 80% { transform: rotate(7deg); } }
+@keyframes cheer-words { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes cheer-spark { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(120deg) scale(1.1); } }
+@keyframes cheer-card-in { 0% { opacity: 0; transform: translate(120px, -90px) rotate(24deg) scale(.7); } 20% { opacity: 1; transform: translate(104px, -170px) rotate(16deg); } 60% { opacity: 1; transform: translate(26px, -178px) rotate(-8deg); } 97% { opacity: 1; transform: translate(0, 6px) scale(.86); } 100% { opacity: 0; transform: translate(0, 20px) scale(.8); } }
+@keyframes cheer-card-over { 0% { opacity: 0; transform: translate(140px, 16px) scale(.8); } 15% { opacity: 1; } 50% { opacity: 1; transform: translate(72px, -160px) rotate(-14deg); } 97% { opacity: 1; transform: translate(0, 6px) scale(.86); } 100% { opacity: 0; transform: translate(0, 20px) scale(.8); } }
+@keyframes cheer-card-out { 0% { opacity: 0; transform: translateY(20px) scale(.8); } 25% { opacity: 1; transform: translate(6px, -70px) rotate(6deg); } 55% { opacity: 1; transform: translate(34px, -130px) rotate(-10deg); } 100% { opacity: 0; transform: translate(80px, -215px) rotate(30deg) scale(.5); } }
+@keyframes cheer-card-back { 0% { opacity: 0; transform: translate(110px, -150px) rotate(16deg); } 25% { opacity: 1; } 50% { opacity: 1; transform: translate(6px, -50px); } 100% { opacity: 0; transform: translate(130px, -70px) rotate(70deg); } }
+
 /* ---------- The calm version of every movement ("Reduce Motion") ---------- */
 /* Same names and same pace as the lively ones, so nothing else in Tango has to know: sliding
    and spinning become a fade, bouncing becomes a slow breath. This file loads last, so these win. */
@@ -191,6 +238,19 @@ body { display: flow-root; }
     @keyframes mascot-jump { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
     @keyframes mascot-bob { 0%, 100% { transform: none; } 50% { transform: scale(1.03); } }
     @keyframes ai-wait-tilt { from { transform: none; } to { transform: scale(1.04); } }
+    /* The mascot confirms: everything fades in where it is */
+    @keyframes cheer-peek { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cheer-rise { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cheer-visit { 0%, 100% { opacity: 0; } 25%, 80% { opacity: 1; } }
+    @keyframes cheer-gulp { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+    @keyframes cheer-hop { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+    @keyframes cheer-shake { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+    @keyframes cheer-words { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cheer-spark { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    @keyframes cheer-card-in { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    @keyframes cheer-card-over { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    @keyframes cheer-card-out { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    @keyframes cheer-card-back { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
     /* Answers, hints and waiting dots */
     @keyframes reading-flash { 0%, 100% { opacity: 0; } 15%, 60% { opacity: .9; } }
     @keyframes kana-pop { from { opacity: .4; } to { opacity: 1; } }

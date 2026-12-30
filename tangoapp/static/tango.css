@@ -315,7 +315,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
     *, *::before, *::after { transition-property: opacity, visibility, color, background-color, border-color, box-shadow, fill, stroke, stroke-dashoffset !important; }
 }
 
-/* ===== Accounts: sheets, dialogs, toasts, deck menu, import preview (static/accounts.js, decks-ui.js) ===== */
+/* ===== Accounts: sheets, dialogs, deck menu, import preview (static/accounts.js, decks-ui.js) ===== */
 .tg-backdrop { position: fixed; inset: 0; z-index: 900; background: rgba(31, 26, 28, .34); opacity: 0; transition: opacity .2s ease; }
 .tg-backdrop.is-open { opacity: 1; }
 .tg-sheet { position: fixed; left: 8px; right: 8px; bottom: calc(8px + var(--sab, env(safe-area-inset-bottom, 0px))); z-index: 901; max-height: calc(100dvh - 60px); overflow-y: auto; overscroll-behavior: contain;
@@ -353,11 +353,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .tg-color { width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer; }
 .tg-color[aria-checked="true"] { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
 .tg-link-btn { display: block; width: 100%; margin-top: 10px; padding: 8px; border: 0; background: none; color: var(--sakura-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.tg-toast { position: fixed; left: 16px; right: 16px; top: calc(12px + var(--sat, env(safe-area-inset-top, 0px))); z-index: 950; max-width: 520px; margin: 0 auto; display: flex; gap: 10px; align-items: center;
-    padding: 12px 14px; border-radius: 18px; background: var(--inverse); color: var(--on-inverse); font-size: 13px; line-height: 18px; box-shadow: var(--shadow-float);
-    transform: translateY(-12px); opacity: 0; transition: transform .25s ease, opacity .25s ease; font-family: var(--font-sans); }
-.tg-toast.is-open { transform: none; opacity: 1; }
-.tg-toast button { margin-left: auto; flex: none; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .tg-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .tg-pill { padding: 4px 10px; border-radius: 999px; background: var(--surface-sunken); font-size: 12px; font-weight: 700; }
 .tg-pill.is-changed { background: var(--tint-changed); color: var(--ink); }

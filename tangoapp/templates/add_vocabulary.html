@@ -107,6 +107,15 @@
       button { min-height: 52px; padding: 13px 16px; }
       input, textarea { font-size: 16px; min-height: 48px; }
     }
+    /* 例文: the label on the left, the AI button on the right (under it when there is no room). */
+    .label-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; }
+    .label-row label { margin: 0; }
+    .small-button { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+    #example-status:empty { display: none; }
+    #example-status { margin: 0 0 8px; }
+    .save-actions { justify-content: space-between; }
+    .panel button.quiet-button { flex: 0 0 auto; width: auto; min-height: 44px; padding: 8px 12px; border-color: transparent; background: none; box-shadow: none; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width: 650px) { .save-actions { flex-direction: column; gap: 16px; } .save-actions .primary { flex: none; } }
     .deck-picker-label { margin: 6px 0 6px; font-size: 13px; font-weight: 700; }
   </style>
     <link rel="stylesheet" href="/static/cozy.css">
@@ -179,18 +188,23 @@
         <label for="entry-meaning">{{ t("add.meaning") }}</label>
         <textarea id="entry-meaning" name="meaning" required></textarea>
       </div>
-      <div class="field">
-        <label for="entry-example">{{ t("add.example") }}</label>
+      <!-- The AI button sits with the two fields it fills in. -->
+      <div class="field" id="example-field">
+        <div class="label-row">
+          <label for="entry-example">{{ t("add.example") }}</label>
+          <button class="small-button" id="generate-jisho-example-button" type="button">{{ t("add.genExample") }}</button>
+        </div>
+        <div id="example-status" class="status" role="status" aria-live="polite"></div>
         <textarea id="entry-example" name="example"></textarea>
       </div>
       <div class="field">
         <label for="entry-translation">{{ t("add.translation") }}</label>
         <textarea id="entry-translation" name="translation"></textarea>
       </div>
-      <div class="actions">
+      <!-- One big button; throwing the draft away is a quiet link, far from it. -->
+      <div class="actions save-actions">
         <button class="primary" id="save-button" type="submit">{{ t("add.save") }}</button>
-        <button id="generate-jisho-example-button" type="button">{{ t("add.genExample") }}</button>
-        <button id="discard-button" type="button">{{ t("add.discard") }}</button>
+        <button class="quiet-button" id="discard-button" type="button">{{ t("add.discard") }}</button>
       </div>
       <div id="save-status" class="status" role="status" aria-live="polite"></div>
     </form>
@@ -212,6 +226,7 @@
 <script src="/static/settings.js"></script>
 <script src="/static/mascot.js"></script>
 <script src="/static/ai-wait.js"></script>
+<script src="/static/cheer.js"></script>
 <script>
   const generateForm = document.getElementById('generate-form');
   const wordInput = document.getElementById('word-input');
@@ -231,6 +246,8 @@
   const saveForm = document.getElementById('save-form');
   const saveButton = document.getElementById('save-button');
   const saveStatus = document.getElementById('save-status');
+  const exampleField = document.getElementById('example-field');
+  const exampleStatus = document.getElementById('example-status');
   const fields = {
     word: document.getElementById('entry-word'),
     reading: document.getElementById('entry-reading'),
@@ -458,15 +475,15 @@
     const word = fields.word.value.trim() || wordInput.value.trim();
     const reading = fields.reading.value.trim() || result.reading || '';
     const meaning = fields.meaning.value.trim() || result.meaning || '';
-    setStatus(saveStatus);
+    setStatus(exampleStatus);
     try {
-      const data = await runTrackedAiJob('/api/vocabulary/enrich-example/start', { word, reading, meaning }, saveStatus);
+      const data = await runTrackedAiJob('/api/vocabulary/enrich-example/start', { word, reading, meaning }, exampleField);
       fields.example.value = data.example || '';
       fields.translation.value = data.translation || '';
-      setStatus(saveStatus, t("add.exampleDone"), 'success');
+      setStatus(exampleStatus, t("add.exampleDone"), 'success');
     } catch (error) {
       // Keep the selected Jisho values; AI example generation is best-effort.
-      setStatus(saveStatus, t('add.exampleFailed', { detail: error.message || t('add.requestFailed') }), 'error');
+      setStatus(exampleStatus, t('add.exampleFailed', { detail: error.message || t('add.requestFailed') }), 'error');
     }
   }
   jishoButton.addEventListener('click', async () => {
@@ -537,6 +554,7 @@
           fields.reading.value = result.exact_reading || result.reading || fields.reading.value;
           previewSection.classList.remove('hidden');
           setStatus(saveStatus, t("add.usedReading"));
+          TangoCheer.show({ title: t("cheer.used"), detail: t("add.reading") });
           previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         const useMeaning = document.createElement('button');
@@ -548,6 +566,7 @@
           fields.meaning.value = result.meaning || fields.meaning.value;
           previewSection.classList.remove('hidden');
           setStatus(saveStatus, t("add.usedMeaning"));
+          TangoCheer.show({ title: t("cheer.used"), detail: t("add.meaning") });
           previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         const useBoth = document.createElement('button');
@@ -561,6 +580,7 @@
           if (result.meaning) fields.meaning.value = result.meaning;
           previewSection.classList.remove('hidden');
           setStatus(saveStatus, t("add.usedBoth"));
+          TangoCheer.show({ title: t("cheer.used"), detail: `${t("add.reading")} · ${t("add.meaning")}` });
           previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         const link = document.createElement('a');
@@ -655,12 +675,22 @@
         body: JSON.stringify(Object.assign({}, entry, targetDeck ? { deck: targetDeck } : {}))
       });
       const data = await readResponse(response);
+      const savedDeck = TangoAccount.decks().find(deck => deck.id === data.deck) || { name: t('home.decks') };
       const destination = data.destination === 'account'
-        ? `“${(TangoAccount.decks().find(deck => deck.id === data.deck) || {}).name || t('home.decks')}”`
+        ? `“${savedDeck.name}”`
         : data.destination === 'github' ? 'GitHub' : t('add.localDb');
       const hasExample = Boolean(entry.example && entry.translation);
+      const where = data.destination === 'account' ? savedDeck.name : destination;
+      TangoCheer.show({
+        title: t('cheer.saved'), detail: hasExample ? where : t('add.noExample'),
+        deck: { name: where, color: savedDeck.color }, cards: [entry.word], move: 'in'
+      });
       setStatus(saveStatus, t('add.saved', { where: destination }) + (hasExample ? '' : ' ' + t('add.noExample')), 'success');
     } catch (error) {
+      TangoCheer.show({
+        title: t('cheer.notSaved'), detail: error.message || t('add.saveFailed'),
+        deck: TangoAccount.decks().find(deck => deck.id === targetDeck) || { name: '' }, cards: [entry.word], move: 'back', mood: 'sorry'
+      });
       setStatus(saveStatus, error.message || t("add.saveFailed"), 'error');
     } finally {
       saveButton.disabled = false;
@@ -675,6 +705,7 @@
     suggestSection.classList.add('hidden');
     suggestResults.replaceChildren();
     setStatus(suggestStatus);
+    setStatus(exampleStatus);
     setStatus(saveStatus);
     setStatus(generateStatus);
   });

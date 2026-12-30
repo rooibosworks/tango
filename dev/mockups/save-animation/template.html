@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tango mascot confirmations</title>
+<meta name="claude:search" content="Interactive mockup of three ways a mascot confirms an action in the Tango vocabulary app: a pop in the middle, a peek from the bottom, and a word card dropping into its deck. Pick a situation such as save, move, delete or import and watch each animation play in a phone or computer frame.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>/*TANGO_CSS*/</style>
+<style>/*COZY_CSS*/</style>
+<style>
+/* ---- The mockup page itself ---- */
+:root, body { color-scheme: only light; }
+body { margin: 0; color: var(--ink); font: 16px/1.55 var(--font-sans); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 14px 48px; }
+.wrap > h1 { margin: 0 0 4px; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: 0; }
+.lead { margin: 0 0 14px; max-width: 66ch; color: var(--ink-muted); }
+.controls { position: sticky; top: 0; z-index: 50; display: grid; gap: 8px; margin: 0 -14px 16px; padding: 10px 14px; background: var(--bg); border-bottom: 2px dashed var(--edge); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { min-height: 44px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 99px; background: var(--surface); color: var(--ink); font: 700 14px/1 var(--font-sans); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand-fill); }
+.chip:focus-visible, .act:focus-visible, .undo:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 22px; }
+.option h2 { margin: 0; font-size: 19px; line-height: 26px; font-weight: 800; }
+.option h2 em { margin-left: 6px; padding: 3px 10px; border-radius: 99px; background: var(--ok); color: var(--on-ok); font-size: 13px; font-style: normal; vertical-align: 2px; }
+.option > p { margin: 2px 0 10px; min-height: 66px; color: var(--ink-muted); font-size: 14px; line-height: 22px; }
+.pc .stages { grid-template-columns: minmax(0, 1fr); max-width: 860px; }
+.pc .option > p { min-height: 0; }
+@media (max-width: 960px) { .stages { grid-template-columns: minmax(0, 420px); justify-content: center; } .option > p { min-height: 0; } }
+
+/* ---- The app screen: the end of 追加 ---- */
+.stage { position: relative; height: 580px; overflow: hidden; border: 3px solid var(--edge); border-radius: 40px; background: inherit; background-color: var(--bg); background-image: radial-gradient(var(--dot) 4px, transparent 4.5px), radial-gradient(var(--dot) 4px, transparent 4.5px); background-size: 52px 52px; background-position: 0 0, 26px 26px; }
+.bar { height: 52px; padding: 11px 18px; background: var(--brand-fill); color: var(--on-brand-fill); font-size: 21px; line-height: 28px; font-weight: 700; border-bottom: 2px dashed var(--stitch); }
+.sheet { margin: 12px 12px 0; padding: 14px 16px 18px; border: 3px solid var(--edge); border-radius: 32px; background: var(--surface); box-shadow: var(--puff); }
+.sheet b { display: block; margin-bottom: 4px; font-size: 14px; }
+.sheet p { margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; line-height: 21px; }
+.acts { display: grid; gap: 9px; }
+.act { min-height: 48px; border: 1px solid var(--edge); border-radius: 99px; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); font: 700 16px/1 var(--font-sans); cursor: pointer; }
+.act.main { border-color: transparent; background: var(--brand-fill); color: var(--on-brand-fill); box-shadow: 0 4px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); }
+.act:active { translate: 0 2px; }
+.tabs { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 6; display: flex; height: 62px; padding: 6px; border: 3px solid var(--edge); border-radius: 99px; background: var(--surface); box-shadow: var(--puff); }
+.tabs span { flex: 1; display: grid; place-items: center; border-radius: 99px; color: var(--ink-muted); font-size: 12px; font-weight: 700; }
+.tabs span.on { background: var(--sakura-soft); color: var(--ink); }
+.pc .stage { height: 520px; border-radius: 20px; }
+.pc .tabs, .pc .bar { display: none; }
+.pc .sheet { max-width: 700px; margin: 24px auto 0; }
+.pc .acts { display: flex; flex-wrap: wrap; }
+.pc .act { padding: 0 20px; }
+
+/* ---- Shared pieces of the animations ---- */
+.fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; transition: opacity .3s ease; }
+.fx.bye { opacity: 0; }
+.fx svg { display: block; }
+.say { position: relative; padding: 10px 16px 11px; border: 3px solid var(--edge); border-radius: 24px 24px 24px 8px; background: var(--surface); box-shadow: var(--puff-sm); }
+.say strong { display: block; font-size: 17px; line-height: 24px; font-weight: 800; }
+.say span { display: block; color: var(--ink-muted); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.bad .say { background: var(--tint-missing); }
+.bad .say strong, .bad .say span { color: var(--miss-ink); }
+.undo { pointer-events: auto; min-height: 44px; margin: 6px 0 2px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--sakura-soft); color: var(--ink); font: 700 14px/1 var(--font-sans); cursor: pointer; }
+.spark { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; opacity: 0; animation: spark .75s cubic-bezier(.2,.7,.3,1) both; animation-delay: var(--d); }
+@keyframes spark { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(120deg) scale(1.1); } }
+@keyframes pop-in { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes hop { 0%, 100% { transform: none; } 12% { transform: scale(1.08, .9); } 45% { transform: translateY(-20px) scale(.95, 1.06); } 82% { transform: scale(1.06, .93); } }
+@keyframes no-no { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-7deg); } 40%, 80% { transform: rotate(7deg); } }
+
+/* ---- A: a pop in the middle ---- */
+.A { display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 72%, transparent); animation: veil .2s ease both; }
+@keyframes veil { from { opacity: 0; } }
+.A .pop { position: relative; width: 236px; padding: 20px 16px 18px; border: 3px solid var(--edge); border-radius: 38px; background: var(--surface); box-shadow: var(--puff); text-align: center; animation: pop-in .35s ease both; }
+.A .pal { position: relative; width: 132px; margin: 0 auto 4px; }
+.A .pal > div { animation: hop .55s ease-in-out .25s 2; transform-origin: 50% 100%; }
+.A.bad .pal > div { animation: no-no .7s ease .3s; }
+.A strong { display: block; font-size: 20px; line-height: 28px; font-weight: 800; animation: pop-in .3s ease .7s both; }
+.A span { display: block; color: var(--ink-muted); font-size: 13px; line-height: 18px; animation: pop-in .3s ease .8s both; overflow-wrap: anywhere; }
+.A.bad strong { color: var(--miss-ink); }
+.pill { position: absolute; left: 12px; right: 12px; top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 6px 4px 16px; border-radius: 22px; background: var(--inverse); color: var(--on-inverse); font-size: 14px; animation: pop-in .3s ease both; }
+
+/* ---- B: a peek from behind the tab bar ---- */
+.low { position: absolute; left: 14px; right: 14px; bottom: 74px; display: flex; align-items: flex-end; gap: 10px; }
+.pc .low { left: 50%; right: auto; bottom: 0; width: min(420px, 94%); transform: translateX(-50%); }
+.low .say { flex: 0 1 auto; margin-bottom: 26px; animation: pop-in .32s ease var(--say) both; transform-origin: 0 100%; }
+.pal-slot { position: relative; flex: none; width: 126px; height: 122px; }
+.B .peek { animation: peek .5s cubic-bezier(.3,1.5,.5,1) both; }
+.B .hop { animation: hop .55s ease-in-out .5s 2; transform-origin: 50% 100%; }
+.B.bad .hop { animation: no-no .7s ease .5s; }
+@keyframes peek { from { transform: translateY(150px); } to { transform: none; } }
+
+/* ---- C: the card goes into its deck ---- */
+.C .pal-slot { width: 134px; height: 158px; }
+.C .peek { position: absolute; left: 13px; top: 0; animation: peek .45s cubic-bezier(.3,1.5,.5,1) .12s both; }
+.C .hop { transform-origin: 50% 100%; animation: hop .55s ease-in-out var(--land) 2; }
+.C.bad .hop { animation: no-no .7s ease var(--land); }
+.box { position: absolute; left: 0; right: 0; bottom: 0; height: 66px; animation: rise .35s cubic-bezier(.2,.8,.2,1) both; }
+.box i { position: absolute; inset: 0; border: 3px solid var(--stitch); border-radius: 20px; background: var(--deck-peach); box-shadow: 0 4px 0 color-mix(in srgb, var(--deck-cocoa) 28%, transparent); animation: gulp .4s ease var(--land); transform-origin: 50% 100%; }
+.box i::after { content: ""; position: absolute; inset: 4px; border: 2px dashed var(--stitch); border-radius: 13px; }
+.box b { position: absolute; left: 14px; right: 14px; top: 21px; overflow: hidden; color: var(--on-deck); font-size: 14px; line-height: 24px; font-weight: 700; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes rise { from { transform: translateY(170px); } }
+@keyframes gulp { 0%, 100% { transform: none; } 40% { transform: scale(1.09, .84); } 70% { transform: scale(.96, 1.07); } }
+.word { position: absolute; left: 37px; bottom: 40px; z-index: 0; display: grid; place-items: center; width: 60px; height: 72px; border: 3px solid var(--edge); border-radius: 14px; background: var(--surface); box-shadow: var(--puff-sm); font-size: 19px; font-weight: 700; opacity: 0; }
+.in .word { animation: drop-in .62s cubic-bezier(.45,.05,.75,.6) var(--at) both; }
+@keyframes drop-in { 0% { opacity: 0; transform: translate(120px, -90px) rotate(24deg) scale(.7); } 20% { opacity: 1; transform: translate(104px, -170px) rotate(16deg); } 60% { opacity: 1; transform: translate(26px, -178px) rotate(-8deg); } 97% { opacity: 1; transform: translate(0, 6px) scale(.86); } 100% { opacity: 0; transform: translate(0, 20px) scale(.8); } }
+.out .word { animation: fly-off .95s ease .55s both; }
+@keyframes fly-off { 0% { opacity: 0; transform: translateY(20px) scale(.8); } 25% { opacity: 1; transform: translate(6px, -70px) rotate(6deg); } 55% { opacity: 1; transform: translate(34px, -130px) rotate(-10deg); } 100% { opacity: 0; transform: translate(80px, -215px) rotate(30deg) scale(.5); } }
+.back .word { animation: bounce-off .8s ease .45s both; }
+@keyframes bounce-off { 0% { opacity: 0; transform: translate(110px, -150px) rotate(16deg); } 25% { opacity: 1; } 50% { opacity: 1; transform: translate(6px, -50px); } 100% { opacity: 0; transform: translate(130px, -70px) rotate(70deg); } }
+/* Moving: the card hops from a second deck. */
+.from { position: absolute; left: 158px; bottom: 0; width: 100px; height: 54px; border: 3px solid var(--stitch); border-radius: 18px; background: var(--deck-sand); box-shadow: 0 4px 0 color-mix(in srgb, var(--deck-cocoa) 28%, transparent); animation: rise .35s cubic-bezier(.2,.8,.2,1) both, away .25s ease 1.15s forwards; }
+@keyframes away { to { opacity: 0; } }
+.move .word { animation: hop-over .75s ease-in-out .42s both; }
+@keyframes hop-over { 0% { opacity: 0; transform: translate(140px, 16px) scale(.8); } 15% { opacity: 1; } 50% { opacity: 1; transform: translate(72px, -160px) rotate(-14deg); } 97% { opacity: 1; transform: translate(0, 6px) scale(.86); } 100% { opacity: 0; transform: translate(0, 20px) scale(.8); } }
+
+/* Reduce Motion: the same steps at the same pace, as fades. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes pop-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes hop { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+  @keyframes no-no { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+  @keyframes peek { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes gulp { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+  @keyframes spark { 0%, 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))); } 50% { opacity: 1; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))); } }
+  @keyframes drop-in { 0%, 100% { opacity: 0; transform: translateY(-120px); } 50% { opacity: 1; transform: translateY(-120px); } }
+  @keyframes hop-over { 0%, 100% { opacity: 0; transform: translateY(-120px); } 50% { opacity: 1; transform: translateY(-120px); } }
+  @keyframes fly-off { 0%, 100% { opacity: 0; transform: translateY(-120px); } 50% { opacity: 1; transform: translateY(-120px); } }
+  @keyframes bounce-off { 0%, 100% { opacity: 0; transform: translateY(-120px); } 50% { opacity: 1; transform: translateY(-120px); } }
+}
+</style></head>
+<body><div class="wrap" id="wrap">
+<h1>How should the mascot confirm?</h1>
+<p class="lead">Tap 確認して保存 in a screen, or pick a situation to play it in all three. The animation comes first, then the words.</p>
+<div class="controls">
+  <div class="chips" id="cases"></div>
+  <div class="chips" id="views">
+    <button class="chip" id="view-phone" data-view="" aria-pressed="true">iPhone</button>
+    <button class="chip" id="view-pc" data-view="pc" aria-pressed="false">Computer</button>
+    <button class="chip" id="friend">Change friend</button>
+  </div>
+</div>
+<div class="stages" id="stages"></div>
+</div>
+<script>
+// The mascot file expects Tango's text and settings; simple stand-ins are enough here.
+window.t = key => key;
+window.TangoSettings = { get: () => undefined, set() {} };
+</script>
+<script>/*MASCOT_JS*/</script>
+<script>{
+// The three options.
+const OPTIONS = [
+  { id: "A", name: "A · Pop in the middle", text: "Impossible to miss, but it covers the page for about 2 seconds each time." },
+  { id: "B", name: "B · Peek from the bottom", text: "Your friend pops up from behind the tab bar and tells you. Nothing is blocked." },
+  { id: "C", name: "C · Into the deck", pick: true, text: "You see what happened: the card drops into its deck and your friend cheers. Nothing is blocked." }
+];
+// Situations: button label, big line, small line, how the card moves, whether it can be undone.
+const CASES = {
+  save:   { chip: "Save a word", big: "保存したよ！", small: "My vocabulary", motion: "in", cards: ["募金"], deck: "My vocabulary" },
+  move:   { chip: "Move a card", big: "お引っ越し完了！", small: "「学校」に移動しました", motion: "move", cards: ["募金"], deck: "学校" },
+  remove: { chip: "Delete a card", big: "削除したよ", small: "「募金」", motion: "out", cards: ["募金"], deck: "My vocabulary", undo: true, calm: true },
+  import: { chip: "Import a file", big: "反映したよ！", small: "12語", motion: "in", cards: ["桜", "駅", "海", "空"], deck: "学校", undo: true },
+  deck:   { chip: "New deck", big: "新しいデッキ！", small: "「旅行」を作りました", motion: "", cards: [], deck: "旅行" },
+  fail:   { chip: "It failed", big: "保存できなかったよ", small: "オフラインです。もう一度お試しください。", motion: "back", cards: ["募金"], deck: "My vocabulary", bad: true }
+};
+const FRIENDS = TangoMascot.LIST.map(item => item.id);
+let friend = 0, current = "save";
+const timers = {};   // per option: the waiting steps of the animation that is playing
+
+// Eight little stars and hearts that fly outwards. delay: when they start, in seconds.
+function sparks(delay) {
+  const shapes = ['<path d="M7 0l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--deck-peach)"/>', '<path d="M7 13C-3 6 2 0 7 4c5-4 10 2 0 9z" fill="var(--sakura)"/>'];
+  return [...Array(8)].map((_, i) => {
+    const angle = i * Math.PI / 4 + .3, far = i % 2 ? 78 : 98;
+    return `<svg class="spark" viewBox="0 0 14 14" style="--x:${Math.cos(angle) * far}px;--y:${Math.sin(angle) * far}px;--d:${delay}s">${shapes[i % 2]}</svg>`;
+  }).join("");
+}
+// The mascot's face for this situation.
+const face = (c, size) => TangoMascot.svg(FRIENDS[friend], c.bad || c.calm ? "encourage" : "cheer", size);
+const bubble = c => `<div class="say"><strong>${c.big}</strong><span>${c.small}</span>${c.undo ? '<button class="undo">元に戻す</button>' : ""}</div>`;
+
+// Draw one option for one situation.
+function draw(id, c) {
+  const party = !c.bad && !c.calm;
+  if (id === "A") return `<div class="pop"><div class="pal"><div>${face(c, 132)}</div>${party ? sparks(.45) : ""}</div><strong>${c.big}</strong><span>${c.small}</span></div>`;
+  if (id === "B") return `<div class="low" style="--say:.75s"><div class="pal-slot"><div class="peek"><div class="hop">${face(c, 126)}</div></div>${party ? sparks(.7) : ""}</div>${bubble(c)}</div>`;
+  const last = .4 + Math.max(0, c.cards.length - 1) * .16;
+  const land = c.motion === "in" ? last + .58 : c.motion === "move" ? 1.13 : c.motion ? .85 : .45;
+  const cards = c.cards.map((word, i) => `<div class="word" style="--at:${.4 + i * .16}s" lang="ja">${word}</div>`).join("");
+  return `<div class="low ${c.motion}" style="--land:${land}s;--say:${land + .25}s"><div class="pal-slot">
+    <div class="peek"><div class="hop">${face(c, 108)}</div></div>${cards}${c.motion === "move" ? '<div class="from"></div>' : ""}
+    <div class="box"><i></i><b>${c.deck}</b></div>${party ? sparks(land) : ""}</div>${bubble(c)}</div>`;
+}
+// Play a situation in one screen; a new one replaces the one still playing.
+function play(id, key = current) {
+  const c = CASES[key], layer = document.querySelector(`#stage-${id} .layer`);
+  (timers[id] || []).forEach(clearTimeout);
+  layer.innerHTML = `<div class="fx ${id}${c.bad ? " bad" : ""}" role="status">${draw(id, c)}</div>`;
+  const fx = layer.firstChild;
+  const stay = id === "A" ? 2100 : c.undo ? 7000 : c.bad ? 5000 : 3600;
+  timers[id] = [
+    setTimeout(() => fx.classList.add("bye"), stay),
+    setTimeout(() => {
+      // A can't keep covering the page while you decide, so 元に戻す moves to the top.
+      layer.innerHTML = id === "A" && c.undo ? `<div class="fx"><div class="pill">${c.small} ${c.big}<button class="undo">元に戻す</button></div></div>` : "";
+    }, stay + 300),
+    setTimeout(() => { layer.innerHTML = ""; }, id === "A" && c.undo ? 7500 : stay + 300)
+  ];
+}
+
+document.getElementById("cases").innerHTML = Object.entries(CASES).map(([key, c]) => `<button class="chip" id="case-${key}" data-case="${key}" aria-pressed="${key === current}">${c.chip}</button>`).join("");
+document.getElementById("stages").innerHTML = OPTIONS.map(o => `<section class="option"><h2>${o.name}${o.pick ? "<em>Built</em>" : ""}</h2><p>${o.text}</p>
+  <div class="stage" id="stage-${o.id}" lang="ja"><div class="bar">単語を追加</div>
+    <div class="sheet"><b>例文の英訳</b><p lang="en">This year's donation was used to rebuild schools in the disaster area.</p>
+      <div class="acts"><button class="act main" data-play="${o.id}">確認して保存</button><button class="act" tabindex="-1">AIで例文・英訳を作成</button><button class="act" tabindex="-1">下書きを破棄</button></div></div>
+    <div class="layer"></div>
+    <div class="tabs"><span>記録</span><span>ニュース</span><span>ホーム</span><span>検索</span><span class="on">追加</span></div></div></section>`).join("");
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.dataset.case) {
+    current = button.dataset.case;
+    document.querySelectorAll("[data-case]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    OPTIONS.forEach(o => play(o.id));
+  } else if (button.dataset.play) play(button.dataset.play, "save");
+  else if (button.dataset.view !== undefined) {
+    document.getElementById("wrap").classList.toggle("pc", button.dataset.view === "pc");
+    document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    OPTIONS.forEach(o => play(o.id));
+  } else if (button.id === "friend") { friend = (friend + 1) % FRIENDS.length; OPTIONS.forEach(o => play(o.id)); }
+  else if (button.classList.contains("undo")) button.closest(".fx").classList.add("bye");
+});
+// Each screen plays by itself the first time you scroll to it.
+const seen = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  seen.unobserve(entry.target);
+  setTimeout(() => play(entry.target.id.slice(6)), 500);
+}), { threshold: .6 });
+document.querySelectorAll(".stage").forEach(stage => seen.observe(stage));
+}</script>
+</body></html>

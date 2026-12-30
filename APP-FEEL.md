@@ -22,7 +22,8 @@ It's a normal website (Flask on Azure App Service) added to the Home Screen. It 
 8. **Right and wrong answers give a small vibration.**
 9. **Updates never interrupt.** A new version downloads quietly and shows on the next open, never in the middle of a lesson.
 10. **Animations finish before the next thing appears,** and always take the same time, however fast or slow things load.
-11. **"Reduce Motion" gets its own calm animations** (fades at the same pace), never none.
+11. **Whatever you do is confirmed by an animation first, words second** (`cheer.js`): the card goes where it went, your mascot cheers. Text alone is easy to miss. It never blocks a tap.
+12. **"Reduce Motion" gets its own calm animations** (fades at the same pace), never none.
 
 ---
 
