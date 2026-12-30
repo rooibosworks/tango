@@ -328,6 +328,23 @@
         return due + Math.min(unseen, newLeft);
     }
 
+    // How many cards 今日の分 will have on each of the next days if you don't study until then:
+    // { "2026-12-30": 23, … }. The daily reminder uses it, because it comes while Tango is closed.
+    function countsAhead(deck, wordCount, newPerDay, days) {
+        const schedule = [...cardSchedule(deck).values()];
+        const unseen = Math.max(0, wordCount - schedule.length);
+        const today = startOfDay(Date.now());
+        const startedToday = schedule.filter(card => card.firstDay === today).length;
+        const counts = {};
+        for (let i = 0; i < days; i++) {
+            const day = addDays(today, i);
+            const due = schedule.filter(card => card.due <= day).length;
+            const newLeft = Math.max(0, newPerDay - (i === 0 ? startedToday : 0));
+            counts[dayKey(day)] = due + Math.min(unseen, newLeft);
+        }
+        return counts;
+    }
+
     // How many answers on each day: { "2026-12-14": 25, ... }.
     function dayCounts() {
         const counts = {};
@@ -411,6 +428,7 @@
         cardSchedule,
         todaysCards,
         todayCount,
+        countsAhead,
         dayCounts,
         dayKey,
         streak,

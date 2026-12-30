@@ -106,6 +106,10 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ## 5. App and design
 
+- **"It doesn't feel like an app" usually means the frame changes.** *On the Mac every page had its own width, title style and back link, and the menu was only on Home. The fix wasn't decoration: one bar, one menu that never leaves, one column, one main button, and the app calling you (Tango, 2026-12-30).*
+- **When a change is for the phone only, say so and ask about the computer.** *The app's name left the phone's bar on 2026-12-28 but stayed on the Mac, and the owner thought the work had been lost.*
+- **Notifications in a web app need no paid service.** *A key made once, one small timer in the server and the standard "web push" are enough. On an iPhone it only works from the Home Screen, and permission may only be asked after a tap. The message is sent while the app is closed, so the app saves the coming days' numbers for the service worker beforehand.*
+- **A reminder needs three brakes:** *note the day before sending (never twice), stay quiet when the work is already done, and skip it when it is hours late.*
 - **"Reduce Motion" doesn't mean "no animation".** *Switching everything off (`* { animation: none }`) makes an app look broken. Keep every animation and its pace, and give each one a calm twin that only fades: in CSS, the same `@keyframes` name again inside `@media (prefers-reduced-motion: reduce)`, in the file that loads last. No other code has to know (Tango, 2026-12-28).*
 - **Never let loading speed decide how long an animation lasts.** *Count from when it is on screen, not from when the code runs: wait for the animation's own `finished`, then hold it a moment, then show the next thing (Tango's splash and AI mascot, 2026-12-28).*
 - **A new AI model may think before it answers. Always set how hard, and for how long.** *(Tango, 2026-12-28.)*

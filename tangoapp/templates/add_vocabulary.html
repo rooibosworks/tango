@@ -128,7 +128,6 @@
 </defs></svg>
 <main class="tab-page">
   <header class="top-bar">
-    <a class="back-link tg-desktop-only" href="/">← {{ t("add.back") }}</a>
     <h1>{{ t("nav.addWords") }}</h1>
   </header>
 {% if accounts_enabled %}
@@ -217,13 +216,7 @@
     <textarea id="raw-output" class="raw-output" readonly spellcheck="false"></textarea>
   </section>
 </main>
-<nav class="tg-tabbar" aria-label="{{ t("nav.main") }}">
-  <a class="tg-tab" href="/stats"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>{{ t("tab.stats") }}</a>
-  <a class="tg-tab" href="/news"><svg class="tg-icon"><use href="#i-book"/></svg>{{ t("tab.news") }}</a>
-  <a class="tg-tab" href="/"><svg class="tg-icon"><use href="#i-home"/></svg>{{ t("tab.home") }}</a>
-  <a class="tg-tab" href="/vocabulary-search"><svg class="tg-icon"><use href="#i-search"/></svg>{{ t("tab.search") }}</a>
-  <a class="tg-tab" href="/add-vocabulary" aria-current="page"><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("tab.add") }}</a>
-</nav>
+{% set tab = "add" %}{% include "_tabbar.html" %}
 <script src="/static/accounts.js"></script>
 <script src="/static/settings.js"></script>
 <script src="/static/mascot.js"></script>
@@ -704,8 +697,8 @@
       saveButton.disabled = false;
     }
   });
-  document.getElementById('discard-button').addEventListener('click', () => {
-    if (!confirm(t("add.discardConfirm"))) return;
+  document.getElementById('discard-button').addEventListener('click', async () => {
+    if (!await TangoAccount.ui.ask(t("add.discardConfirm"), t("add.discardYes"))) return;
     for (const element of Object.values(fields)) element.value = '';
     document.getElementById('raw-output').value = '';
     previewSection.classList.add('hidden');

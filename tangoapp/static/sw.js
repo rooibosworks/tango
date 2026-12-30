@@ -12,6 +12,7 @@ const BUILD = "__TANGO_BUILD__";
 const CACHE = "tango-app-" + BUILD;
 const RUNTIME = "tango-runtime-v1";   // deck pages, other saved pages and deck word lists
 const CDN = "tango-cdn-v1";           // fonts and the two CDN scripts
+const REMINDER = "tango-reminder-v1"; // the coming days' numbers for the daily reminder (reminder.js)
 const PAGES = ["/", "/stats", "/news", "/vocabulary-search", "/add-vocabulary", "/settings", "/mascot"];
 const FILES = [
     "/static/nav.js",
@@ -26,6 +27,7 @@ const FILES = [
     "/static/cheer.js",
     "/static/guide.js",
     "/static/study-log.js",
+    "/static/reminder.js",
     "/static/accounts.js",
     "/static/decks-ui.js",
     "/static/deck-page.js",
@@ -58,7 +60,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
     event.waitUntil(
         caches.keys()
-            .then(keys => Promise.all(keys.filter(key => key.startsWith("tango-") && ![CACHE, RUNTIME, CDN].includes(key)).map(key => caches.delete(key))))
+            .then(keys => Promise.all(keys.filter(key => key.startsWith("tango-") && ![CACHE, RUNTIME, CDN, REMINDER].includes(key)).map(key => caches.delete(key))))
             .then(() => caches.open(RUNTIME))
             // Saved pages belong to a version: drop them, keep the deck word lists.
             .then(cache => cache.keys().then(requests => Promise.all(requests
@@ -167,4 +169,37 @@ self.addEventListener("fetch", event => {
         url.hostname === "cdn.jsdelivr.net") {
         event.respondWith(cacheFirst(request));
     }
+});
+
+// ---------- The daily reminder ----------
+// Today as "2026-12-30", like the days in the saved plan.
+function todayName() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+// The server sent the reminder: show it with today's number, and put the number on the icon.
+async function showReminder() {
+    const cache = await caches.open(REMINDER);
+    const saved = await cache.match("/reminder-plan");
+    const plan = saved ? await saved.json() : { title: "Tango", body: "", counts: {}, texts: {} };
+    const today = todayName();
+    const count = plan.counts[today] || 0;
+    if (count && self.navigator.setAppBadge) await self.navigator.setAppBadge(count).catch(() => {});
+    await self.registration.showNotification(plan.title, {
+        body: plan.texts[today] || plan.body, icon: "/static/icons/icon-192.png", tag: "tango-reminder"   // tag: a new one replaces yesterday's
+    });
+}
+self.addEventListener("push", event => event.waitUntil(showReminder()));
+
+// The reminder was tapped: go to Tango if it is open, else open it.
+async function openTango() {
+    const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const home = open.find(client => client.frameType === "top-level");
+    if (home) return home.focus();
+    return self.clients.openWindow("/");
+}
+self.addEventListener("notificationclick", event => {
+    event.notification.close();
+    event.waitUntil(openTango());
 });

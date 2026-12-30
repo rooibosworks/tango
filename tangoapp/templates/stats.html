@@ -130,10 +130,9 @@
         </defs>
     </svg>
 
-    <main class="container">
+    <main class="container stats-page">
         <header class="stats-header top-bar">
             <h1>{{ t("tab.stats") }}</h1>
-            <a class="tg-btn tg-btn-outline tg-btn-sm tg-desktop-only" href="/"><svg class="tg-icon"><use href="#i-home"/></svg>{{ t("stats.home") }}</a>
         </header>
 
         <div class="streak-banner">
@@ -187,13 +186,7 @@
         </section>
     </main>
 
-    <nav class="tg-tabbar" aria-label="{{ t("nav.main") }}">
-        <a class="tg-tab" href="/stats" aria-current="page"><svg class="tg-icon"><use href="#i-chart"/></svg>{{ t("tab.stats") }}</a>
-        <a class="tg-tab" href="/news"><svg class="tg-icon"><use href="#i-book"/></svg>{{ t("tab.news") }}</a>
-        <a class="tg-tab" href="/"><svg class="tg-icon"><use href="#i-home"/></svg>{{ t("tab.home") }}</a>
-        <a class="tg-tab" href="/vocabulary-search"><svg class="tg-icon"><use href="#i-search"/></svg>{{ t("tab.search") }}</a>
-        <a class="tg-tab" href="/add-vocabulary"><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("tab.add") }}</a>
-    </nav>
+{% set tab = "stats" %}{% include "_tabbar.html" %}
 
     <script src="/static/study-log.js"></script>
     <script src="/static/settings.js"></script>

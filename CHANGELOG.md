@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-30 · Tango feels like an app on the Mac and iPad too
+- **Idea:** Something was missing that made Tango not feel like a real app; and on the Mac "Tango" was still at the top.
+- **Asked for:** streak and today's cards at the top on every device, and everything else that makes it feel like a well-designed app on a laptop or iPad.
+- **Changed:** a menu at the left that always stays (設定 at the bottom), the same red bar and the same page width everywhere, no more "← back" links; decks side by side, 記録 and 設定 in two columns. **今日の◯枚をはじめる** on Home starts today's cards from all decks. **毎日のお知らせ** in 設定 sends a notification at 8, 12 or 20 on days you haven't studied, and the app's icon shows today's number. The browser's grey question boxes are Tango's own now. 効果音 is one row on phones, so 設定 also fits on an iPhone SE. New `reminders.py`, `reminder.js`, `_tabbar.html`, `widetest.py`, `remindertest.py`.
+
+---
+
 ## 2026-12-30 · Your mascot explains, and one main button everywhere
 - **Idea:** Grey explanation lines are easy to skip, and too many buttons compete on a page.
 - **Asked for:** the explanations told by the mascot, with its whole body; simpler buttons on all the other pages.

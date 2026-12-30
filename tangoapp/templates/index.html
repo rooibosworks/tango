@@ -37,30 +37,8 @@
             margin-bottom: var(--space-2);
         }
 
-        /* App icon + wordmark lockup. The icon is as tall as the two text lines
-           beside it, keeps its own rounded-square shape, and gets a hairline ring
-           so its pale tile stays visible on the pale background. */
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            min-width: 0;
-        }
 
-        .brand-icon {
-            width: 64px;
-            height: 64px;
-            flex: none;
-            display: block;
-            border-radius: 16px;
-            box-shadow: 0 0 0 1px var(--line);
-        }
 
-        .brand-text {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
 
         h1 {
             margin: 0;
@@ -71,13 +49,6 @@
         }
 
 
-        .header-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: var(--space-2);
-        }
 
         .visit-counter {
             margin: 0 0 var(--space-6);
@@ -900,8 +871,6 @@
 
         @media (max-width: 480px) {
             h1 { font-size: 40px; line-height: 38px; }
-            .brand { gap: var(--space-3); }
-            .brand-icon { width: 56px; height: 56px; border-radius: 14px; }
             .level-picker { padding: var(--space-5) var(--space-4); }
             .card { min-height: 300px; padding: 60px var(--space-4) var(--space-4); }
             .button-row { gap: var(--space-2); }
@@ -1063,18 +1032,6 @@
         }
 
         /* ----- Streak, offline, 苦手 deck ----- */
-        .streak-line {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            margin-top: 2px;
-            color: var(--sakura-ink);
-            font-size: 13px;
-            line-height: 18px;
-            font-weight: 700;
-        }
-        .streak-line .tg-icon { width: 15px; height: 15px; }
-        .streak-line.is-empty { visibility: hidden; }
 
         .offline-banner {
             display: none;
@@ -1612,7 +1569,6 @@
             /* Home */
             #page-header { margin-bottom: var(--space-3); }
             .deck-section { margin-bottom: 0; }
-            .brand-icon { width: 52px; height: 52px; border-radius: 13px; }
             .visit-counter { display: none; }
             .home-word { margin-bottom: var(--space-3); }
             .word-bubble { height: 188px; padding-top: var(--space-2); padding-bottom: var(--space-2); }
@@ -1972,24 +1928,9 @@
 
     <main class="container">
         <header id="page-header" class="top-bar">
-            <!-- On a phone: your streak, today's cards from all decks, and 設定. -->
-            <span class="bar-streak tg-mobile-only is-empty" id="bar-streak"><svg class="tg-icon" aria-hidden="true"><use href="#i-flame"/></svg><span id="bar-streak-count"></span></span>
-            <span class="bar-today tg-mobile-only" id="bar-today"></span>
-            <div class="brand tg-desktop-only">
-                <img class="brand-icon" src="/static/icons/icon-192.png" alt="" width="64" height="64">
-                <div class="brand-text">
-                    <h1>Tango</h1>
-                    <div class="streak-line is-empty" id="streak-line"><svg class="tg-icon" aria-hidden="true"><use href="#i-flame"/></svg><span id="streak-count">0</span>{{ t("home.streakDays") }}</div>
-                </div>
-            </div>
-
-            <div class="header-actions tg-desktop-only">
-                <a class="tg-btn tg-btn-outline tg-btn-sm" href="/stats"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>{{ t("tab.stats") }}</a>
-                <a class="tg-btn tg-btn-outline tg-btn-sm" href="/news"><svg class="tg-icon"><use href="#i-book"/></svg>{{ t("nav.news") }}</a>
-                <a class="tg-btn tg-btn-outline tg-btn-sm" href="/vocabulary-search"><svg class="tg-icon"><use href="#i-search"/></svg>{{ t("nav.searchWords") }}</a>
-                <a class="tg-btn tg-btn-primary tg-btn-sm" href="/add-vocabulary"><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("nav.addWords") }}</a>
-                <a class="tg-btn tg-btn-outline tg-btn-sm" href="/settings" aria-label="{{ t("nav.settings") }}"><svg class="tg-icon"><use href="#i-gear"/></svg></a>
-            </div>
+            <!-- Your streak, today's cards from all decks, and (on a phone) 設定. -->
+            <span class="bar-streak is-empty" id="bar-streak"><svg class="tg-icon" aria-hidden="true"><use href="#i-flame"/></svg><span id="bar-streak-count"></span></span>
+            <span class="bar-today" id="bar-today"></span>
             <a class="icon-button settings-link tg-mobile-only" href="/settings" aria-label="{{ t("nav.settings") }}"><svg class="tg-icon" aria-hidden="true"><use href="#i-gear"/></svg></a>
         </header>
 
@@ -2054,6 +1995,7 @@
                     </div>
                 </div>
             </div>
+            <button type="button" class="tg-btn tg-btn-primary start-today hidden" id="start-today"></button>
             <button type="button" class="weak-deck hidden" id="weak-deck" data-weak-deck>
                 <span class="weak-deck-text"><strong>{{ t("weak.title") }}</strong><span id="weak-deck-count">{{ t("weak.sub") }}</span></span>
                 <span class="weak-deck-go">{{ t("weak.go") }}</span>
@@ -2422,18 +2364,13 @@
         </section>
     </main>
 
-    <nav class="tg-tabbar" aria-label="{{ t("nav.main") }}">
-        <a class="tg-tab" href="/stats"><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>{{ t("tab.stats") }}</a>
-        <a class="tg-tab" href="/news" data-online-only><svg class="tg-icon"><use href="#i-book"/></svg>{{ t("tab.news") }}</a>
-        <a class="tg-tab" href="/" aria-current="page"><svg class="tg-icon"><use href="#i-home"/></svg>{{ t("tab.home") }}</a>
-        <a class="tg-tab" href="/vocabulary-search" data-online-only><svg class="tg-icon"><use href="#i-search"/></svg>{{ t("tab.search") }}</a>
-        <a class="tg-tab" href="/add-vocabulary" data-online-only><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("tab.add") }}</a>
-    </nav>
+{% set tab = "home" %}{% include "_tabbar.html" %}
 
     <!-- Pinned browser builds loaded from jsDelivr; no files are added to the repository. -->
     <script src="https://cdn.jsdelivr.net/npm/marked@18.1.1/lib/marked.umd.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.16/dist/purify.min.js" crossorigin="anonymous"></script>
     <script src="/static/study-log.js"></script>
+    <script src="/static/reminder.js"></script>
     <script src="/static/settings.js"></script>
     <script src="/static/mascot.js"></script>
     <script src="/static/ai-wait.js"></script>
@@ -3514,6 +3451,7 @@
         const ACCOUNTS = {{ 'true' if accounts_enabled else 'false' }};
         const deckNames = {
             weak: t("weak.title"),
+            today: t("today.title"),
             main: "My vocabulary",
             common: "Common",
             school: "School",
@@ -3522,7 +3460,7 @@
         // With accounts, the decks are each person's own: names and 路線モード come from the account.
         function rebuildDeckNames() {
             if (!ACCOUNTS) return;
-            Object.keys(deckNames).forEach(key => { if (key !== "weak") delete deckNames[key]; });
+            Object.keys(deckNames).forEach(key => { if (key !== "weak" && key !== "today") delete deckNames[key]; });
             TangoAccount.decks().forEach(deck => { deckNames[deck.id] = deck.name; });
         }
         // Is this a station (train line) deck?
@@ -3577,6 +3515,7 @@
         // Draw the deck cards on Home with their names, colours and counts.
         function renderDeckCards() {
             let allToday = 0;        // today's cards from every deck, for the bar at the top
+            const sizes = [];        // each deck and its number of words, for the daily reminder
             let anyLoaded = false;   // false until at least one deck's size is known
             deckStack.querySelectorAll("[data-deck]").forEach(card => {
                 const deckId = card.dataset.deck;
@@ -3597,7 +3536,7 @@
                     todayCount = TangoLog.todayCount(deckId, total, newPerDay());
                 }
                 allToday += todayCount;
-                if (total) anyLoaded = true;
+                if (total) { anyLoaded = true; sizes.push({ id: deckId, total }); }
                 countElement.classList.toggle("is-today", todayCount > 0);
                 if (todayCount > 0) {
                     countElement.textContent = t("deck.today", { n: todayCount });
@@ -3609,6 +3548,54 @@
                 card.setAttribute("aria-label", t("deck.open", { deck: deckNames[deckId] || deckId }) + (total ? ` (${t("count.words", { n: total })})` : ""));
             });
             renderBarToday(allToday, anyLoaded);
+            renderStartToday(allToday);
+            if (window.TangoReminder && anyLoaded) TangoReminder.update(sizes, allToday, newPerDay());
+        }
+
+        // The one big button on Home: 「今日の33枚をはじめる」. Gone when nothing is left today.
+        function renderStartToday(count) {
+            const button = document.getElementById("start-today");
+            button.classList.toggle("hidden", count === 0);
+            button.disabled = false;
+            button.innerHTML = `${escapeTutorHtml(t("home.startToday", { n: count }))} <span aria-hidden="true">›</span>`;
+        }
+
+        // Today's cards of every deck in one pile: the ones to review first, then the new words.
+        // Each card remembers its deck, so its answer is saved there.
+        async function gatherToday() {
+            const deckIds = [...deckStack.querySelectorAll("[data-deck]")].map(card => card.dataset.deck);
+            const due = [], fresh = [], everyWord = [];
+            const taken = new Set();   // a word that is in two decks comes only once
+            const decks = await Promise.all(deckIds.map(id => fetchDeck(id).catch(() => [])));   // offline: only the decks on this device
+            decks.forEach((words, i) => {
+                const own = words.map(item => ({ ...item, deck: deckIds[i] }));
+                everyWord.push(...own);
+                const pile = TangoLog.todaysCards(deckIds[i], own, newPerDay());
+                const unique = item => !taken.has(item.word) && taken.add(item.word);
+                due.push(...pile.due.filter(unique));
+                fresh.push(...pile.fresh.filter(unique).map(item => ({ ...item, __new: true })));
+            });
+            return { cards: [...shuffledCopy(due), ...fresh].slice(0, TODAY_MAX), everyWord };
+        }
+
+        // Start today's cards from every deck, with the mode you use for 今日の分.
+        async function startEveryDeckToday() {
+            const button = document.getElementById("start-today");
+            button.disabled = true;
+            const { cards, everyWord } = await gatherToday();
+            button.disabled = false;
+            if (!cards.length) {
+                if (document.body.dataset.screen === "summary") showHome();
+                TangoCheer.show({ title: t("today.done"), detail: t("today.doneSub") });
+                return;
+            }
+            vocabularyLoadRequestId++;   // a deck still loading behind Home must not take over
+            activeDeckId = "today";
+            originalDeck = everyWord;    // the wrong answers in 漢字 come from here
+            randomSession = null;
+            lastLineSession = null;
+            deckSection.classList.add("hidden");
+            startSession(cards.length, cards, todayMode, true);
         }
 
         let missedThisRound = [];
@@ -3811,7 +3798,7 @@
             const item = currentDeck[currentIndex];
             cardMode = modeForCard(item);
 
-            const chipDeck = item.deck && activeDeckId === "weak" ? item.deck : activeDeckId;
+            const chipDeck = item.deck && ["weak", "today"].includes(activeDeckId) ? item.deck : activeDeckId;
             const modeLabel = cardMode === "next" ? t("mode.next") : MODES[cardMode].label;
             const lineLabel = item.__line ? ` · ${item.__line.label}` : "";
             const modeSuffix = lineLabel + (sessionMode !== "reading" ? ` · ${modeLabel}` : "");
@@ -4776,9 +4763,6 @@
         function updateHomeStats() {
             if (!window.TangoLog) return;
             const streak = TangoLog.streak();
-            // Keep the line's space when there is no streak, so the home screen never shifts.
-            document.getElementById("streak-line").classList.toggle("is-empty", streak.current === 0);
-            document.getElementById("streak-count").textContent = streak.current;
             document.getElementById("bar-streak").classList.toggle("is-empty", streak.current === 0);
             document.getElementById("bar-streak-count").textContent = streak.current + t("home.streakDays");
             document.getElementById("summary-streak").classList.toggle("hidden", streak.current === 0);
@@ -4898,6 +4882,7 @@
         // Start another lesson with the same settings.
         function repeatSameLevel() {
             if (!sessionFinished || !sessionDeck.length) return;
+            if (activeDeckId === "today") { startEveryDeckToday(); return; }
             if (todaySession) {
                 renderToday();
                 if (todayPile.due.length + todayPile.fresh.length) startTodaySession();
@@ -4973,6 +4958,7 @@
 
         // Show the lesson setup screen (mode and number of cards).
         function showLevels() {
+            if (activeDeckId === "today") { showHome(); return; }   // started from Home, so back to Home
             const previous = setScreen("levels");
             setSessionChrome(false);
             document.getElementById("season-decor").classList.add("hidden");
@@ -4993,12 +4979,13 @@
         }
 
         // Leaving a lesson: ‹ goes one step back (どう練習する？), the home icon goes Home.
-        function leaveSession(goTo, confirmKey) {
+        async function leaveSession(goTo, confirmKey) {
             if (sessionFinished || !currentDeck.length) {
                 goTo();
                 return;
             }
-            if (!window.confirm(t(confirmKey))) return;
+            if (document.querySelector(".tg-dialog")) return;   // already asking
+            if (!await TangoAccount.ui.ask(t(confirmKey), t("study.stop"))) return;
 
             // Do not count this as a completed session or advance the shuffle bag.
             sessionFinished = true;
@@ -5154,6 +5141,7 @@
         // Switch to another deck.
         async function switchVocabularyDeck(deckId) {
             if (!Object.prototype.hasOwnProperty.call(deckNames, deckId)) return;
+            if (deckId === "today") { startEveryDeckToday(); return; }
             // 苦手 only exists once some words are struggling; otherwise stay on the deck list.
             if (deckId === "weak" && (!window.TangoLog || TangoLog.strugglingItems().length === 0)) {
                 updateHomeStats();
@@ -5168,10 +5156,7 @@
             const inActiveStudy = !studySection.classList.contains("hidden") &&
                 !cardArea.classList.contains("hidden") &&
                 !sessionFinished && currentDeck.length > 0;
-            if (inActiveStudy &&
-                !window.confirm(t("study.switchConfirm"))) {
-                return;
-            }
+            if (inActiveStudy && !await TangoAccount.ui.ask(t("study.switchConfirm"), t("study.switchYes"))) return;
 
             activeDeckId = deckId;
             renderDeckCards();
@@ -5188,7 +5173,7 @@
             await loadVocabulary(deckId, { openDeck: true });
         }
 
-        exitSessionButton.addEventListener("click", () => leaveSession(showLevels, "study.exitConfirm"));
+        exitSessionButton.addEventListener("click", () => leaveSession(showLevels, activeDeckId === "today" ? "study.homeConfirm" : "study.exitConfirm"));
         document.getElementById("session-home-button").addEventListener("click", () => leaveSession(showHome, "study.homeConfirm"));
         document.getElementById("back-to-decks").addEventListener("click", showHome);
 
@@ -5208,6 +5193,7 @@
         document.getElementById("summary-back-button").addEventListener("click", showLevels);
         document.getElementById("summary-home-button").addEventListener("click", showHome);
         repeatLevelButton.addEventListener("click", repeatSameLevel);
+        document.getElementById("start-today").addEventListener("click", startEveryDeckToday);
 
         // Step 2 only picks the size; the big button starts.
         const LEVEL_SIZE_KEY = "tango-level-size-v1";
@@ -5843,6 +5829,7 @@
 
         // Draw Home for the first time.
         function startHome() {
+            if (window.TangoReminder) TangoReminder.refresh();
             renderDeckCards();
             updateHomeStats();
             renderSeasonDecor();

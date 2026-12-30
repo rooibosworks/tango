@@ -13,9 +13,26 @@ Since 2026-12-27, in `tangoapp/static/cozy.css` (loaded after each page's own st
 - **Round lettering** everywhere (M PLUS Rounded 1c).
 - Small iPhones (under 700px high) get 1px edges in 設定, so it still fits.
 
-## The bar at the top (phones)
+## The bar at the top
 
-Every page starts with a solid bar in `brand-fill` with `on-brand-fill` text: 56px high, edge to edge, sticky, with a dashed `--stitch` line 4px above its lower edge. **Home** never shows the app's name; it shows the streak (a 32px pill), 今日 *n* 枚 for all decks in the middle (number 23px), and ⚙ in a 40px `surface` circle. With nothing left: 今日の分は完了. **Other pages** show their name (21px, 700); pages one step deeper (設定, マスコット, a deck) have a 44px back arrow. The strip behind the clock takes the same colour (`theme-color`). Lessons, どう練習する？ and the results have no bar, and the strip is `bg`. Computers keep large titles without a bar. Design for a page of 393×793.
+Every page starts with a solid bar in `brand-fill` with `on-brand-fill` text: 56px high, edge to edge, sticky, with a dashed `--stitch` line 4px above its lower edge. **Home** never shows the app's name; it shows the streak (a 32px pill), 今日 *n* 枚 for all decks in the middle (number 23px), and on a phone ⚙ in a 40px `surface` circle. With nothing left: 今日の分は完了. **Other pages** show their name (21px, 700); pages one step deeper (設定, マスコット, a deck) have a 44px back arrow. The strip behind the clock takes the same colour (`theme-color`). Lessons have no bar, and the strip is `bg`; on a phone the same goes for どう練習する？ and the results. A laptop and an iPad have the same bar, 60px high, with its words above the page's column. Design phones for a page of 393×793.
+
+## Laptop and iPad (wider than 720px)
+
+The phone's bar and menu, placed for a wide screen, so Tango is one app everywhere.
+
+- **Menu:** the tab bar becomes a column at the left, under the bar, that always stays: `surface` with a 3px `--edge` line. ホーム comes first and 設定 sits at the bottom. 96px wide with the name under the icon; from 1100px wide 208px with the name beside it. The page you are on is `sakura-soft`. No "← back" links to Home.
+- **Pages:** every page has the same column, at most 880px wide, at the same place beside the menu. From 1100px, 記録 and 設定 put their cards in two columns.
+- **Home:** decks side by side, two in a row, three from 1100px, each name on one line (24px).
+- **Lesson:** the bar and the menu step aside; the card is half the screen high (at most 520px).
+
+## Start today's cards
+
+Home's one main button, under the mascot: 今日の33枚をはじめる, full width, 54px (48px on a phone). It mixes today's cards from every deck, reviews first, at most 40 in a lesson, in the mode last used for 今日の分. It is gone when nothing is left today. Starting from a deck still works.
+
+## The number on the icon and the daily reminder
+
+The app's icon shows today's number, the same as in the bar. 設定 has 毎日のお知らせ: オフ, 8時, 12時, 20時, for this device only. Permission is asked when a time is picked, never before. The message is the mascot's: 今日の単語が待ってるよ, with today's number. It stays quiet on days you have already studied.
 
 ## Waiting for the AI
 
@@ -23,7 +40,7 @@ The mascot waits with you (`ai-wait.js`): 92px, swaying 5°, with a `sakura-soft
 
 ## The mascot confirms
 
-Everything that worked plays an animation first and shows the words after it (`cheer.js`). It plays at the bottom, just above the tab bar (at the window's lower edge on a computer), and never blocks a tap. It replaced the toast on 2026-12-30.
+Everything that worked plays an animation first and shows the words after it (`cheer.js`). It plays at the bottom, just above the tab bar (at the window's lower edge on a computer), and never blocks a tap. On a laptop it is in the middle of the page, not under the menu. It replaced the toast on 2026-12-30.
 
 - **Into the deck:** the deck rises in its own colour, the mascot (108px) peeks out behind it, and a 60×72 word card drops in. When it lands, the deck squashes, the mascot hops twice, and stars and hearts fly out. Only then the bubble appears: a 17px line (保存したよ！) and a 13px `ink-muted` line. About one second of animation, then 3 seconds to read.
 - **The card tells what happened:** saved or edited: into the deck. Moved: from one deck to the other. Deleted: out of the deck and away, with a calm face and no stars. Imported: up to four cards, one after another. Not saved: it bounces off.
@@ -32,9 +49,13 @@ Everything that worked plays an animation first and shows the words after it (`c
 - **Failed:** the bubble is `tint-missing` with `miss-ink` text, the mascot shakes its head, never a cheer. It stays 5 seconds.
 - Mascot off: only the card and the deck. AI answers already end with the waiting mascot's cheer, so they don't get a second one.
 
+## The mascot explains
+
+Explanations are told by the mascot with its whole body (92px, 村のなかま style) beside a 2px `--edge` speech bubble (`guide.js`): 追加, 検索, 今日の分, 自由に練習 on a computer, and the 記録 backup. In 今日の分 it is 70px and the title is in the bubble too. With the mascot off, only the bubble shows.
+
 ## One big button
 
-A page has one big button for its main action. A helper button sits next to the fields it fills in (AIで例文・英訳を作成 is on the 例文 line, small, 44px high). Throwing something away is a quiet underlined 14px `ink-muted` link, apart from the main button (下書きを破棄: 16px below 保存 on a phone, at the far right on a computer).
+A page has one big button for its main action. A helper button sits next to the fields it fills in (AIで例文・英訳を作成 is on the 例文 line, small, 44px high). Other choices are quiet too: underlined 14px `ink-muted` links, 44px high (Jishoのみで検索, 手動で入力, 記録を読み込む, 別のデッキへ移動, もう一度 while there are missed words). Throwing something away is a quiet underlined 14px `ink-muted` link, apart from the main button (下書きを破棄: 16px below 保存 on a phone, at the far right on a computer).
 
 ## Motion
 
@@ -46,7 +67,7 @@ Studying goes in one line: **ホーム → どう練習する？ → lesson → 
 
 - **Back:** a chevron-left at the top left, `ink-muted`. With a label on setup (‹ ホーム) and results (‹ どう練習する？); icon only in the lesson.
 - **Home:** the tab bar where it shows; in the lesson (no tab bar) and on the results screen, a 44px home icon button at the top right.
-- **Leaving a lesson early** asks first (it won't count as completed). ‹ goes back to どう練習する？ with the last mode and word count still picked, so changing the mode is one step back.
+- **Leaving a lesson early** asks first (it won't count as completed), in Tango's own dialog, never the browser's box. ‹ goes back to どう練習する？ with the last mode and word count still picked, so changing the mode is one step back.
 - **Results actions:** primary まちがえた単語を復習 (only when there are misses), then outline もう一度（同じ設定）.
 - Every other page (記録, ニュース, 検索, 追加, 設定, deck page) keeps the tab bar, so Home is always one tap away. Sheets and dialogs close back to the screen they opened from.
 
@@ -159,13 +180,13 @@ Opened from a deck's ⋯ menu (単語を見る・編集 / View and edit words, t
 
 ## Dialog
 
-- **Dialog:** centred on `surface` with `radius-lg` and `shadow-float`. Full-width 50px buttons. The final destructive action is the `danger` button (削除する, バックアップして削除).
+- **Dialog:** centred on `surface` with `radius-lg` and `shadow-float`. Full-width 50px buttons. Questions (stop the lesson, discard the draft) have the answer as the main button and キャンセル below it. The final destructive action is the `danger` button (削除する, バックアップして削除).
 
 ## ニュース (NHK headlines)
 
 The tab that replaced 読解 (2026-12-24). The page never scrolls: it shows as many headlines as fit above the tab bar.
 
-- **Top:** ← back link, ニュース in 34px bold M PLUS Rounded 1c, then a 13px `ink-muted` line: NHKニュース · 21:05 更新 · 点線はあなたのデッキの単語 (点線 itself drawn with the dotted underline).
+- **Top:** the bar, then a 13px `ink-muted` line: NHKニュース · 21:05 更新 · 点線はあなたのデッキの単語 (点線 itself drawn with the dotted underline).
 - **Your words:** a 2px dotted `sakura-ink` underline, 4px below the text, wherever a word from your deck (2+ characters) appears in a headline or paragraph.
 - **Categories:** 主要 · 社会 · 科学 · 経済 · 国際 · スポーツ as 13px pills (`surface`, 1.5px `line` border); the chosen one is `sakura-soft` with a `sakura-ink` border and text. They wrap to a second line rather than scroll sideways (a sideways swipe changes tabs). English: Top · Society · Science · Business · World · Sports.
 - **List:** one `surface` card (`radius-lg`, `shadow-card`), a row per headline divided by `line`: the headline in 16px semibold M PLUS Rounded 1c, then a 12px `ink-muted` time and, when it has your words, a `sakura-soft` pill あなたの単語 N in `sakura-ink`. Loading, errors (with もう一度) and "no news" show as one centred `ink-muted` line inside the card.
@@ -175,7 +196,7 @@ The tab that replaced 読解 (2026-12-24). The page never scrolls: it shows as m
 
 ## 設定 (settings)
 
-An account card (your name, email, sync status, ログアウト), then cards of rows with segmented controls. The study settings share one card, one row each with the name on the left and the choices on the right: 1日の目標, 1日の新しい単語 (5/10/20/30), まちがえた単語の表示時間. アカウントを削除 is a `miss-ink` text link that opens a dialog, where you have to type 削除 before it continues. The whole page fits without scrolling. On short phones, card subtitles hide and the delete link moves into the header row.
+An account card (your name, email, sync status, ログアウト), then cards of rows with segmented controls. The study settings share one card, one row each with the name on the left and the choices on the right: 1日の目標, 1日の新しい単語 (5/10/20/30), まちがえた単語の表示時間, 毎日のお知らせ. On a phone 効果音 is one row: name, volume, ▶, switch. アカウントを削除 is a `miss-ink` text link that opens a dialog, where you have to type 削除 before it continues. The whole page fits without scrolling. On short phones, card subtitles hide and the delete link moves into the header row.
 
 - **Name:** the account card's first line is your name in 17px bold M PLUS Rounded 1c with a 15px `ink-muted` pen icon; without one it says ＋ 名前を設定 in `sakura-ink` (15px, no pen). Tapping it opens the same sheet as the name question, titled 名前, with 保存 and no スキップ. Below the name: the email (13px semibold `ink-muted`), then the sync status.
 

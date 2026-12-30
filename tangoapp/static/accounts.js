@@ -303,6 +303,27 @@
         return { element, close };
     }
 
+    // Ask a yes-or-no question in Tango's own pop-up (never the browser's grey box).
+    // Gives back true or false: if (await TangoAccount.ui.ask("…", "やめる")) …
+    function ask(question, yes) {
+        return new Promise(resolve => {
+            let answer = false;
+            const [title, ...rest] = question.split("\n");
+            const element = document.createElement("div");
+            element.className = "tg-dialog";
+            element.setAttribute("aria-label", title);
+            element.innerHTML = `
+                <h2>${escapeHtml(title)}</h2>
+                ${rest.length ? `<p>${escapeHtml(rest.join(" "))}</p>` : ""}
+                <button type="button" class="tg-btn tg-btn-primary" data-yes>${escapeHtml(yes)}</button>
+                <button type="button" class="tg-btn tg-btn-ghost" data-no>${escapeHtml(t("common.cancel"))}</button>`;
+            // However the pop-up closes, the question is answered.
+            const close = overlay(element, { onClose: () => resolve(answer) });
+            element.querySelector("[data-yes]").addEventListener("click", () => { answer = true; close(); });
+            element.querySelector("[data-no]").addEventListener("click", close);
+        });
+    }
+
     // The greeting on the opening screen, by time of day: "こんばんは、ロブさん".
     function greeting(name) {
         const hour = new Date().getHours();
@@ -409,6 +430,6 @@
         cachedMe: readCache,
         changed,
         nameSheet,
-        ui: { sheet, dialog, escapeHtml, download, relativeTime }
+        ui: { sheet, dialog, ask, escapeHtml, download, relativeTime }
     };
 })();

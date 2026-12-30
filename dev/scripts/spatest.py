@@ -61,7 +61,7 @@ with sync_playwright() as p:
 
     # Settings (push) -> mascot (push) -> back link -> edge swipe -> Home
     pg.locator("a.settings-link").tap(); pg.wait_for_timeout(600)
-    check(cur() == "settings" and tab() is None, "gear opens 設定 (no tab lit)")
+    check(cur() == "settings" and not pg.locator(".tg-tab[aria-current=page]").is_visible(), "gear opens 設定 (no tab lit on a phone)")
     frame("settings").locator("a[href='/mascot']").first.tap(); pg.wait_for_timeout(1200)
     check(cur() == "mascot" and pg.url.endswith("/mascot"), "設定 → マスコット")
     frame("mascot").locator(".back-link").first.tap(); pg.wait_for_timeout(700)

@@ -43,7 +43,7 @@
     }
     const PARENT = { settings: "home", deck: "home", mascot: "settings", stats: "home", news: "home", search: "home", add: "home" };
     const DEPTH = { home: 0, stats: 0, news: 0, search: 0, add: 0, settings: 1, deck: 1, mascot: 2 };
-    const TAB = { home: "/", deck: "/", stats: "/stats", news: "/news", search: "/vocabulary-search", add: "/add-vocabulary" };
+    const TAB = { home: "/", deck: "/", stats: "/stats", news: "/news", search: "/vocabulary-search", add: "/add-vocabulary", settings: "/settings", mascot: "/settings" };
     const ROOT = { home: "/", stats: "/stats", news: "/news", search: "/vocabulary-search", add: "/add-vocabulary", settings: "/settings", mascot: "/mascot" };
 
     // Saved data each page shows: when it changes elsewhere, the page is loaded again
@@ -217,7 +217,7 @@
     // Home tells the router what to do when it comes back into view (see index.html).
     let homeHooks = { show() {}, root() {}, back() { return false; }, canGoBack() { return false; }, atRoot() { return true; } };
 
-    // Light up the tab for this page in the tab bar (no tab for 設定 and マスコット).
+    // Light up this page in the main menu (設定 is only in the menu of a laptop or iPad).
     function setTab(slot) {
         const tab = TAB[slot] || null;
         document.querySelectorAll(".tg-tabbar .tg-tab").forEach(link => {

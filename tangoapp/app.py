@@ -38,6 +38,7 @@ from flask import Flask, jsonify, redirect, render_template, request, send_from_
 
 import accounts
 import i18n
+import reminders
 from cloudflare_ai import THINKING_SECONDS, AiProblem, run_ai
 from i18n import current_lang, t
 
@@ -225,6 +226,8 @@ def find_word_in_all_decks(word, main_vocabulary=None):
 
 i18n.init_app(app)
 accounts.init_app(app, legacy_reader=read_vocabulary)
+if accounts.ACCOUNTS_ENABLED:
+    reminders.init_app(app)
 
 
 def signed_in_user():

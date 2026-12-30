@@ -117,6 +117,16 @@
             .volume { margin-top: var(--space-2); }
             .segment { margin-top: var(--space-2); }
         }
+        @media (max-width: 720px) {
+            /* On a phone the sound is one row: name, volume, switch. */
+            .sound-card { display: flex; align-items: center; gap: var(--space-3); }
+            .sound-card .card-row { display: contents; }
+            .sound-card .volume { order: 1; flex: 1; min-width: 0; margin: 0; }
+            .sound-card .volume small { display: none; }
+            .sound-card .switch { order: 2; }
+            .sound-card > .card-sub { display: none; }
+            .setting-row + .card-sub + .setting-row { margin-top: 5px !important; }
+        }
         @media (max-width: 720px) and (max-height: 800px) {
             /* Shorter phones: drop the helper lines so everything still fits on one screen. */
             .card-sub { display: none; }
@@ -127,6 +137,8 @@
             .card-sub { font-size: 12px; line-height: 16px; }
             .mascot-art { width: 60px; height: 60px; }
             .card { padding: 10px var(--space-4); }
+            .has-account .card { margin-top: 6px; padding-top: 7px !important; padding-bottom: 7px !important; }
+            .setting-row .segment button { min-height: 32px; }
         }
     </style>
     <link rel="stylesheet" href="/static/cozy.css">
@@ -145,7 +157,7 @@
         </defs>
     </svg>
 
-    <main class="container">
+    <main class="container settings-page">
         <header class="top-bar">
             <a class="back-link tg-mobile-only top-bar-back" href="/" aria-label="{{ t("nav.home") }}"><svg class="tg-icon tg-mobile-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="tg-desktop-only">← {{ t("nav.home") }}</span></a>
             <h1>{{ t("nav.settings") }}</h1>
@@ -175,7 +187,7 @@
             <span class="mascot-go" aria-hidden="true">{{ t("settings.change") }} ›</span>
         </a>
 
-        <section class="card" aria-labelledby="sound-title">
+        <section class="card sound-card" aria-labelledby="sound-title">
             <div class="card-row">
                 <div><p class="card-title" id="sound-title">{{ t("settings.sound") }}</p><p class="card-sub">{{ t("settings.soundSet") }}</p></div>
                 <label class="switch"><input type="checkbox" id="sound-toggle" role="switch" aria-labelledby="sound-title"><span></span></label>
@@ -190,7 +202,7 @@
         </section>
 
         <!-- Study settings in one card, one row each (name left, choices right), so 設定 fits on a phone. -->
-        <section class="card" aria-labelledby="goal-title">
+        <section class="card study-card" aria-labelledby="goal-title">
             <div class="setting-row">
                 <p class="card-title" id="goal-title">{{ t("settings.goal") }}</p>
                 <div class="segment" role="radiogroup" aria-labelledby="goal-title" id="goal"></div>
@@ -206,9 +218,16 @@
                 <div class="segment" role="radiogroup" aria-labelledby="missed-time-title" id="missed-time"></div>
             </div>
             <p class="card-sub">{{ t("settings.missedTimeSub") }}</p>
+{% if accounts_enabled %}
+            <div class="setting-row">
+                <p class="card-title" id="reminder-title">{{ t("settings.reminder") }}</p>
+                <div class="segment" role="radiogroup" aria-labelledby="reminder-title" id="reminder"></div>
+            </div>
+            <p class="card-sub">{{ t("settings.reminderSub") }}</p>
+{% endif %}
         </section>
 
-        <section class="card card-row" aria-labelledby="season-title">
+        <section class="card card-row season-card" aria-labelledby="season-title">
             <div><p class="card-title" id="season-title">{{ t("settings.seasons") }}</p><p class="card-sub">{{ t("settings.seasonsSub") }}</p></div>
             <label class="switch"><input type="checkbox" id="season-toggle" role="switch" aria-labelledby="season-title"><span></span></label>
         </section>
@@ -217,19 +236,14 @@
 {% endif %}
     </main>
 
-    <nav class="tg-tabbar" aria-label="{{ t("nav.main") }}">
-        <a class="tg-tab" href="/stats"><svg class="tg-icon"><use href="#i-chart"/></svg>{{ t("tab.stats") }}</a>
-        <a class="tg-tab" href="/news"><svg class="tg-icon"><use href="#i-book"/></svg>{{ t("tab.news") }}</a>
-        <a class="tg-tab" href="/"><svg class="tg-icon"><use href="#i-home"/></svg>{{ t("tab.home") }}</a>
-        <a class="tg-tab" href="/vocabulary-search"><svg class="tg-icon"><use href="#i-search"/></svg>{{ t("tab.search") }}</a>
-        <a class="tg-tab" href="/add-vocabulary"><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("tab.add") }}</a>
-    </nav>
+{% set tab = "settings" %}{% include "_tabbar.html" %}
 
     <script src="/static/settings.js"></script>
     <script src="/static/mascot.js"></script>
     <script src="/static/sound.js"></script>
     <script src="/static/accounts.js"></script>
     <script src="/static/cheer.js"></script>
+    <script src="/static/reminder.js"></script>
     <script>
         // ----- Account (only with accounts) -----
         if (document.getElementById("account-email")) {
@@ -388,6 +402,43 @@
             });
         }
         renderMissedTime();
+
+        // 毎日のお知らせ: off, or the hour of the day (only on this device).
+        const reminder = document.getElementById("reminder");
+        // Mark the picked time.
+        function renderReminder() {
+            const current = TangoReminder.time();
+            reminder.querySelectorAll("button").forEach(button => {
+                const value = button.dataset.value === "" ? null : Number(button.dataset.value);
+                button.setAttribute("aria-checked", String(value === current));
+                button.disabled = false;
+            });
+        }
+        // Turn the reminder on at this time, or off (null), and let the mascot say how it went.
+        async function pickReminder(minute, label) {
+            reminder.querySelectorAll("button").forEach(button => { button.disabled = true; });
+            if (minute === null) {
+                await TangoReminder.turnOff();
+            } else {
+                const result = await TangoReminder.turnOn(minute);
+                if (result === "on") TangoCheer.show({ title: t("cheer.reminder"), detail: t("cheer.reminderAt", { time: label }) });
+                else TangoCheer.sorry(t("reminder.notOn"), t("reminder." + result));
+            }
+            renderReminder();
+        }
+        if (reminder) {
+            [null, 8, 12, 20].forEach(hour => {
+                const button = document.createElement("button");
+                const label = hour === null ? t("settings.reminderOff") : t("settings.reminderHour." + hour);
+                button.type = "button";
+                button.setAttribute("role", "radio");
+                button.dataset.value = hour === null ? "" : hour * 60;
+                button.textContent = label;
+                button.addEventListener("click", () => pickReminder(hour === null ? null : hour * 60, label));
+                reminder.appendChild(button);
+            });
+            renderReminder();
+        }
 
         const seasonToggle = document.getElementById("season-toggle");
         seasonToggle.addEventListener("change", () => {

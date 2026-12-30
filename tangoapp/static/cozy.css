@@ -49,17 +49,13 @@ body {
 @media (max-width: 650px) { .quiet-row { width: 100%; } }
 /* The results: while まちがえた単語を復習 is there, もう一度 is the quiet one. */
 #review-button:not(.hidden) + #repeat-level-button { border-color: transparent; background: none; box-shadow: none; color: var(--ink-muted); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-/* Home on a computer: 記録, ニュース and 検索 are plain menu words beside the one button. */
-.header-actions .tg-btn:not(.tg-btn-primary) { border-color: transparent; background: none; box-shadow: none; }
 
 /* ---------- Tab bar ---------- */
 .tg-tabbar { border: 3px solid var(--edge); padding: 6px; box-shadow: var(--puff); }
 
-/* ---------- The bar at the top (phones) ---------- */
-/* Every page has one: Home shows your streak and today's cards, other pages their name.
-   On a computer the pages keep their own large titles, as if the bar weren't there. */
-@media (min-width: 721px) { .top-bar:not(#page-header):not(.stats-header) { display: contents; } }
-@media (max-width: 720px) {
+/* ---------- The bar at the top ---------- */
+/* Every page has one, on every device: Home shows your streak and today's cards, other pages their name. */
+@media all {
     main:has(> .top-bar) { margin-top: 0 !important; padding-top: 0 !important; }
     #page-header.top-bar, .top-bar.stats-header, .top-bar.top-bar {
         position: sticky; top: 0; z-index: 5;
@@ -86,11 +82,83 @@ body {
     .bar-today strong { font-size: 23px; line-height: 28px; font-variant-numeric: tabular-nums; }
 }
 
+/* ---------- Laptop and iPad ---------- */
+/* The phone's bar and menu, placed for a wide screen: the bar across the top, the menu in a column
+   at the left that always stays, and every page in the same place beside it. */
+@media (min-width: 721px) {
+    body:has(> .tg-tabbar) { --side: 96px; box-sizing: border-box; padding-left: var(--side); overflow-x: clip; }
+    /* Each page has the same width and the same left edge. */
+    body:has(> .tg-tabbar) > main { width: min(100% - 48px, 880px); }
+    #page-header.top-bar, .top-bar.stats-header, .top-bar.top-bar {
+        height: calc(60px + var(--sat, env(safe-area-inset-top, 0px)));
+        margin: 0 calc(50% - 50vw + var(--side) / 2) 24px calc(50% - 50vw - var(--side) / 2);
+        padding: var(--sat, env(safe-area-inset-top, 0px)) calc(50vw - 50% - var(--side) / 2) 0 calc(50vw - 50% + var(--side) / 2);
+    }
+    .top-bar .top-bar-back.tg-mobile-only { display: none !important; }
+    .top-bar .top-bar-back .tg-icon { display: block !important; }
+    .top-bar .top-bar-back .tg-desktop-only { display: none !important; }
+
+    .tg-tabbar {
+        display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; box-sizing: border-box;
+        left: 0; top: calc(60px + var(--sat, env(safe-area-inset-top, 0px))); bottom: 0; width: var(--side); transform: none;
+        padding: 18px 10px calc(18px + var(--sab, env(safe-area-inset-bottom, 0px)));
+        border: 0; border-right: 3px solid var(--edge); border-radius: 0; box-shadow: none;
+    }
+    .tg-tab { flex: 0 0 auto; min-height: 60px; border-radius: 22px; transition: background-color .15s ease; }
+    .tg-tab:hover { background: var(--surface-sunken); color: var(--ink); }
+    .tg-tab[aria-current="page"], .tg-tab[aria-current="page"]:hover { background: var(--sakura-soft); }
+    /* ホーム comes first here (on a phone it is in the middle, under the thumb), 設定 sits at the bottom. */
+    .tg-tab[href="/"] { order: -1; }
+    .tg-tab-settings { margin-top: auto; }
+    /* A lesson has the whole screen for itself. */
+    body.in-session { --side: 0px !important; }
+    body.in-session .tg-tabbar { display: none; }
+    body.in-session > main { width: min(100% - 48px, 760px); padding-top: 24px; }
+    /* Pop-ups and the mascot sit in the middle of the page, not of the page and menu together. */
+    .cheer { left: calc(var(--side, 0px) + 14px); }
+
+    /* Home: the decks lie side by side, so they fit without scrolling. */
+    .tg-deck-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .tg-deck-stack > .tg-deck + .tg-deck, .tg-deck-stack > .deck-item + .deck-item { margin-top: 0; }
+    .tg-deck-title { font-size: 24px; line-height: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .deck-new { margin-top: 16px; }
+    /* A lesson's card grows with the screen. */
+    #flashcard { min-height: min(50vh, 520px); }
+    body:has(> .tg-tabbar) > main { padding-bottom: 24px; }
+}
+/* A laptop or an iPad on its side is wide but not high: a little less air. */
+@media (min-width: 721px) and (max-height: 830px) {
+    .tg-deck { padding-top: 14px; padding-bottom: 16px; }
+    .deck-more { top: 14px; }
+    #level-section .tg-btn.back-button { min-height: 32px; }
+    #level-section { padding-top: 10px; padding-bottom: 14px; }
+    #level-section .mode-option { min-height: 50px; padding-top: 6px; padding-bottom: 6px; }
+    #level-section #mode-step { margin-top: 14px; }
+}
+@media (min-width: 1100px) {
+    /* Room for more side by side: three decks, two cards of 記録 and 設定. */
+    .tg-deck-stack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stats-page, .settings-page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .stats-page > *, .settings-page > * { margin-top: 0; min-width: 0; }
+    .stats-page > .top-bar, .stats-page > .streak-banner, .stats-page > .visit-total, .settings-page > .top-bar, .settings-page > .account-delete { grid-column: 1 / -1; }
+    .stats-page > .panel { height: 100%; box-sizing: border-box; }
+    .settings-page > .card { grid-column: 1; }
+    .settings-page > .study-card { grid-column: 2; grid-row: 2 / span 4; }
+    /* Room for the names beside the icons. */
+    body:has(> .tg-tabbar) { --side: 208px; }
+    .tg-tabbar { padding-left: 14px; padding-right: 14px; }
+    .tg-tab { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 16px; font-size: 15px; line-height: 20px; }
+}
+
 /* ---------- Home ---------- */
-/* On a computer: the round letters are wider, so slimmer buttons keep the top row on one line. */
-.header-actions { flex-wrap: nowrap; }
-.header-actions .tg-btn { padding: 0 13px; }
-.brand-icon { border: 3px solid var(--surface); box-shadow: 0 4px 0 var(--edge); }
+/* The one main button: today's cards from every deck. */
+.start-today { display: flex; width: 100%; min-height: 54px; margin: 0 0 var(--space-4); font-size: 17px; }
+@media (max-width: 720px) {
+    .start-today { min-height: 48px; margin-bottom: var(--space-3); font-size: 16px; }
+    .tg-deck-stack.is-tight .tg-deck { padding-top: 6px; }
+    .tg-deck-stack.is-tight .deck-item:not(:last-child) > .tg-deck { padding-bottom: calc(6px + var(--tuck)); }
+    .tg-deck-stack.is-tight .deck-more { top: 3px; }
+}
 .settings-link { background: var(--surface); border-radius: 50%; box-shadow: var(--puff-sm); }
 .goal-ring circle { stroke-width: 8; }
 .goal-ring-track { stroke: var(--sakura-soft); }

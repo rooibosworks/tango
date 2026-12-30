@@ -99,13 +99,7 @@
         <div class="deck-add"><a class="tg-btn tg-btn-primary" id="deck-add" href="/add-vocabulary">＋ {{ t("nav.addWords") }}</a></div>
     </main>
 
-    <nav class="tg-tabbar" aria-label="{{ t("nav.main") }}">
-        <a class="tg-tab" href="/stats"><svg class="tg-icon"><use href="#i-chart"/></svg>{{ t("tab.stats") }}</a>
-        <a class="tg-tab" href="/news"><svg class="tg-icon"><use href="#i-book"/></svg>{{ t("tab.news") }}</a>
-        <a class="tg-tab" href="/"><svg class="tg-icon"><use href="#i-home"/></svg>{{ t("tab.home") }}</a>
-        <a class="tg-tab" href="/vocabulary-search"><svg class="tg-icon"><use href="#i-search"/></svg>{{ t("tab.search") }}</a>
-        <a class="tg-tab" href="/add-vocabulary"><svg class="tg-icon"><use href="#i-plus"/></svg>{{ t("tab.add") }}</a>
-    </nav>
+{% set tab = "home" %}{% include "_tabbar.html" %}
 
     <script src="/static/study-log.js"></script>
     <script src="/static/settings.js"></script>

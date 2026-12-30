@@ -22,7 +22,7 @@ def cheer(pg, label, kind, words="", shot=None, keep=False):
     got = pg.evaluate("""() => { const c = document.querySelector('.cheer'); if (!c) return null; const b = c.querySelector('.cheer-bubble').getBoundingClientRect();
         const bar = document.querySelector('.tg-tabbar').getBoundingClientRect();
         return { cls: c.className, text: c.querySelector('.cheer-bubble').innerText, opacity: getComputedStyle(c.querySelector('.cheer-bubble')).opacity,
-          inside: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= (bar.height ? bar.top : innerHeight), mascot: !!c.querySelector('.cheer-mascot svg') }; }""")
+          inside: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= (bar.height && innerWidth <= 720 ? bar.top : innerHeight), mascot: !!c.querySelector('.cheer-mascot svg') }; }""")
     if shot: pg.screenshot(path=f"{OUT}/{shot}-2.png")
     check(got and early < .2 and got["opacity"] == "1" and kind in got["cls"] and words in got["text"] and got["inside"] and got["mascot"], f"{label}: animation first, then the words", (early, got))
     if not keep: pg.evaluate("TangoCheer.clear()")   # so the next check never looks at this one

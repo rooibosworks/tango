@@ -1067,6 +1067,8 @@ def api_delete_account(user):
         delete_deck(user["id"], deck["id"])
     store().blob_delete(f"users/{user['id']}/progress.json")
     store().delete_many("users", "user", [user["id"]])
+    import reminders   # here, because reminders.py itself needs this file first
+    reminders.forget_user(user["id"])
     return jsonify({"deleted": True, "logout": "/logout"})
 
 

@@ -37,6 +37,9 @@ AI help.
 **Feels like an app**
 - Add it to the Home Screen: tabs switch instantly, swipe between them, works
   offline on decks you've opened, and fits the screen with no scrolling.
+- The same on a Mac or iPad, with a menu at the left that always stays.
+- **今日の◯枚をはじめる:** one tap starts today's cards from every deck.
+- **Daily reminder:** pick a time in 設定. The icon shows how many cards are left.
 - Japanese or English, following the phone's language.
 - When you save, move or delete a word, the card moves and your mascot cheers.
 - Your mascot also explains what each page does.
