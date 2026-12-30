@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recently added words</title>
+<meta name="claude:search" content="Interactive mockup of a sticker book of recently added Japanese words for the Tango vocabulary app, shown in a phone frame. Puffy stickers lie scattered on binder pages; you trade stickers with the mascot by answering what a word means, and peel one off to read it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>/*
+ * Tango design system — shared tokens and components.
+ * Source of truth: the "Tango" design system (tokens.json). Every page links this file
+ * before its own <style>, so pages use var(--token) instead of raw colours.
+ */
+
+/* ---------- Tokens: light (default) ---------- */
+:root {
+    color-scheme: light dark;
+
+    --bg: #FFF5F5;
+    --surface: #FFFFFF;
+    --surface-sunken: #FBECEF;
+    --line: #EBD5D9;
+    --ink: #1F1A1C;
+    --ink-muted: #6B5A5E;
+    --inverse: #1F1A1C;
+    --on-inverse: #FFFFFF;
+    --sakura: #C87985;
+    --sakura-soft: #F2DDE0;
+    --sakura-ink: #A84D5B;
+    --focus-ring: var(--sakura-ink);
+    --error: var(--sakura-ink);
+
+    /* Deck colours: terracotta palette, warm earth tones next to sakura.
+       Text on each meets 4.5:1. Neighbouring decks differ in lightness. */
+    --deck-peach: #EDB298;
+    --deck-sand: #E6D5BC;
+    --deck-cocoa: #6E4B3E;
+    --on-deck: #1F1A1C;
+    --on-deck-cocoa: #FFFFFF;
+
+    /* Answer feedback: correct (sage) and wrong (red-brown) also differ in lightness. */
+    --ok: #B7BD8C;
+    --on-ok: #1F1A1C;
+    --miss: #C0573F;
+    /* Text versions (4.5:1 on bg, surface and the tints below), and a solid fill for the one destructive button. */
+    --ok-ink: #5D6331;
+    --miss-ink: #9E3F2B;
+    --danger: #A3412C;
+    --on-danger: #FFFFFF;
+
+    /* Brand fill: the splash and the "ready to check" button. Same in both themes. */
+    --brand-fill: #A84D5B;
+    --on-brand-fill: #FFFFFF;
+
+    /* Import preview tints (text: ink, or miss-ink on tint-missing). */
+    --tint-changed: #F7E7C9;
+    --tint-added: #E3E8CC;
+    --tint-missing: #F6DED8;
+
+    --shadow-card: 0 14px 40px rgba(61, 52, 39, 0.07);
+    --shadow-float: 0 14px 40px rgba(61, 52, 39, 0.16);
+
+    --font-sans: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
+    --font-jp: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+
+    --radius-sm: 12px;
+    --radius-md: 16px;
+    --radius-lg: 28px;
+    --radius-xl: 36px;
+    --radius-pill: 999px;
+
+    --tabbar-space: 0px;
+}
+
+/* ---------- Tokens: dark (follows the phone / computer setting) ---------- */
+@media not all {
+    :root {
+        --bg: #161214;
+        --surface: #221C1F;
+        --surface-sunken: #2B2326;
+        --line: #3A3034;
+        --ink: #F6EEF0;
+        --ink-muted: #B8A8AC;
+        --inverse: #F6EEF0;
+        --on-inverse: #161214;
+        --sakura-soft: #3E2A30;
+        --sakura-ink: #E8A3AF;
+        --ok-ink: #B7BD8C;
+        --miss-ink: #F0907A;
+        --tint-changed: #3D3320;
+        --tint-added: #2F3324;
+        --tint-missing: #3D2622;
+        --shadow-card: 0 14px 40px rgba(0, 0, 0, 0.35);
+        --shadow-float: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: var(--tabbar-space);
+}
+
+[lang="ja"], .jp { font-family: var(--font-jp); }
+
+a { color: var(--sakura-ink); text-underline-offset: 3px; }
+
+/* App feel (see static/nav.js): no grey tap flash, no double-tap zoom, no stretching past the edge. */
+html { -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
+body { overscroll-behavior: none; overflow-x: clip; }
+button, a, [tabindex] { -webkit-tap-highlight-color: transparent; }
+/* No scroll bars anywhere (記録 and the deck page's word list still scroll by swiping). */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+/* Pressed buttons shrink a little, like iPhone buttons. `scale` adds to any transform already there. */
+:where(button, .tg-btn, .tg-tab, [role="button"]) { transition-property: scale, background-color, opacity, color, border-color; transition-duration: .12s; transition-timing-function: ease; }
+:where(button, .tg-btn, .tg-tab, [role="button"]):active:not(:disabled) { scale: .96; }
+:where(.tg-deck):active { scale: .98; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+.hidden { display: none !important; }
+
+/* ---------- Icons ---------- */
+.tg-icon {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* ---------- Buttons ---------- */
+.tg-btn {
+    font: inherit;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 600;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    touch-action: manipulation;
+    transition: background-color .15s ease, scale .12s ease, opacity .15s ease;
+}
+.tg-btn:disabled { opacity: .4; cursor: not-allowed; }
+.tg-btn-primary { background: var(--inverse); color: var(--on-inverse); }
+.tg-btn-secondary { background: var(--sakura-soft); color: var(--ink); }
+.tg-btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.tg-btn-ghost { background: transparent; color: var(--ink); }
+.tg-btn-ghost:hover, .tg-btn-outline:hover { background: var(--surface-sunken); }
+.tg-btn-primary:hover, .tg-btn-secondary:hover { opacity: .9; }
+.tg-btn-sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
+
+/* ---------- Chips ---------- */
+.tg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.tg-chip-solid { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); font-weight: 600; }
+
+/* ---------- Deck cards (overlapping stack) ---------- */
+.tg-deck-stack { display: flex; flex-direction: column; }
+.tg-deck {
+    position: relative;
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+    padding: var(--space-6) var(--space-6) calc(var(--space-6) + 4px);
+    border-radius: var(--radius-xl);
+    color: var(--on-deck);
+    transition: transform .15s ease;
+}
+.tg-deck-stack > .tg-deck + .tg-deck { margin-top: calc(-1 * var(--space-6)); }
+.tg-deck:active { transform: scale(.99); }
+.tg-deck:focus-visible { z-index: 10; }
+.tg-deck-sakura { background: var(--sakura); }
+.tg-deck-peach { background: var(--deck-peach); }
+.tg-deck-sand { background: var(--deck-sand); }
+.tg-deck-cocoa { background: var(--deck-cocoa); color: var(--on-deck-cocoa); }
+.tg-deck-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
+.tg-deck-title { margin: 0; font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -.02em; }
+.tg-deck-pct { font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; padding-top: 4px; white-space: nowrap; }
+.tg-deck-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.tg-deck-arrow {
+    margin-left: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    background: var(--inverse);
+    color: var(--on-inverse);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.tg-deck-arrow .tg-icon { width: 18px; height: 18px; }
+/* Deck colours stay the same in dark mode, so the arrow disc stays dark too. */
+@media not all {
+    .tg-deck-arrow { background: #1F1A1C; color: #FFFFFF; }
+}
+@media (max-width: 480px) {
+    .tg-deck { padding: var(--space-5) var(--space-5) calc(var(--space-5) + 4px); }
+    .tg-deck-title { font-size: 26px; line-height: 30px; }
+}
+
+/* ---------- Bottom tab bar (phones) ---------- */
+.tg-mobile-only { display: none !important; }
+
+.tg-tabbar {
+    position: fixed;
+    z-index: 40;
+    left: 50%;
+    bottom: calc(var(--space-4) + var(--sab, env(safe-area-inset-bottom, 0px)));
+    transform: translateX(-50%);
+    width: min(100% - 2 * var(--space-4), 420px);
+    display: none;
+    justify-content: space-around;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+}
+.tg-tab {
+    flex: 1;
+    min-height: 52px;
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: var(--radius-pill);
+}
+.tg-tab[aria-current="page"] { color: var(--ink); background: var(--sakura-soft); }
+.tg-tab:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+
+@media (max-width: 720px) {
+    :root { --tabbar-space: calc(104px + var(--sab, env(safe-area-inset-bottom, 0px))); }
+    .tg-tabbar { display: flex; }
+    .tg-desktop-only { display: none !important; }
+    .tg-mobile-only { display: inline-flex !important; }
+    /* The tab bar steps aside during a study session so nothing covers the answer buttons. */
+    body.in-session { --tabbar-space: 0px; }
+    body.in-session .tg-tabbar { display: none; }
+}
+
+/* ---------- Waiting dots (deck colours) ----------
+   Shown while the AI works. Decorative: the text status next to it is what
+   screen readers announce. With reduced motion the dots simply stay still. */
+.tg-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: var(--space-4) 0 var(--space-2);
+}
+.tg-dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    /* Hairline ring so lime and lilac stay visible on the pale backgrounds. */
+    box-shadow: 0 0 0 1px rgba(31, 26, 28, .18);
+    animation: tg-dots-bob 1.2s ease-in-out infinite;
+}
+.tg-dots span:nth-child(1) { background: var(--sakura); }
+.tg-dots span:nth-child(2) { background: var(--deck-peach); animation-delay: .15s; }
+.tg-dots span:nth-child(3) { background: var(--deck-sand); animation-delay: .3s; }
+.tg-dots span:nth-child(4) { background: var(--deck-cocoa); animation-delay: .45s; }
+@keyframes tg-dots-bob {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-10px); }
+}
+
+/* "Reduce Motion" (iPhone: Settings › Accessibility › Motion): nothing slides, spins or
+   bounces, but Tango must not look frozen either. Everything still fades, at the same pace.
+   The calm version of each movement is at the end of cozy.css. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-property: opacity, visibility, color, background-color, border-color, box-shadow, fill, stroke, stroke-dashoffset !important; }
+}
+
+/* ===== Accounts: sheets, dialogs, deck menu, import preview (static/accounts.js, decks-ui.js) ===== */
+.tg-backdrop { position: fixed; inset: 0; z-index: 900; background: rgba(31, 26, 28, .34); opacity: 0; transition: opacity .2s ease; }
+.tg-backdrop.is-open { opacity: 1; }
+.tg-sheet { position: fixed; left: 8px; right: 8px; bottom: calc(8px + var(--sab, env(safe-area-inset-bottom, 0px))); z-index: 901; max-height: calc(100dvh - 60px); overflow-y: auto; overscroll-behavior: contain;
+    margin: 0 auto; max-width: 560px; padding: 10px 20px 20px; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float);
+    transform: translateY(24px); opacity: 0; transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s ease; font-family: var(--font-sans); }
+.tg-sheet.is-open { transform: none; opacity: 1; }
+.tg-sheet.is-tall { top: 52px; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+/* A short sheet on a page with the tab bar (ニュース, 設定) sits above the tab bar, so its buttons can be tapped. */
+.tg-sheet.above-tabbar { bottom: calc(var(--tabbar-space) + 4px); max-height: calc(100dvh - var(--tabbar-space) - 40px); }
+.tg-sheet-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; flex: none; }
+.tg-sheet h2 { margin: 2px 0 4px; font-size: 19px; line-height: 26px; font-weight: 700; }
+.tg-sheet-sub { margin: 0 0 14px; color: var(--ink-muted); font-size: 13px; line-height: 19px; }
+.tg-dialog { position: fixed; left: 20px; right: 20px; top: 50%; z-index: 901; max-width: 420px; margin: 0 auto; transform: translateY(-50%); padding: 24px 22px 20px;
+    border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); text-align: center; font-family: var(--font-sans); }
+.tg-dialog h2 { margin: 0 0 6px; font-size: 19px; line-height: 26px; }
+.tg-dialog p { margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 21px; }
+.tg-dialog .tg-btn, .tg-sheet .tg-btn-block { width: 100%; min-height: 50px; margin-top: 12px; }
+.tg-dialog-icon { font-size: 34px; line-height: 40px; }
+.tg-btn-danger { background: var(--danger); color: var(--on-danger); border-color: transparent; }
+.tg-menu-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 2px; border: 0; border-top: 1px solid var(--line); background: none;
+    color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; min-height: 56px; }
+.tg-menu-row small { display: block; color: var(--ink-muted); font-size: 12px; line-height: 16px; font-weight: 400; }
+.tg-menu-row:disabled { opacity: .45; cursor: default; }
+.tg-menu-icon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--sakura-soft); color: var(--sakura-ink); font-size: 15px; font-weight: 700; }
+.tg-menu-row.is-danger { color: var(--miss-ink); }
+.tg-menu-row.is-danger .tg-menu-icon { background: var(--tint-missing); color: var(--miss-ink); }
+.tg-switch { margin-left: auto; flex: none; position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--line); transition: background .2s ease; }
+.tg-switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s ease; }
+.tg-switch.is-on { background: var(--ok); }
+.tg-switch.is-on::after { transform: translateX(20px); }
+.tg-field-label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 700; }
+.tg-input { display: block; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.tg-input:focus { outline: 3px solid var(--focus-ring); outline-offset: 1px; }
+.tg-colors { display: flex; gap: 12px; }
+.tg-color { width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer; }
+.tg-color[aria-checked="true"] { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
+.tg-link-btn { display: block; width: 100%; margin-top: 10px; padding: 8px; border: 0; background: none; color: var(--sakura-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.tg-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.tg-pill { padding: 4px 10px; border-radius: 999px; background: var(--surface-sunken); font-size: 12px; font-weight: 700; }
+.tg-pill.is-changed { background: var(--tint-changed); color: var(--ink); }
+.tg-pill.is-added { background: var(--tint-added); color: var(--ink); }
+.tg-pill.is-missing { background: var(--tint-missing); color: var(--miss-ink); }
+.tg-import-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
+.tg-import-sec { margin: 12px 0 4px; color: var(--ink-muted); font-size: 12px; font-weight: 700; }
+.tg-import-item { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 20px; }
+.tg-import-item > b { flex: none; min-width: 64px; font-family: var(--font-jp); font-size: 16px; }
+.tg-import-item s { color: var(--ink-muted); }
+.tg-import-item em { font-style: normal; color: var(--ok-ink); font-weight: 600; }
+.tg-import-item input { flex: none; width: 20px; height: 20px; align-self: center; accent-color: var(--miss); }
+.tg-import-foot { flex: none; margin: 0 -20px; padding: 12px 20px calc(16px + var(--sab, env(safe-area-inset-bottom, 0px))); border-top: 1px solid var(--line); background: var(--surface); }
+.tg-import-foot p { margin: 0 0 8px; text-align: center; color: var(--ink-muted); font-size: 12px; }
+.tg-problems { margin: 8px 0 0; padding-left: 18px; color: var(--miss-ink); font-size: 13px; line-height: 19px; text-align: left; }
+
+/* Home deck cards with a ⋯ button (accounts) */
+.deck-item { position: relative; display: flex; flex-direction: column; }
+.deck-item > .tg-deck { width: 100%; }
+.tg-deck-stack > .deck-item + .deck-item { margin-top: calc(-1 * var(--space-6)); }
+.deck-item .tg-deck-head { padding-right: 44px; }
+.deck-more { position: absolute; z-index: 2; top: var(--space-5); right: var(--space-5); width: 36px; height: 36px; border: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.38); color: inherit; font-size: 16px; font-weight: 800; letter-spacing: 1px; cursor: pointer; }
+.deck-item .tg-deck-cocoa + .deck-more, .deck-more.on-dark { color: #FFFFFF; background: rgba(255,255,255,.22); }
+.deck-more:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.deck-new { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: var(--space-3); border: 1.5px dashed var(--sakura);
+    border-radius: 20px; background: transparent; color: var(--sakura-ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.deck-empty-hint { margin: var(--space-3) 0 0; text-align: center; color: var(--ink-muted); font-size: 13px; line-height: 19px; }
+
+/* Account card (設定) and deck picker (追加) */
+.account-row { display: flex; align-items: center; gap: 12px; }
+.account-avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--sakura-soft); color: var(--sakura-ink); font-weight: 800; font-size: 18px; }
+.account-email { margin: 0; font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-name + .account-email { font-weight: 600; font-size: 13px; color: var(--ink-muted); }
+.account-name { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 0; padding: 2px 0; border: 0; background: none; font: inherit; font-family: var(--font-jp); font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--ink); cursor: pointer; }
+.account-name .tg-icon { width: 15px; height: 15px; color: var(--ink-muted); flex: none; }
+.account-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-name.is-empty { color: var(--sakura-ink); font-size: 15px; }
+.tg-name-input { margin: 4px 0 0; font-family: var(--font-jp); font-size: 17px; }
+.tg-name-preview { margin: 10px 0 0; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface-sunken); font-family: var(--font-jp); font-size: 15px; color: var(--ink); text-align: center; }
+.tg-name-preview small { display: block; margin-bottom: 2px; font-family: var(--font-sans); font-size: 12px; color: var(--ink-muted); }
+.tg-name-error { margin: 8px 0 0; color: var(--miss-ink); }
+.account-sync { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); font-weight: 600; }
+.account-sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.account-sync.is-ok::before { background: var(--ok); }
+.deck-picker { display: flex; gap: 8px; overflow-x: auto; margin: 4px 0 14px; padding-bottom: 2px; scrollbar-width: none; }
+.deck-picker button { flex: none; display: inline-flex; gap: 6px; align-items: center; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.deck-picker button i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.deck-picker button[aria-checked="true"] { border-color: var(--ink); background: var(--surface); }
+
+/* ---------- One-page app (static/nav.js) ----------
+   Home stays loaded; other pages open in frames on top of it. The tab bar is Home's
+   and stays put, so a page inside a frame hides its own copy (keeping its space). */
+html.nav-mode-frame .tg-tabbar { visibility: hidden; }
+.nav-stack { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.nav-stack.is-open, .nav-stack.is-leaving { pointer-events: auto; }
+.nav-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg); visibility: hidden; }
+.nav-frame.is-shown { visibility: visible; }
+/* The ‹ bubble that follows the finger when swiping back from the left edge. */
+.nav-edge {
+    position: fixed; left: 0; top: 0; z-index: 1000;
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float);
+    opacity: 0; pointer-events: none; transition: opacity .15s ease, background-color .12s ease;
+}
+.nav-edge svg { width: 24px; height: 24px; }
+.nav-edge.is-ready { background: var(--inverse); color: var(--on-inverse); }
+/* Home's own screens slide like pages too. */
+@keyframes nav-push-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes nav-back-in { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.nav-push-in { animation: nav-push-in .24s cubic-bezier(.2,.8,.2,1); }
+.nav-back-in { animation: nav-back-in .24s cubic-bezier(.2,.8,.2,1); }
+</style>
+<style>/* The cozy look (2026-12-27): puffy buttons and cards, round lettering, dots and stitches.
+   Loaded after each page's own styles. Colours are Tango's own names from tango.css; take this
+   file (and its <link> lines) away and Tango looks as it did before. */
+
+:root {
+    /* The soft edge around cards, and the darker one under them that makes them look puffy. */
+    --edge: color-mix(in srgb, var(--sakura) 32%, var(--line));
+    --puff: 0 5px 0 var(--edge);
+    --puff-sm: 0 3px 0 var(--edge);
+    --stitch: color-mix(in srgb, var(--on-brand-fill) 55%, transparent);
+    --dot: color-mix(in srgb, var(--sakura-soft) 60%, var(--bg));
+}
+
+/* Buttons use the round lettering too (browsers give them their own font otherwise). */
+button, input, select, textarea { font-family: inherit; }
+
+/* ---------- Background: dots ---------- */
+body {
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 4px, transparent 4.5px), radial-gradient(var(--dot) 4px, transparent 4.5px);
+    background-size: 52px 52px;
+    background-position: 0 0, 26px 26px;
+}
+
+/* ---------- Cards and panels ---------- */
+.card:not(#flashcard), .panel, .news-list, .preview, .level-picker, .tg-sheet, .tg-dialog, .choice {
+    border: 3px solid var(--edge);
+    box-shadow: var(--puff);
+}
+.panel, .news-list, .level-picker, .card { border-radius: 32px; }
+.tg-sheet, .tg-dialog { border-radius: 36px; }
+
+/* ---------- Buttons ---------- */
+.tg-btn { font-weight: 700; }
+.tg-btn-primary, button.primary, button.primary:hover:not(:disabled) { background: var(--brand-fill); border-color: transparent; color: var(--on-brand-fill); box-shadow: 0 4px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); }
+.tg-btn-secondary, .tg-btn-outline { box-shadow: var(--puff-sm); }
+.tg-btn-outline { border-color: var(--edge); }
+/* A pressed button sinks into its own edge. */
+.tg-btn:active:not(:disabled):not(.tg-btn-ghost), .action-button:active, .choice-button:active, .mode-option:active, .bubble-choice:active { translate: 0 2px; }
+.segment button[aria-checked="true"], .setup-tabs button[aria-selected="true"] { box-shadow: 0 2px 0 var(--edge); }
+
+/* 検索 and 追加 have their own plain buttons. */
+.panel button:not(.primary):not(.icon-button):not(.quiet-button), .panel a.button { border-color: var(--edge); box-shadow: var(--puff-sm); }
+
+/* A page has one main button. Other choices are quiet, underlined links that are still easy to tap. */
+.quiet-button.quiet-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: auto; min-width: 0; min-height: 44px; padding: 8px 12px; border-color: transparent; background: none; box-shadow: none; color: var(--ink-muted); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.quiet-button:not(a, label) { border-width: 0; }
+.quiet-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; }
+@media (max-width: 650px) { .quiet-row { width: 100%; } }
+/* The results: while まちがえた単語を復習 is there, もう一度 is the quiet one. */
+#review-button:not(.hidden) + #repeat-level-button { border-color: transparent; background: none; box-shadow: none; color: var(--ink-muted); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Tab bar ---------- */
+.tg-tabbar { border: 3px solid var(--edge); padding: 6px; box-shadow: var(--puff); }
+
+/* ---------- The bar at the top ---------- */
+/* Every page has one, on every device: Home shows your streak and today's cards, other pages their name. */
+@media all {
+    main:has(> .top-bar) { margin-top: 0 !important; padding-top: 0 !important; }
+    #page-header.top-bar, .top-bar.stats-header, .top-bar.top-bar {
+        position: sticky; top: 0; z-index: 5;
+        display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+        box-sizing: border-box; flex: none; height: calc(56px + var(--sat, env(safe-area-inset-top, 0px)));
+        margin: 0 calc(50% - 50vw) 10px; padding: var(--sat, env(safe-area-inset-top, 0px)) var(--space-4) 0;
+        background: var(--brand-fill); color: var(--on-brand-fill);
+    }
+    /* The stitches along the lower edge. */
+    .top-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; border-bottom: 2px dashed var(--stitch); pointer-events: none; }
+    .top-bar h1 { flex: 1; min-width: 0; margin: 0; overflow: hidden; color: inherit; font-size: 21px; line-height: 28px; font-weight: 700; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
+    .top-bar .top-bar-back { display: grid !important; place-items: center; flex: none; align-self: center; width: 44px; height: 44px; margin: 0 -6px 0 -12px; padding: 0; color: inherit; }
+    .top-bar .top-bar-back .tg-icon { width: 24px; height: 24px; }
+    .top-bar .deck-title { flex: 1; min-width: 0; margin: 0; }
+    .top-bar .deck-total { color: inherit; }
+    .top-bar .deck-dot { box-shadow: 0 0 0 2px var(--on-brand-fill); }
+    /* Home: the count stays in the middle, whatever is beside it. */
+    #page-header.top-bar { display: grid; grid-template-columns: 1fr auto 1fr; }
+    #page-header.top-bar .settings-link { grid-column: 3; justify-self: end; width: 40px; height: 40px; margin: 0; box-shadow: none; color: var(--ink); }
+    .bar-streak { display: inline-flex; justify-self: start; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--on-brand-fill) 18%, transparent); font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .bar-streak .tg-icon { width: 16px; height: 16px; }
+    .bar-streak.is-empty { visibility: hidden; }
+    .bar-today { display: inline-flex; align-items: baseline; gap: 4px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .bar-today strong { font-size: 23px; line-height: 28px; font-variant-numeric: tabular-nums; }
+}
+
+/* ---------- Laptop and iPad ---------- */
+/* The phone's bar and menu, placed for a wide screen: the bar across the top, the menu in a column
+   at the left that always stays, and every page in the same place beside it. */
+@media (min-width: 721px) {
+    body:has(> .tg-tabbar) { --side: 96px; box-sizing: border-box; padding-left: var(--side); overflow-x: clip; }
+    /* Each page has the same width and the same left edge. */
+    body:has(> .tg-tabbar) > main { width: min(100% - 48px, 880px); }
+    #page-header.top-bar, .top-bar.stats-header, .top-bar.top-bar {
+        height: calc(60px + var(--sat, env(safe-area-inset-top, 0px)));
+        margin: 0 calc(50% - 50vw + var(--side) / 2) 24px calc(50% - 50vw - var(--side) / 2);
+        padding: var(--sat, env(safe-area-inset-top, 0px)) calc(50vw - 50% - var(--side) / 2) 0 calc(50vw - 50% + var(--side) / 2);
+    }
+    .top-bar .top-bar-back.tg-mobile-only { display: none !important; }
+    .top-bar .top-bar-back .tg-icon { display: block !important; }
+    .top-bar .top-bar-back .tg-desktop-only { display: none !important; }
+
+    .tg-tabbar {
+        display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; box-sizing: border-box;
+        left: 0; top: calc(60px + var(--sat, env(safe-area-inset-top, 0px))); bottom: 0; width: var(--side); transform: none;
+        padding: 18px 10px calc(18px + var(--sab, env(safe-area-inset-bottom, 0px)));
+        border: 0; border-right: 3px solid var(--edge); border-radius: 0; box-shadow: none;
+    }
+    .tg-tab { flex: 0 0 auto; min-height: 60px; border-radius: 22px; transition: background-color .15s ease; }
+    .tg-tab:hover { background: var(--surface-sunken); color: var(--ink); }
+    .tg-tab[aria-current="page"], .tg-tab[aria-current="page"]:hover { background: var(--sakura-soft); }
+    /* ホーム comes first here (on a phone it is in the middle, under the thumb), 設定 sits at the bottom. */
+    .tg-tab[href="/"] { order: -1; }
+    .tg-tab-settings { margin-top: auto; }
+    /* A lesson has the whole screen for itself. */
+    body.in-session { --side: 0px !important; }
+    body.in-session .tg-tabbar { display: none; }
+    body.in-session > main { width: min(100% - 48px, 760px); padding-top: 24px; }
+    /* Pop-ups and the mascot sit in the middle of the page, not of the page and menu together. */
+    .cheer { left: calc(var(--side, 0px) + 14px); }
+
+    /* Home: the decks lie side by side, so they fit without scrolling. */
+    .tg-deck-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .tg-deck-stack > .tg-deck + .tg-deck, .tg-deck-stack > .deck-item + .deck-item { margin-top: 0; }
+    .tg-deck-title { font-size: 24px; line-height: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .deck-new { margin-top: 16px; }
+    /* A lesson's card grows with the screen. */
+    #flashcard { min-height: min(50vh, 520px); }
+    body:has(> .tg-tabbar) > main { padding-bottom: 24px; }
+}
+/* A laptop or an iPad on its side is wide but not high: a little less air. */
+@media (min-width: 721px) and (max-height: 830px) {
+    .tg-deck { padding-top: 14px; padding-bottom: 16px; }
+    .deck-more { top: 14px; }
+    #level-section .tg-btn.back-button { min-height: 32px; }
+    #level-section { padding-top: 10px; padding-bottom: 14px; }
+    #level-section .mode-option { min-height: 50px; padding-top: 6px; padding-bottom: 6px; }
+    #level-section #mode-step { margin-top: 14px; }
+}
+@media (min-width: 1100px) {
+    /* Room for more side by side: three decks, two cards of 記録 and 設定. */
+    .tg-deck-stack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stats-page, .settings-page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .stats-page > *, .settings-page > * { margin-top: 0; min-width: 0; }
+    .stats-page > .top-bar, .stats-page > .streak-banner, .stats-page > .visit-total, .settings-page > .top-bar, .settings-page > .account-delete { grid-column: 1 / -1; }
+    .stats-page > .panel { height: 100%; box-sizing: border-box; }
+    .settings-page > .card { grid-column: 1; }
+    .settings-page > .study-card { grid-column: 2; grid-row: 2 / span 4; }
+    /* Room for the names beside the icons. */
+    body:has(> .tg-tabbar) { --side: 208px; }
+    .tg-tabbar { padding-left: 14px; padding-right: 14px; }
+    .tg-tab { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 16px; font-size: 15px; line-height: 20px; }
+}
+
+/* ---------- Home ---------- */
+/* The one main button: today's cards from every deck. */
+.start-today { display: flex; width: 100%; min-height: 54px; margin: 0 0 var(--space-4); font-size: 17px; }
+@media (max-width: 720px) {
+    .start-today { min-height: 48px; margin-bottom: var(--space-3); font-size: 16px; }
+    .tg-deck-stack.is-tight .tg-deck { padding-top: 6px; }
+    .tg-deck-stack.is-tight .deck-item:not(:last-child) > .tg-deck { padding-bottom: calc(6px + var(--tuck)); }
+    .tg-deck-stack.is-tight .deck-more { top: 3px; }
+}
+.settings-link { background: var(--surface); border-radius: 50%; box-shadow: var(--puff-sm); }
+.goal-ring circle { stroke-width: 8; }
+.goal-ring-track { stroke: var(--sakura-soft); }
+.word-bubble { border: 3px solid var(--edge); border-radius: 32px 32px 32px 14px; box-shadow: var(--puff); overflow: visible; }
+/* この単語、覚えてる？ is a little name tag stuck on the bubble. */
+.word-bubble-label { flex: none; margin: -18px 0 0 -10px; padding: 4px 11px; border-radius: var(--radius-pill); background: var(--brand-fill); color: var(--on-brand-fill); rotate: -3deg; }
+.word-bubble-actions { margin-left: auto; }
+@media (max-width: 380px) {
+    .word-bubble-label { margin-left: -18px; padding: 4px 8px; }
+    .word-bubble-actions .icon-button { width: 32px; }
+}
+.bubble-choice { border-color: transparent; background: var(--sakura-soft); box-shadow: 0 2px 0 var(--edge); font-weight: 700; }
+.tg-deck { border: 3px solid var(--stitch); box-shadow: 0 4px 0 color-mix(in srgb, var(--deck-cocoa) 28%, transparent); }
+.tg-deck-title { font-weight: 700; }
+/* The stitches along the inside of a deck. */
+.tg-deck::after { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--stitch); border-radius: calc(var(--radius-xl) - 9px); pointer-events: none; }
+.deck-new { border: 3px dashed var(--edge); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+
+/* ---------- どう練習する？ ---------- */
+.today-box { border: 0; border-radius: 26px; background: var(--tint-changed); }
+.today-num { border: 0; border-radius: 20px; box-shadow: 0 3px 0 color-mix(in srgb, var(--deck-peach) 55%, transparent); }
+.mode-option { border-color: transparent; border-radius: 18px; background: var(--surface-sunken); box-shadow: var(--puff-sm); }
+.mode-option[aria-checked="true"] { border-color: var(--sakura-ink); background: var(--sakura-soft); }
+
+/* ---------- Lesson ---------- */
+.progress-track { height: 12px; border-radius: var(--radius-pill); background: var(--surface); box-shadow: 0 0 0 2px var(--edge); overflow: hidden; }
+.progress-bar { border-radius: var(--radius-pill); }
+#flashcard { border: 3px solid var(--edge); border-radius: 38px; box-shadow: 0 6px 0 var(--edge); }
+#flashcard::before { content: ""; position: absolute; inset: 7px; border: 2px dashed var(--sakura-soft); border-radius: 28px; pointer-events: none; }
+.action-button { font-weight: 700; box-shadow: 0 4px 0 var(--edge); }
+.remembered-button { box-shadow: 0 4px 0 color-mix(in srgb, var(--ok) 70%, var(--ok-ink)); }
+.choice-button { border: 3px solid var(--edge); border-radius: 24px; box-shadow: var(--puff-sm); }
+.tip-button { box-shadow: 0 3px 0 var(--edge); }
+.missed-dialog { border: 3px solid var(--edge); border-radius: 38px; box-shadow: 0 6px 0 var(--edge); }
+
+/* ---------- Keeping each phone screen on one screen ---------- */
+/* A page's top margin stays inside the page, instead of pushing it past the screen. */
+body { display: flow-root; }
+.choice { border-width: 2px; min-height: 88px; }
+.choice[aria-checked="true"] { padding: var(--space-2) var(--space-1); }
+.preview { min-height: 0; padding: 4px var(--space-4) 8px; }
+.note { line-height: 16px; margin-top: var(--space-2); }
+@media (max-width: 720px) {
+    /* 検索 and 追加: the tab bar's own space is enough below the page. */
+    body > main.tab-page { margin-bottom: 20px; }
+}
+@media (max-height: 700px) {
+    /* Small iPhones: thinner edges, so 設定 still fits. */
+    .card:not(#flashcard) { border-width: 1px; box-shadow: var(--puff-sm); }
+    h1 { line-height: 1.1; }
+    :root { --tabbar-space: calc(98px + var(--sab, env(safe-area-inset-bottom, 0px))); }
+}
+@media (max-width: 380px) {
+    /* "10 words 20 words 40 words" side by side in English. */
+    .level-options { gap: 2px !important; padding: 3px; }
+    .level-button strong { letter-spacing: -.07em; }
+}
+
+/* ---------- Waiting for the AI (ai-wait.js) ---------- */
+.ai-wait { display: flex; align-items: center; gap: var(--space-3); text-align: left; animation: bubble-pop .3s ease both; }
+.ai-wait-side { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100px; }
+.ai-wait-bubble { padding: 4px 10px; border-radius: 14px 14px 14px 4px; background: var(--sakura-soft); color: var(--ink); font-size: 13px; line-height: 18px; font-weight: 700; white-space: nowrap; }
+.ai-wait-bubble.is-new { animation: ai-wait-word .4s ease both; }
+.ai-wait-mascot { display: grid; place-items: center; width: 92px; height: 92px; transform-origin: 50% 100%; animation: ai-wait-tilt 1.6s ease-in-out infinite alternate; }
+.ai-wait-mascot svg { display: block; width: 92px; height: 92px; }
+.ai-wait[data-state="done"] .ai-wait-mascot { animation: mascot-hop .6s cubic-bezier(.3,.7,.4,1) 2; }
+.ai-wait[data-state="failed"] .ai-wait-mascot { animation: none; }
+.ai-wait-text { flex: 1; min-width: 0; }
+.ai-wait-title { display: block; font-size: 17px; line-height: 24px; font-weight: 700; }
+.ai-wait-time { display: block; color: var(--ink-muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+/* The newest thoughts: two lines, the last ones at the bottom. */
+.ai-wait-thought { display: flex; align-items: flex-end; height: 50px; margin: var(--space-2) 0 0; padding: 7px 10px; overflow: hidden; border-radius: 12px; background: var(--bg); color: var(--ink-muted); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.ai-wait-thought.hidden { display: none; }
+.ai-wait[data-state="failed"] .ai-wait-thought { height: auto; background: var(--sakura-soft); color: var(--ink); font-size: 14px; line-height: 20px; }
+.ai-wait.is-small .ai-wait-side { width: 76px; gap: 2px; }
+.ai-wait.is-small .ai-wait-mascot, .ai-wait.is-small .ai-wait-mascot svg { width: 60px; height: 60px; }
+/* 追加 on a phone: when the AI was stopped, the reason, the tip and the buttons fit on one screen. */
+@media (max-width: 720px) {
+    .panel:has(#generate-form .ai-wait[data-state="failed"]) > :is(.section-kicker, h2) { display: none; }
+    #generate-form .ai-progress { margin-bottom: 6px; padding: 8px 12px; }
+    .panel:has(#generate-form .ai-wait[data-state="failed"]) { padding-top: 10px; padding-bottom: 10px; }
+}
+@keyframes ai-wait-tilt { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes ai-wait-word { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes bubble-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+/* ---------- The mascot confirms (cheer.js) ---------- */
+/* At the bottom, just above the tab bar. Everything rises from behind that line (clip-path). */
+.cheer { position: fixed; left: 14px; right: 14px; bottom: max(0px, calc(var(--tabbar-space) - 14px)); z-index: 950; display: flex; align-items: flex-end; gap: 10px; max-width: 420px; margin: 0 auto; pointer-events: none; clip-path: inset(-100vh -100vw 0); font-family: var(--font-sans); transition: opacity .3s ease; }
+.cheer.is-leaving { opacity: 0; }
+.cheer-scene { position: relative; flex: none; width: 134px; height: 158px; }
+.cheer-peek { position: absolute; left: 13px; top: 0; animation: cheer-peek .45s cubic-bezier(.3,1.5,.5,1) .12s both; }
+.cheer.no-deck .cheer-scene { width: 122px; height: 122px; }
+.cheer.no-deck .cheer-peek { left: 0; }
+.cheer-mascot { transform-origin: 50% 100%; }
+.cheer-mascot svg { display: block; }
+.cheer.is-cheer .cheer-mascot { animation: cheer-hop .55s ease-in-out var(--landing) 2; }
+.cheer.is-sorry .cheer-mascot { animation: cheer-shake .7s ease var(--landing); }
+/* The deck */
+.cheer-deck { position: absolute; left: 0; right: 0; bottom: 5px; height: 61px; animation: cheer-rise .35s cubic-bezier(.2,.8,.2,1) both; }
+.cheer-deck-front { height: 100%; box-sizing: border-box; padding: 16px 13px 0; overflow: hidden; border: 3px solid var(--stitch); border-radius: 20px; box-shadow: 0 4px 0 color-mix(in srgb, var(--deck-cocoa) 28%, transparent); color: var(--on-deck); font-size: 14px; line-height: 24px; font-weight: 700; text-align: center; text-overflow: ellipsis; white-space: nowrap; transform-origin: 50% 100%; animation: cheer-gulp .4s ease var(--landing); }
+.cheer-deck-front::after { content: ""; position: absolute; inset: 7px; border: 2px dashed var(--stitch); border-radius: 13px; }
+.cheer-from { position: absolute; left: 160px; bottom: 5px; width: 96px; height: 50px; border: 3px solid var(--stitch); border-radius: 18px; box-shadow: 0 4px 0 color-mix(in srgb, var(--deck-cocoa) 28%, transparent); animation: cheer-visit 1.4s ease both; }
+/* The cards */
+.cheer-card { position: absolute; left: 37px; bottom: 40px; display: grid; place-items: center; box-sizing: border-box; width: 60px; height: 72px; padding: 4px; overflow: hidden; border: 3px solid var(--edge); border-radius: 14px; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); font-size: 19px; line-height: 1.2; font-weight: 700; text-align: center; overflow-wrap: anywhere; opacity: 0; transform: translateY(-120px); }
+.move-in .cheer-card { animation: cheer-card-in .62s cubic-bezier(.45,.05,.75,.6) var(--start) both; }
+.move-over .cheer-card { animation: cheer-card-over .75s ease-in-out .42s both; }
+.move-out .cheer-card { animation: cheer-card-out .95s ease .55s both; }
+.move-back .cheer-card { animation: cheer-card-back .8s ease .45s both; }
+/* Stars and hearts */
+.cheer-spark { position: absolute; left: 50%; top: 55%; width: 14px; height: 14px; margin: -7px; opacity: 0; transform: translate(var(--x), var(--y)); animation: cheer-spark .75s cubic-bezier(.2,.7,.3,1) var(--landing) both; }
+.cheer-spark svg { display: block; }
+/* The words, after the animation */
+.cheer-bubble { flex: 0 1 auto; min-width: 0; margin-bottom: 26px; padding: 10px 16px 11px; border: 3px solid var(--edge); border-radius: 24px 24px 24px 8px; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); transform-origin: 0 100%; animation: cheer-words .32s ease calc(var(--landing) + .25s) both; }
+.cheer-bubble strong { display: block; font-size: 17px; line-height: 24px; font-weight: 800; }
+.cheer-bubble span { display: block; color: var(--ink-muted); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.is-sorry .cheer-bubble { background: var(--tint-missing); }
+.is-sorry .cheer-bubble :is(strong, span) { color: var(--miss-ink); }
+.cheer-action { min-height: 44px; margin: 6px 0 2px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--sakura-soft); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; pointer-events: auto; }
+.cheer-action:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+@keyframes cheer-hop { 0%, 100% { transform: none; } 12% { transform: scale(1.08, .9); } 45% { transform: translateY(-20px) scale(.95, 1.06); } 82% { transform: scale(1.06, .93); } }
+@keyframes cheer-peek { from { transform: translateY(170px); } to { transform: none; } }
+@keyframes cheer-rise { from { transform: translateY(100px); } to { transform: none; } }
+@keyframes cheer-visit { 0% { transform: translateY(100px); } 25%, 80% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes cheer-gulp { 0%, 100% { transform: none; } 40% { transform: scale(1.09, .84); } 70% { transform: scale(.96, 1.07); } }
+@keyframes cheer-shake { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-7deg); } 40%, 80% { transform: rotate(7deg); } }
+@keyframes cheer-words { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes cheer-spark { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(120deg) scale(1.1); } }
+@keyframes cheer-card-in { 0% { opacity: 0; transform: translate(120px, -90px) rotate(24deg) scale(.7); } 20% { opacity: 1; transform: translate(104px, -170px) rotate(16deg); } 60% { opacity: 1; transform: translate(26px, -178px) rotate(-8deg); } 97% { opacity: 1; transform: translate(0, 6px) scale(.86); } 100% { opacity: 0; transform: translate(0, 20px) scale(.8); } }
+@keyframes cheer-card-over { 0% { opacity: 0; transform: translate(140px, 16px) scale(.8); } 15% { opacity: 1; } 50% { opacity: 1; transform: translate(72px, -160px) rotate(-14deg); } 97% { opacity: 1; transform: translate(0, 6px) scale(.86); } 100% { opacity: 0; transform: translate(0, 20px) scale(.8); } }
+@keyframes cheer-card-out { 0% { opacity: 0; transform: translateY(20px) scale(.8); } 25% { opacity: 1; transform: translate(6px, -70px) rotate(6deg); } 55% { opacity: 1; transform: translate(34px, -130px) rotate(-10deg); } 100% { opacity: 0; transform: translate(80px, -215px) rotate(30deg) scale(.5); } }
+@keyframes cheer-card-back { 0% { opacity: 0; transform: translate(110px, -150px) rotate(16deg); } 25% { opacity: 1; } 50% { opacity: 1; transform: translate(6px, -50px); } 100% { opacity: 0; transform: translate(130px, -70px) rotate(70deg); } }
+
+/* ---------- The mascot explains (guide.js) ---------- */
+.guide { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 14px; }
+.guide-mascot { flex: none; display: flex; justify-content: center; width: 62px; height: 88px; overflow: hidden; transform-origin: 50% 100%; animation: guide-hello .5s ease both; }
+.guide-mascot svg { flex: none; display: block; height: 100%; width: auto; }
+.guide .guide-bubble { flex: 0 1 auto; min-width: 0; max-width: 620px; margin: 0; padding: 9px 14px 10px; border: 2px solid var(--edge); border-radius: 20px 20px 20px 6px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 21px; text-align: left; transform-origin: 0 100%; animation: cheer-words .3s ease .35s both; }
+/* 今日の分: the title is in the bubble too, so the page stays as high as it was. */
+.today-box .guide { align-items: center; margin: 0; }
+.today-box .guide-mascot { width: 50px; height: 70px; }
+.today-box .guide .guide-bubble { padding: 3px 12px 4px; }
+.today-box .guide .today-sub { margin: 0; }
+@keyframes guide-hello { 0% { opacity: 0; transform: translateY(24px) scale(.8); } 60% { opacity: 1; transform: translateY(-5px) scale(1.04); } 100% { opacity: 1; transform: none; } }
+
+/* ---------- The calm version of every movement ("Reduce Motion") ---------- */
+/* Same names and same pace as the lively ones, so nothing else in Tango has to know: sliding
+   and spinning become a fade, bouncing becomes a slow breath. This file loads last, so these win. */
+@media (prefers-reduced-motion: reduce) {
+    /* Things that come in */
+    @keyframes nav-push-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes nav-back-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes card-enter { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes card-return { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes bubble-pop { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes ai-wait-word { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes splash-ink { from { opacity: 0; } to { opacity: 1; } }
+    /* Turning a card: out and in again */
+    @keyframes card-flip { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes mode-front-flip { 0% { opacity: 1; } 50% { opacity: .2; } 100% { opacity: 1; } }
+    /* ランダム: the three cards light up in turn */
+    @keyframes mode-shuffle-a { 0%, 30%, 60%, 100% { opacity: 1; } 15%, 45%, 75% { opacity: .3; } }
+    @keyframes mode-shuffle-b { 0%, 35%, 65%, 100% { opacity: 1; } 20%, 50%, 80% { opacity: .3; } }
+    @keyframes mode-shuffle-c { 0%, 40%, 70%, 100% { opacity: 1; } 25%, 55%, 85% { opacity: .3; } }
+    /* The mascot breathes instead of hopping and swaying */
+    @keyframes mascot-hop { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+    @keyframes mascot-jump { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+    @keyframes mascot-bob { 0%, 100% { transform: none; } 50% { transform: scale(1.03); } }
+    @keyframes ai-wait-tilt { from { transform: none; } to { transform: scale(1.04); } }
+    /* The mascot confirms: everything fades in where it is */
+    @keyframes cheer-peek { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cheer-rise { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cheer-visit { 0%, 100% { opacity: 0; } 25%, 80% { opacity: 1; } }
+    @keyframes cheer-gulp { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+    @keyframes cheer-hop { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+    @keyframes cheer-shake { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+    @keyframes guide-hello { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cheer-words { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cheer-spark { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    @keyframes cheer-card-in { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    @keyframes cheer-card-over { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    @keyframes cheer-card-out { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    @keyframes cheer-card-back { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    /* Answers, hints and waiting dots */
+    @keyframes reading-flash { 0%, 100% { opacity: 0; } 15%, 60% { opacity: .9; } }
+    @keyframes kana-pop { from { opacity: .4; } to { opacity: 1; } }
+    @keyframes kana-shake { 0%, 50%, 100% { opacity: 1; } 25%, 75% { opacity: .45; } }
+    @keyframes missed-updown { 0%, 50%, 100% { opacity: 1; } 25%, 75% { opacity: .35; } }
+    @keyframes tg-dots-bob { 0%, 60%, 100% { opacity: 1; } 30% { opacity: .3; } }
+    /* Snow, petals and leaves glow softly where they are instead of falling */
+    @keyframes season-fall { 0%, 100% { opacity: .1; } 50% { opacity: .75; } }
+    .season-decor span { animation-duration: 6s !important; }
+    /* A card you let go of may still glide back under your finger. */
+    .card.is-settling { transition-property: transform !important; }
+}
+</style>
+<style>
+/* ---- The mockup page itself ---- */
+:root, body { color-scheme: only light; }
+body { margin: 0; color: var(--ink); font: 16px/1.55 var(--font-sans); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 14px 48px; }
+.wrap > h1 { margin: 0 0 4px; font-size: 32px; line-height: 1.1; font-weight: 800; }
+.lead { margin: 0 0 14px; max-width: 66ch; color: var(--ink-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.chip { min-height: 44px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 99px; background: var(--surface); color: var(--ink); font: 700 14px/1.2 var(--font-sans); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand-fill); }
+.options { display: grid; grid-template-columns: minmax(0, 393px); justify-content: center; } .option:not([data-kind=calendar]), #pick, .door { display: none !important; }
+.option h2, .door h2 { margin: 0; font-size: 19px; line-height: 26px; font-weight: 800; }
+.option h2 em { margin-left: 6px; padding: 3px 10px; border-radius: 99px; background: var(--ok); color: var(--on-ok); font-size: 13px; font-style: normal; }
+.option > p, .door p { margin: 2px 0 10px; min-height: 66px; color: var(--ink-muted); font-size: 14px; line-height: 22px; }
+.door { margin-top: 36px; }
+.door p { min-height: 0; max-width: 60ch; }
+.door img { display: block; width: min(100%, 393px); border: 3px solid var(--edge); border-radius: 40px; }
+.pick { display: none; }
+@media (max-width: 1240px) {
+    .pick { display: flex; }
+    .options { grid-template-columns: minmax(0, 393px); justify-content: center; }
+    .option { display: none; }
+    .option.is-picked { display: block; }
+    .option > p { min-height: 0; }
+}
+
+/* ---- The phone ---- */
+.phone { position: relative; width: 393px; height: 793px; overflow: hidden; zoom: var(--k, 1); outline: 3px solid var(--edge); outline-offset: -3px; border-radius: 40px; background-color: var(--bg); background-image: radial-gradient(var(--dot) 4px, transparent 4.5px), radial-gradient(var(--dot) 4px, transparent 4.5px); background-size: 52px 52px; background-position: 0 0, 26px 26px; user-select: none; -webkit-user-select: none; }
+.phone * { box-sizing: border-box; }
+.phone svg { display: block; }
+.bar { display: flex; align-items: center; gap: 6px; height: 56px; padding: 0 18px; background: var(--brand-fill); color: var(--on-brand-fill); border-bottom: 2px dashed var(--stitch); font-size: 21px; font-weight: 700; }
+.bar .tg-icon { width: 24px; height: 24px; margin-left: -6px; }
+.months { display: flex; align-items: center; justify-content: center; gap: 8px; height: 60px; }
+.months button { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--edge); border-radius: 50%; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); cursor: pointer; }
+.months button:disabled { opacity: .35; box-shadow: none; }
+.months b { min-width: 170px; text-align: center; font-size: 20px; line-height: 28px; font-weight: 800; }
+.months small { margin-left: 6px; color: var(--ink-muted); font-size: 14px; font-weight: 700; }
+.scene { position: absolute; left: 0; right: 0; top: 116px; bottom: 96px; }
+.tabs { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 6; display: flex; height: 72px; padding: 6px; border: 3px solid var(--edge); border-radius: 99px; background: var(--surface); box-shadow: var(--puff); }
+.tabs span { flex: 1; display: grid; place-items: center; border-radius: 99px; color: var(--ink-muted); font-size: 12px; font-weight: 700; }
+.tabs span.on { background: var(--sakura-soft); color: var(--ink); }
+.say { position: absolute; z-index: 4; padding: 7px 14px 8px; border: 3px solid var(--edge); border-radius: 20px 20px 20px 6px; background: var(--surface); box-shadow: var(--puff-sm); font-size: 14px; line-height: 20px; font-weight: 700; }
+.main-btn { position: absolute; left: 50%; bottom: 8px; width: 260px; margin-left: -130px; min-height: 50px; border: 0; border-radius: 99px; background: var(--brand-fill); color: var(--on-brand-fill); box-shadow: 0 4px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); font: 700 17px/1 var(--font-sans); cursor: pointer; }
+.main-btn:disabled { opacity: .5; }
+
+.wrap { max-width: 440px; }
+.page-book { position: absolute; left: 12px; right: 12px; top: 118px; height: 424px; border: 3px solid var(--edge); border-radius: 26px; background: var(--surface) radial-gradient(var(--sakura-soft) 1.500px, transparent 2px) 0 0 / 22px 22px; box-shadow: var(--puff); transform-origin: 0 50%; touch-action: pan-y; }
+.rings { position: absolute; left: -9px; top: 36px; bottom: 36px; z-index: 6; display: flex; flex-direction: column; justify-content: space-between; }
+.rings i { width: 28px; height: 11px; border-radius: 8px; background: linear-gradient(#fff, #B9AEB2 60%, #8D8084); box-shadow: 0 2px 2px #0003; }
+.deco { position: absolute; width: 74px; height: 24px; opacity: .75; background: repeating-linear-gradient(45deg, var(--c) 0 8px, color-mix(in srgb, var(--c) 45%, #fff) 8px 14px); }
+.sticker, .ghost { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: #2A2022; }
+.sticker svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 4px #5a2a3540); }
+.sticker b, .ghost b { position: absolute; left: 0; right: 0; top: var(--ty, 50%); translate: 0 -50%; text-align: center; white-space: nowrap; font-weight: 800; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff; }
+.ghost { border: 2.500px dashed var(--edge); border-radius: 46% 54% 50% 50% / 55% 48% 52% 45%; color: var(--ink-muted); font-size: 26px; font-weight: 800; }
+.dots { position: absolute; left: 0; right: 0; top: 551px; display: flex; justify-content: center; gap: 8px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--edge); }
+.dots i.on { background: var(--brand-fill); }
+.pal { position: absolute; left: 8px; top: 562px; z-index: 3; }
+.say { left: 96px; top: 569px; right: 14px; min-height: 44px; display: flex; align-items: center; }
+.trade { position: absolute; left: 96px; right: 14px; top: 629px; min-height: 46px; border: 0; border-radius: 99px; background: var(--brand-fill); color: var(--on-brand-fill); box-shadow: 0 4px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); font: 700 17px/1 var(--font-sans); cursor: pointer; }
+.trade:disabled { opacity: .5; }
+.all { position: absolute; left: 96px; right: 14px; top: 684px; min-height: 0; border: 0; background: none; color: var(--ink-muted); font: 500 13px/18px var(--font-sans); text-decoration: underline; cursor: pointer; }
+.veil { position: absolute; inset: 0; z-index: 20; display: grid; align-content: center; justify-items: center; gap: 14px; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.card2 { width: 320px; padding: 22px 20px; display: grid; justify-items: center; gap: 8px; border: 3px solid var(--edge); border-radius: 34px; background: var(--surface); box-shadow: 0 6px 0 var(--edge); text-align: center; }
+.card2 .big-sticker { position: relative; width: 170px; height: 150px; }
+.card2 .big-sticker .sticker { left: 0; top: 0; width: 170px; height: 150px; }
+.card2 .read { color: var(--sakura-ink); font-weight: 700; }
+.card2 .mean { font-size: 19px; line-height: 26px; font-weight: 800; }
+.card2 .ex, .card2 .day { color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+.card2 .swap { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
+.card2 .answers { display: grid; gap: 8px; width: 100%; }
+.card2 .answers button { min-height: 46px; padding: 6px 12px; border: 2px solid var(--edge); border-radius: 18px; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); font: 700 15px/1.25 var(--font-sans); cursor: pointer; }
+.card2 .answers button.no { opacity: .35; }
+.veil .main-btn { position: static; margin: 0; width: 220px; }
+</style></head><body>
+<div class="wrap">
+<h1>Your シール帳</h1>
+<p class="lead">Everything works. Tap シール交換 to win a sticker, tap a sticker to peel it off and read the word, and swipe the page to turn it.</p>
+<div class="chips"><button class="chip" id="start-now" aria-pressed="true">This month has words</button><button class="chip" id="start-empty" aria-pressed="false">This month has 0: goes back a month</button></div>
+<div class="phone" lang="ja"></div>
+</div>
+<script>
+window.t = key => key;
+// Tango mascots: six animal friends drawn as small SVGs (no image files), in three styles:
+// ふわふわ (default), 村のなかま and クラシック. The choice is saved on this device. "random"
+// (default) picks one per day, "none" hides them. The style is saved with the settings.
+(function () {
+    "use strict";
+
+    const KEY = "tango-mascot-v1";
+    const INK = "#3A2E31";
+    const BLUSH = "#F2A7B4";
+    const S = `stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"`;
+
+    // Draw the eyes, cheeks and mouth for an expression (happy, sad, sleepy...).
+    function face(cx, cy, expr, { spread = 20, eyeR = 4.5, owl = false, mouthDy = 14 } = {}) {
+        const lx = cx - spread;
+        const rx = cx + spread;
+        let out = "";
+        if (owl) {
+            [lx, rx].forEach(x => {
+                out += `<circle cx="${x}" cy="${cy}" r="${eyeR * 3.2}" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>`;
+            });
+        }
+        [lx, rx].forEach(x => {
+            if (expr === "happy" || expr === "cheer") {
+                out += `<path d="M${x - 6} ${cy + 2} Q${x} ${cy - 6} ${x + 6} ${cy + 2}" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`;
+            } else if (expr === "sleepy") {
+                out += `<path d="M${x - 6} ${cy + 1} Q${x} ${cy + 5} ${x + 6} ${cy + 1}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+            } else {
+                out += `<circle cx="${x}" cy="${cy}" r="${eyeR}" fill="${INK}"/><circle cx="${x + 1.6}" cy="${cy - 1.8}" r="1.5" fill="#FFFFFF"/>`;
+            }
+        });
+        [lx - 9, rx + 9].forEach(x => {
+            out += `<ellipse cx="${x}" cy="${cy + 9}" rx="7" ry="4.5" fill="${BLUSH}" opacity=".8"/>`;
+        });
+        const my = cy + mouthDy;
+        if (expr === "cheer") {
+            out += `<path d="M${cx - 7} ${my - 2} Q${cx} ${my + 10} ${cx + 7} ${my - 2} Z" fill="#E0707F" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
+        } else if (expr === "happy") {
+            out += `<path d="M${cx - 6} ${my - 1} Q${cx - 3} ${my + 4} ${cx} ${my} Q${cx + 3} ${my + 4} ${cx + 6} ${my - 1}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+        } else if (expr === "sleepy") {
+            out += `<ellipse cx="${cx}" cy="${my + 1}" rx="3" ry="2.4" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
+        } else {
+            out += `<path d="M${cx - 5} ${my} Q${cx} ${my + 5} ${cx + 5} ${my}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+        }
+        return out;
+    }
+
+    // Little extras around the mascot: sparkles when cheering, "z z" when sleepy.
+    function extras(expr) {
+        if (expr === "cheer") {
+            return `<path d="M168 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#F5C542"/><path d="M32 46 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#F2A7B4"/>`;
+        }
+        if (expr === "sleepy") {
+            return `<text x="162" y="48" font-family="M PLUS Rounded 1c, sans-serif" font-size="20" font-weight="700" fill="#8D7A7F">z</text><text x="176" y="34" font-family="M PLUS Rounded 1c, sans-serif" font-size="14" font-weight="700" fill="#8D7A7F">z</text>`;
+        }
+        return "";
+    }
+
+    const DRAW = {
+        bunny: e =>
+            `<ellipse cx="78" cy="68" rx="13" ry="34" transform="rotate(-12 78 68)" fill="#FFFAFA" ${S}/>` +
+            `<ellipse cx="78" cy="70" rx="6" ry="22" transform="rotate(-12 78 70)" fill="#F7C9D1"/>` +
+            `<ellipse cx="122" cy="64" rx="13" ry="34" transform="rotate(14 122 64)" fill="#FFFAFA" ${S}/>` +
+            `<ellipse cx="122" cy="68" rx="6" ry="22" transform="rotate(14 122 68)" fill="#F7C9D1"/>` +
+            `<path d="M130 36 q8 -8 14 -1 q-2 10 -12 9 q-6 -3 -2 -8z" fill="#E7A0AE" stroke="${INK}" stroke-width="2.2"/>` +
+            `<path d="M28 136 C28 84 172 84 172 136 C172 178 28 178 28 136Z" fill="#FFFAFA" ${S}/>` +
+            face(100, 132, e) + extras(e),
+        tanuki: e =>
+            `<circle cx="62" cy="72" r="14" fill="#8A6A55" ${S}/><circle cx="138" cy="72" r="14" fill="#8A6A55" ${S}/>` +
+            `<ellipse cx="100" cy="122" rx="66" ry="56" fill="#C29A7C" ${S}/>` +
+            `<ellipse cx="100" cy="146" rx="34" ry="24" fill="#F3E3D3"/>` +
+            `<ellipse cx="78" cy="116" rx="17" ry="13" fill="#6E5242"/><ellipse cx="122" cy="116" rx="17" ry="13" fill="#6E5242"/>` +
+            `<path d="M98 56 q-22 -20 -6 -40 q20 12 6 40z" fill="#9CCB6B" stroke="${INK}" stroke-width="2.6"/><path d="M98 56 q-6 -18 -6 -40" stroke="${INK}" stroke-width="1.8" fill="none"/>` +
+            face(100, 116, e, { spread: 22 }).replaceAll(`stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`, `stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>`).replaceAll(`stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`, `stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>`) + extras(e),
+        shiba: e =>
+            `<path d="M50 78 L58 36 L86 62Z" fill="#E7A66B" ${S}/><path d="M150 78 L142 36 L114 62Z" fill="#E7A66B" ${S}/>` +
+            `<path d="M58 70 L62 48 L76 62Z" fill="#F7C9D1"/><path d="M142 70 L138 48 L124 62Z" fill="#F7C9D1"/>` +
+            `<rect x="38" y="58" width="124" height="112" rx="56" fill="#E7A66B" ${S}/>` +
+            `<path d="M58 132 C58 112 142 112 142 132 C142 162 58 162 58 132Z" fill="#FFF6EC"/>` +
+            `<ellipse cx="100" cy="128" rx="6" ry="4.5" fill="${INK}"/>` +
+            `<ellipse cx="78" cy="96" rx="5" ry="3" fill="#FFF6EC"/><ellipse cx="122" cy="96" rx="5" ry="3" fill="#FFF6EC"/>` +
+            face(100, 108, e, { spread: 24, mouthDy: 30 }) + extras(e),
+        // Owl: milk-tea brown with a sakura scarf.
+        owl: e =>
+            `<path d="M52 62 L62 36 L80 56Z" fill="#B8916E" ${S}/><path d="M148 62 L138 36 L120 56Z" fill="#B8916E" ${S}/>` +
+            `<ellipse cx="100" cy="114" rx="62" ry="66" fill="#D9B999" ${S}/>` +
+            `<ellipse cx="100" cy="138" rx="36" ry="30" fill="#F8EDE1"/>` +
+            `<path d="M44 150 Q100 170 156 150 L156 162 Q100 182 44 162Z" fill="#C87985" ${S}/>` +
+            face(100, 100, e, { spread: 24, owl: true, mouthDy: 40 }) +
+            `<path d="M94 112 L106 112 L100 122Z" fill="#F0A23A" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>` + extras(e),
+        hamster: e =>
+            `<circle cx="64" cy="66" r="14" fill="#F1CFA6" ${S}/><circle cx="136" cy="66" r="14" fill="#F1CFA6" ${S}/>` +
+            `<circle cx="64" cy="66" r="7" fill="#F7C9D1"/><circle cx="136" cy="66" r="7" fill="#F7C9D1"/>` +
+            `<ellipse cx="100" cy="120" rx="72" ry="58" fill="#F1CFA6" ${S}/>` +
+            `<ellipse cx="100" cy="140" rx="48" ry="34" fill="#FFF8EE"/>` +
+            `<circle cx="52" cy="126" r="20" fill="#F6DCBB"/><circle cx="148" cy="126" r="20" fill="#F6DCBB"/>` +
+            `<g transform="rotate(-8 100 156)"><rect x="80" y="146" width="40" height="26" rx="5" fill="#FFFFFF" ${S}/><text x="100" y="165" text-anchor="middle" font-family="M PLUS Rounded 1c, sans-serif" font-size="14" font-weight="700" fill="${INK}">単</text></g>` +
+            `<ellipse cx="80" cy="158" rx="7" ry="5" fill="#F1CFA6" ${S}/><ellipse cx="120" cy="158" rx="7" ry="5" fill="#F1CFA6" ${S}/>` +
+            face(100, 110, e, { spread: 20, mouthDy: 13 }) + extras(e),
+        neko: e =>
+            `<path d="M46 84 L54 38 L88 64Z" fill="#F6F1F2" ${S}/><path d="M154 84 L146 38 L112 64Z" fill="#F6F1F2" ${S}/>` +
+            `<path d="M56 74 L59 50 L77 64Z" fill="#F7C9D1"/><path d="M144 74 L141 50 L123 64Z" fill="#F7C9D1"/>` +
+            `<ellipse cx="100" cy="118" rx="68" ry="56" fill="#F6F1F2" ${S}/>` +
+            `<path d="M80 76 q6 8 0 16 M100 72 v18 M120 76 q-6 8 0 16" stroke="#D9B8C0" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+            `<path d="M34 122 h22 M36 132 h20 M144 122 h22 M144 132 h20" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>` +
+            face(100, 114, e, { spread: 22 }) + extras(e)
+    };
+
+    // ------------------------------------------------------------------ the newer styles
+    // ふわふわ (fluffy, the default): just the head, like a plush toy, no outlines.
+    // 村のなかま (village): the whole friend, a big head on a small body in clothes.
+    // Both use these colours: fur, its shade, a soft outline, inner ears, muzzle, clothes.
+    const LOOKS = {
+        bunny: { fur: "#FFF7F4", shade: "#EAD6D2", line: "#C9A9A4", inner: "#F6C3CC", muzzle: "#FFFFFF", outfit: "#B7BD8C", outfit2: "#9AA06F", ears: "long" },
+        tanuki: { fur: "#C9A27F", shade: "#A9825F", line: "#7E5E45", inner: "#7E5E45", muzzle: "#F4E6D6", outfit: "#E6C47A", outfit2: "#C9A85C", ears: "round", mask: true, leaf: true },
+        shiba: { fur: "#E8A86C", shade: "#C98A52", line: "#9C6537", inner: "#F6C3CC", muzzle: "#FFF4E6", outfit: "#7FA6C9", outfit2: "#6489AD", ears: "point" },
+        owl: { fur: "#D9B999", shade: "#BE9C79", line: "#8E6E50", inner: "#BE9C79", muzzle: "#F8EDE1", outfit: "#C87985", outfit2: "#A85F6B", ears: "tuft", owl: true },
+        hamster: { fur: "#F1CFA6", shade: "#DDB283", line: "#B48659", inner: "#F6C3CC", muzzle: "#FFF8EE", outfit: "#EDB298", outfit2: "#D49579", ears: "small", cheeks: true },
+        neko: { fur: "#F6F1F2", shade: "#DED3D5", line: "#B4A2A6", inner: "#F6C3CC", muzzle: "#FFFFFF", outfit: "#C87985", outfit2: "#A85F6B", ears: "cat", whiskers: true }
+    };
+
+    // The ears, drawn behind a head centred at (cx, cy) with size r.
+    function newEars(look, cx, cy, r, fill, line, width) {
+        const edge = `stroke="${line}" stroke-width="${width}" stroke-linejoin="round"`;
+        if (look.ears === "long") {
+            return [[-0.38, -10], [0.4, 14]].map(([dx, turn]) => {
+                const x = cx + dx * r, y = cy - r * 1.13;
+                return `<ellipse cx="${x}" cy="${y}" rx="${r * .24}" ry="${r * .62}" transform="rotate(${turn} ${x} ${y})" fill="${fill}" ${edge}/>` +
+                    `<ellipse cx="${x}" cy="${y + r * .05}" rx="${r * .11}" ry="${r * .42}" transform="rotate(${turn} ${x} ${y})" fill="${look.inner}"/>`;
+            }).join("");
+        }
+        if (look.ears === "round" || look.ears === "small") {
+            const size = look.ears === "small" ? .26 : .3;
+            return [-1, 1].map(d => `<circle cx="${cx + d * r * .68}" cy="${cy - r * .7}" r="${r * size}" fill="${fill}" ${edge}/>` +
+                `<circle cx="${cx + d * r * .68}" cy="${cy - r * .7}" r="${r * size * .55}" fill="${look.inner}"/>`).join("");
+        }
+        if (look.ears === "point" || look.ears === "cat") {
+            const tip = look.ears === "cat" ? 1.3 : 1.36;
+            return [-1, 1].map(d => `<path d="M${cx + d * r} ${cy - r * .42} L${cx + d * r * .78} ${cy - r * tip} L${cx + d * r * .28} ${cy - r * .86}Z" fill="${fill}" ${edge}/>` +
+                `<path d="M${cx + d * r * .88} ${cy - r * .55} L${cx + d * r * .76} ${cy - r * (tip - .2)} L${cx + d * r * .46} ${cy - r * .82}Z" fill="${look.inner}"/>`).join("");
+        }
+        // The owl's feather tufts.
+        return [-1, 1].map(d => `<path d="M${cx + d * r * .95} ${cy - r * .45} L${cx + d * r * .82} ${cy - r * 1.25} L${cx + d * r * .4} ${cy - r * .85}Z" fill="${look.shade}" ${edge}/>`).join("");
+    }
+
+    // The face for an expression: eyes, muzzle, cheeks, nose, mouth, and each animal's touches.
+    function newFace(look, cx, cy, r, expr, outlined) {
+        const spread = r * .36, eyeY = cy - r * .02, eye = r * .085;
+        let out = "";
+        if (look.mask) out += [-1, 1].map(d => `<ellipse cx="${cx + d * spread}" cy="${eyeY + r * .02}" rx="${r * .24}" ry="${r * .19}" fill="${look.inner}" opacity=".85"/>`).join("");
+        if (look.owl) out += [-1, 1].map(d => `<circle cx="${cx + d * spread}" cy="${eyeY}" r="${r * .25}" fill="#FFFFFF"${outlined ? ` stroke="${look.line}" stroke-width="2"` : ""}/>`).join("");
+        // Closed eyes are white on the tanuki's dark mask.
+        const lid = look.mask ? "#FFFFFF" : INK;
+        [-1, 1].forEach(d => {
+            const x = cx + d * spread;
+            if (expr === "happy" || expr === "cheer") {
+                out += `<path d="M${x - eye * 1.5} ${eyeY + eye * .6} Q${x} ${eyeY - eye * 1.6} ${x + eye * 1.5} ${eyeY + eye * .6}" fill="none" stroke="${lid}" stroke-width="${r * .06}" stroke-linecap="round"/>`;
+            } else if (expr === "sleepy") {
+                out += `<path d="M${x - eye * 1.5} ${eyeY} Q${x} ${eyeY + eye * 1.2} ${x + eye * 1.5} ${eyeY}" fill="none" stroke="${lid}" stroke-width="${r * .055}" stroke-linecap="round"/>`;
+            } else {
+                out += `<ellipse cx="${x}" cy="${eyeY}" rx="${eye}" ry="${eye * 1.3}" fill="${INK}"/><circle cx="${x + eye * .35}" cy="${eyeY - eye * .5}" r="${eye * .38}" fill="#FFFFFF"/>`;
+            }
+        });
+        const muzzleY = cy + r * .32;
+        out += look.owl
+            ? `<ellipse cx="${cx}" cy="${cy + r * .42}" rx="${r * .42}" ry="${r * .3}" fill="${look.muzzle}"/>`
+            : `<ellipse cx="${cx}" cy="${muzzleY}" rx="${r * .32}" ry="${r * .22}" fill="${look.muzzle}"/>`;
+        if (look.cheeks) out += [-1, 1].map(d => `<circle cx="${cx + d * r * .62}" cy="${cy + r * .3}" r="${r * .22}" fill="${look.muzzle}" opacity=".9"/>`).join("");
+        out += [-1, 1].map(d => `<ellipse cx="${cx + d * r * .6}" cy="${cy + r * .2}" rx="${r * .13}" ry="${r * .075}" fill="${BLUSH}" opacity=".75"/>`).join("");
+        if (look.owl) {
+            out += `<path d="M${cx - r * .08} ${cy + r * .16} L${cx + r * .08} ${cy + r * .16} L${cx} ${cy + r * .3}Z" fill="#F0A23A"/>`;
+        } else {
+            const pinkNose = look.ears === "long" || look.ears === "cat" || look.ears === "small";
+            out += `<ellipse cx="${cx}" cy="${muzzleY - r * .1}" rx="${r * .07}" ry="${r * .05}" fill="${pinkNose ? "#E39AA8" : INK}"/>`;
+        }
+        const mouthY = muzzleY + r * .02, w = r * .1;
+        if (expr === "cheer") {
+            out += `<path d="M${cx - w * 1.1} ${mouthY} Q${cx} ${mouthY + w * 1.9} ${cx + w * 1.1} ${mouthY} Z" fill="#E0707F"/>`;
+        } else if (expr === "sleepy") {
+            out += `<ellipse cx="${cx}" cy="${mouthY + w * .4}" rx="${w * .4}" ry="${w * .32}" fill="none" stroke="${INK}" stroke-width="${r * .035}"/>`;
+        } else {
+            out += `<path d="M${cx - w} ${mouthY} Q${cx - w * .5} ${mouthY + w * .8} ${cx} ${mouthY + w * .1} Q${cx + w * .5} ${mouthY + w * .8} ${cx + w} ${mouthY}" fill="none" stroke="${INK}" stroke-width="${r * .035}" stroke-linecap="round"/>`;
+        }
+        if (look.whiskers) out += [-1, 1].map(d => `<path d="M${cx + d * r * .42} ${muzzleY} h${d * r * .3} M${cx + d * r * .42} ${muzzleY + r * .1} h${d * r * .26}" stroke="${look.line}" stroke-width="${r * .025}" stroke-linecap="round"/>`).join("");
+        if (look.leaf) out += `<path d="M${cx} ${cy - r * .92} q${-r * .32} ${-r * .3} ${-r * .08} ${-r * .62} q${r * .3} ${r * .18} ${r * .08} ${r * .62}z" fill="#9CCB6B"/>` +
+            `<path d="M${cx} ${cy - r * .92} q${-r * .08} ${-r * .3} ${-r * .08} ${-r * .62}" stroke="#6F9A45" stroke-width="${r * .03}" fill="none"/>`;
+        return out;
+    }
+
+    // ふわふわ: the head alone, lit from the top left, with a soft shadow below.
+    function drawFluffy(id, expr) {
+        const look = LOOKS[id], cx = 100, cy = 118, r = 60, light = `tango-fluffy-${id}`;
+        // Darker ears for the bunny and the cat, so they show without outlines.
+        const earFill = look.ears === "long" || look.ears === "cat" ? look.shade : look.fur;
+        return `<defs><radialGradient id="${light}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/>` +
+            `<stop offset=".45" stop-color="${look.fur}" stop-opacity="0"/><stop offset="1" stop-color="${look.shade}" stop-opacity=".9"/></radialGradient></defs>` +
+            `<ellipse cx="100" cy="190" rx="54" ry="6" fill="${INK}" opacity=".08"/>` +
+            newEars(look, cx, cy, r, earFill, look.shade, 3) +
+            `<ellipse cx="${cx}" cy="${cy}" rx="${r * 1.08}" ry="${r * .98}" fill="${look.fur}"/>` +
+            `<ellipse cx="${cx}" cy="${cy}" rx="${r * 1.08}" ry="${r * .98}" fill="url(#${light})"/>` +
+            newFace(look, cx, cy, r, expr, false) + extras(expr);
+    }
+
+    // 村のなかま: the whole friend, with clothes, little arms and feet (and a tail for some).
+    function drawVillage(id, expr) {
+        const look = LOOKS[id], cx = 100, cy = 88, r = 46;
+        const edge = `stroke="${look.line}" stroke-width="2.6" stroke-linejoin="round"`;
+        let out = `<ellipse cx="100" cy="190" rx="42" ry="6" fill="${INK}" opacity=".08"/>`;
+        out += `<ellipse cx="86" cy="182" rx="11" ry="7" fill="${look.fur}" ${edge}/><ellipse cx="114" cy="182" rx="11" ry="7" fill="${look.fur}" ${edge}/>`;
+        out += `<path d="M70 176 Q68 132 100 128 Q132 132 130 176 Q100 184 70 176Z" fill="${look.outfit}" ${edge}/>`;
+        // Overalls for the tanuki and the hamster, a shirt with a collar for the others.
+        if (id === "tanuki" || id === "hamster") {
+            out += `<path d="M80 140 L80 176 M120 140 L120 176" stroke="${look.outfit2}" stroke-width="5"/><rect x="88" y="150" width="24" height="16" rx="4" fill="${look.outfit2}"/>`;
+        } else {
+            out += `<path d="M88 132 L100 146 L112 132" fill="none" stroke="${look.outfit2}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        // Wings for the owl, little arms for the others.
+        out += look.owl
+            ? `<path d="M70 150 q-16 10 -8 24 q10 -2 12 -14z M130 150 q16 10 8 24 q-10 -2 -12 -14z" fill="${look.shade}" ${edge}/>`
+            : `<ellipse cx="66" cy="156" rx="9" ry="13" transform="rotate(20 66 156)" fill="${look.fur}" ${edge}/><ellipse cx="134" cy="156" rx="9" ry="13" transform="rotate(-20 134 156)" fill="${look.fur}" ${edge}/>`;
+        if (id === "tanuki") out += `<ellipse cx="146" cy="170" rx="12" ry="16" transform="rotate(30 146 170)" fill="${look.shade}" ${edge}/>`;
+        if (id === "neko") out += `<path d="M130 172 q26 -2 20 -30" fill="none" stroke="${look.line}" stroke-width="9" stroke-linecap="round"/><path d="M130 172 q26 -2 20 -30" fill="none" stroke="${look.fur}" stroke-width="5" stroke-linecap="round"/>`;
+        // The head, with a little shade below and a shine on top.
+        out += newEars(look, cx, cy, r, look.fur, look.line, 2.6);
+        out += `<ellipse cx="${cx}" cy="${cy}" rx="${r * 1.08}" ry="${r * .98}" fill="${look.fur}" ${edge}/>`;
+        out += `<ellipse cx="${cx}" cy="${cy + r * .55}" rx="${r * .95}" ry="${r * .4}" fill="${look.shade}" opacity=".25"/>`;
+        out += `<ellipse cx="${cx - r * .42}" cy="${cy - r * .5}" rx="${r * .22}" ry="${r * .12}" fill="#FFFFFF" opacity=".55" transform="rotate(-25 ${cx - r * .42} ${cy - r * .5})"/>`;
+        return out + newFace(look, cx, cy, r, expr, true) + extras(expr);
+    }
+
+    // The mascot styles, in the order 設定 shows them. ふわふわ is the default.
+    const STYLES = [
+        { id: "fluffy", name: t("mascot.styleFluffy") },
+        { id: "village", name: t("mascot.styleVillage") },
+        { id: "classic", name: t("mascot.styleClassic") }
+    ];
+
+    // The style picked on the mascot page (saved with the other settings, so it syncs).
+    function getStyle() {
+        const value = window.TangoSettings && TangoSettings.get("mascotStyle");
+        return STYLES.some(item => item.id === value) ? value : "fluffy";
+    }
+
+    // Remember the style picked on the mascot page.
+    function setStyle(value) {
+        if (window.TangoSettings) TangoSettings.set("mascotStyle", value);
+    }
+
+    // The village friends' heads sit higher, so the summer hat and winter scarf move up with them.
+    const ACCESSORY_SHIFT = { village: { summer: -14, winter: -22 } };
+
+    // Seasonal touches: a small accessory per season (drawn over any mascot), switchable in 設定.
+    function season(date = new Date()) {
+        const m = date.getMonth() + 1;
+        if (m >= 3 && m <= 5) return "spring";
+        if (m >= 6 && m <= 8) return "summer";
+        if (m >= 9 && m <= 11) return "autumn";
+        return "winter";
+    }
+
+    // The points of a star-shaped leaf (for the autumn decoration).
+    function leafPoints(cx, cy) {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 16 : 7;
+            const a = -Math.PI / 2 + i * Math.PI / 5;
+            pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+        }
+        return pts.join(" ");
+    }
+
+    const ACCESSORY = {
+        spring: `<path d="M150 40 q6 -10 14 -4 q-1 10 -10 10z" fill="#F2A7B4" stroke="${INK}" stroke-width="2"/>` +
+            `<path d="M158 48 q10 -2 12 6 q-8 6 -14 0z" fill="#F7C9D1" stroke="${INK}" stroke-width="2"/>` +
+            `<path d="M146 52 q-4 9 4 12 q6 -6 2 -12z" fill="#F7C9D1" stroke="${INK}" stroke-width="2"/>` +
+            `<circle cx="154" cy="50" r="3" fill="#E39AA8"/>`,
+        summer: `<ellipse cx="100" cy="62" rx="58" ry="12" fill="#E6C47A" stroke="${INK}" stroke-width="3"/>` +
+            `<path d="M70 60 Q72 30 100 30 Q128 30 130 60Z" fill="#EFD08C" stroke="${INK}" stroke-width="3"/>` +
+            `<path d="M71 52 Q100 58 129 52 L130 60 Q100 66 70 60Z" fill="#C87985"/>`,
+        autumn: `<polygon points="${leafPoints(132, 50)}" fill="#D9643C" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
+            `<path d="M132 50 L136 70" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`,
+        winter: `<path d="M48 150 Q100 172 152 150 L154 166 Q100 188 46 166Z" fill="#C87985" stroke="${INK}" stroke-width="3"/>` +
+            `<path d="M128 160 l6 26 l14 -4 l-6 -24z" fill="#C87985" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+            `<path d="M62 160 v8 M78 164 v8 M94 166 v8 M110 166 v8 M126 164 v8" stroke="#F2DDE0" stroke-width="3" stroke-linecap="round"/>`
+    };
+
+    // Are seasonal decorations turned on in 設定?
+    function seasonalOn() {
+        return !window.TangoSettings || TangoSettings.get("seasonal") !== false;
+    }
+
+    const LIST = [
+        { id: "bunny", name: t("mascot.bunny"), desc: t("mascot.bunnyDesc") },
+        { id: "tanuki", name: t("mascot.tanuki"), desc: t("mascot.tanukiDesc") },
+        { id: "shiba", name: t("mascot.shiba"), desc: t("mascot.shibaDesc") },
+        { id: "owl", name: t("mascot.owl"), desc: t("mascot.owlDesc") },
+        { id: "hamster", name: t("mascot.hamster"), desc: t("mascot.hamsterDesc") },
+        { id: "neko", name: t("mascot.neko"), desc: t("mascot.nekoDesc") }
+    ];
+
+    // Which mascot was picked in 設定 ("none", "random" or a mascot's ID).
+    function getChoice() {
+        try {
+            const value = localStorage.getItem(KEY);
+            if (value === "none" || value === "random" || DRAW[value]) return value;
+        } catch (error) {}
+        return "random";
+    }
+
+    // Remember the mascot picked in 設定.
+    function setChoice(value) {
+        try { localStorage.setItem(KEY, value); } catch (error) {}
+    }
+
+    // ランダム: the same mascot all day, a new one tomorrow.
+    function todaysRandom() {
+        const d = new Date();
+        const day = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
+        return LIST[((day * 7) % LIST.length + LIST.length) % LIST.length].id;
+    }
+
+    // The mascot to show now ("random" gives one per day), or null for none.
+    function current() {
+        const choice = getChoice();
+        if (choice === "none") return null;
+        return choice === "random" ? todaysRandom() : choice;
+    }
+
+    // A mascot's details (name and so on) by its ID.
+    function info(id) {
+        return LIST.find(item => item.id === id) || null;
+    }
+
+    // svg(id, expr, size, { seasonal: false, style: "classic" }): seasonal: false leaves the
+    // seasonal accessory off; style draws one style (otherwise the one picked on the mascot page).
+    function svg(id, expr = "happy", size = 120, options = {}) {
+        if (!DRAW[id]) return "";
+        const style = options.style || getStyle();
+        const art = style === "classic" ? DRAW[id](expr) : style === "village" ? drawVillage(id, expr) : drawFluffy(id, expr);
+        let extra = "";
+        if (options.seasonal !== false && seasonalOn()) {
+            const now = season();
+            const shift = (ACCESSORY_SHIFT[style] || {})[now] || 0;
+            extra = shift ? `<g transform="translate(0 ${shift})">${ACCESSORY[now]}</g>` : ACCESSORY[now];
+        }
+        return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" aria-hidden="true" focusable="false">${art}${extra}</svg>`;
+    }
+
+    window.TangoMascot = { LIST, STYLES, getChoice, setChoice, getStyle, setStyle, current, info, svg, season, seasonalOn };
+})();
+
+</script>
+<script>
+{
+const WORDS = {"12": [["脱獄", "だつごく", "prison escape", "彼は昨夜脱獄した。", 2], ["駒", "こま", "piece in a board game; horse", "将棋の駒を動かしました。", 2], ["遅番", "おそばん", "late shift; later work shift", "今日、私は遅番なので、午後五時に出勤します。", 2], ["運用", "うんよう", "operation; use; management", "この資金の運用は、安定した利益を目指しています。", 2], ["程遠い", "ほどとおい", "far off; distant; not near", "私の日本語は流暢になるには程遠い。", 2], ["悲劇", "ひげき", "tragedy; tragic play", "その映画のラストは悲劇だった。", 4], ["見かけだけ", "みかけだけ", "only the appearance; for show", "見かけだけで判断してはいけない。", 4], ["恩返し", "おんがえし", "repaying a kindness or favor", "友達に助けてもらったので、恩返しをしたいです。", 4], ["当直", "とうちょく", "on duty; night duty; on-call duty", "明日は当直だから、病院に残る必要がある。", 4], ["誤作動", "ごさどう", "malfunction; unintended operation", "このセンサーは誤作動を起こしやすい。", 4], ["風鈴", "ふうりん", "wind chime", "縁側に風鈴を吊るした。", 4], ["不純", "ふじゅん", "impure; impurity", "彼の動機は不純だった。", 4], ["野心家", "やしんか", "ambitious person; schemer", "彼は野心家だから、常に高い地位を狙っている。", 4], ["病的", "びょうてき", "pathological; morbid; sickly", "彼の病的なまでの真面目さは、周囲を疲弊させる。", 5], ["けじめ", "けじめ", "a clear boundary, cutoff, or end", "仕事を辞める時は、けじめをつけて引き継ぐべきだ。", 5], ["着心地", "きごこち", "comfort or feel of wearing clothes", "この服は着心地が非常に良い。", 6], ["軽やか", "かろやか、かるやか", "light; graceful", "彼女は軽やかに踊った。", 7], ["魅惑", "みわく", "allure; charm; fascination", "彼女の目には人を惹きつける魅惑があった。", 7], ["序盤", "じょばん", "opening; early stage", "序盤は慎重にプレイした。", 8], ["偉大", "いだい", "great; grand; magnificent", "彼は偉大な発明をした。", 8], ["戯言", "たわごと、たわこと", "nonsense; idle talk", "彼はよく戯言を言う。", 8], ["自己申告", "じこしんこく", "self-reporting; self-declaration", "個人事業主は所得を自己申告する。", 8], ["多々", "たた", "often; frequently; many times", "このアドバイスは多々助かります。", 8], ["インチキ", "インチキ", "fake; counterfeit; bogus; fraud", "そのサプリはインチキで、本当に効く保証はない。", 8], ["過ち", "あやまち", "mistake; fault; sin", "彼は大きな過ちを犯した。", 8], ["超過", "ちょうか", "to exceed; go beyond a limit", "制限速度を超過した。", 8]], "11": [["さておき", "さておき", "setting that aside", "彼の態度はさておき、まず事実を話そう。", 3], ["制御", "せいぎょ", "control; regulation; management", "運転手が車の速度を制御した。", 3], ["重複", "ちょうふく、じゅうふく", "duplication; redundancy", "経費報告書に重複して計上された項目があった。", 4], ["漠然", "ばくぜん", "vague; unclear; indefinite", "漠然とした希望しか持てない。", 4], ["合同会社", "ごうどうがいしゃ", "limited liability company", "去年、彼は合同会社を設立した。", 5], ["酷使", "こくし", "harsh treatment; overworking", "この会社は従業員の酷使で知られている。", 6], ["生存率", "せいぞんりつ", "survival rate", "この病気の生存率は近年向上している。", 6], ["貫禄", "かんろく", "dignified bearing", "社長には貫禄がある。", 6], ["そっけない", "そっけない", "distant, aloof, cold, offhand", "彼はいつもそっけない態度で答える。", 7], ["道順", "みちじゅん", "directions; route; order", "駅までの道順を教えて。", 9], ["緩和", "かんわ", "alleviation; mitigation; easing", "薬を飲んだら、痛みが少し緩和した。", 13], ["生涯", "しょうがい", "one's whole life; lifetime", "生涯を学び続けた。", 14], ["受講", "じゅこう", "attend a course; take a class", "彼女は料理の講座を受講している。", 14], ["消去法", "しょうきょほう", "method of elimination", "正解は消去法で選んだ。", 18], ["漁師", "りょうし", "fisherman", "彼は漁師です。", 19], ["実装", "じっそう", "implementation; to implement", "新しい機能を来週までに実装します。", 24], ["詰め込む", "つめこむ", "to pack tightly; to cram; to stuff", "彼は箱の中に本を詰め込んだ。", 24], ["不気味", "ぶきみ", "eerie; creepy; uncanny", "この古い館には不気味な気配がある。", 26], ["推理", "すいり", "reasoning; deduction; inference", "探偵は証拠から真犯人を推理した。", 30], ["悪どい", "あくどい", "wicked; villainous; devious", "彼は悪どいやり口で相手を困らせた。", 30]]}
+;
+const MONTHS = [{ month: 1, words: [] }, { month: 12, words: WORDS["12"] }, { month: 11, words: WORDS["11"] }];
+const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PAL = TangoMascot.current() || "shiba";
+const pal = (mood, size) => TangoMascot.svg(PAL, mood, size, { style: "village" });
+function make(tag, className = "", html = "") { const e = document.createElement(tag); e.className = className; e.innerHTML = html; return e; }
+function play(el, frames, duration, easing = "ease") { if (CALM) frames = [{ opacity: .3 }, { opacity: 1 }]; return el.animate(frames, { duration, easing }).finished.catch(() => {}); }
+
+// ---- The puffy stickers: a shape, a colour and where the word sits.
+const STAR = "M50 6Q56 6 63 30Q92 30 94 37Q96 44 74 60Q84 88 77 92Q71 96 50 79Q29 96 23 92Q16 88 26 60Q4 44 6 37Q8 30 37 30Q44 6 50 6Z";
+const SHAPES = [
+    { c: "#FF9DB4", d: "M50 92C-22 52 4-4 34 8Q46 13 50 26Q54 13 66 8C96-4 122 52 50 92Z", ty: "45%" },
+    { c: "#FFD86B", d: STAR, ty: "56%" },
+    { c: "#FF8F8F", d: "M50 94C24 90 4 58 9 36C13 18 34 18 50 24C66 18 87 18 91 36C96 58 76 90 50 94Z", ty: "58%", extra: `<path d="M50 28L30 12 45 16 50 3 55 16 70 12Z" fill="#6DBB74" stroke="#6DBB74" stroke-width="5" stroke-linejoin="round"/><g fill="#fff" opacity=".8"><circle cx="24" cy="42" r="2"/><circle cx="75" cy="42" r="2"/><circle cx="35" cy="76" r="2"/><circle cx="66" cy="76" r="2"/></g>` },
+    { c: "#A9DDF5", d: "M24 78C2 78 0 48 22 46C20 20 55 10 64 34C84 24 100 46 90 60C100 80 70 88 60 76C52 88 34 88 24 78Z", ty: "58%" },
+    { c: "#E5C09A", d: "M50 20C58 20 65 22 70 25C78 8 100 18 88 36C100 58 88 90 50 90S0 58 12 36C0 18 22 8 30 25C35 22 42 20 50 20Z", ty: "45%", extra: `<g fill="#3A2E31"><circle cx="34" cy="68" r="3.500"/><circle cx="66" cy="68" r="3.500"/><path d="M44 74Q50 80 56 74" fill="none" stroke="#3A2E31" stroke-width="2.500" stroke-linecap="round"/></g>` },
+    { c: "#C9B6F2", d: "M12 8L34 24Q50 18 66 24L88 8Q94 8 92 40C100 70 80 90 50 90S0 70 8 40Q6 8 12 8Z", ty: "48%", extra: `<g fill="#3A2E31"><circle cx="32" cy="70" r="3.500"/><circle cx="68" cy="70" r="3.500"/><path d="M43 73q4 5 7 0q4 5 7 0" fill="none" stroke="#3A2E31" stroke-width="2.500" stroke-linecap="round"/></g>` },
+    { c: "#B9E4C0", d: "M50 8C66 4 76 16 74 26C90 22 100 40 90 52C100 66 90 84 74 80C74 94 58 100 50 90C42 100 26 94 26 80C10 84 0 66 10 52C0 40 10 22 26 26C24 16 34 4 50 8Z", ty: "52%" },
+    { c: "#FFC196", d: "M50 8C78 8 96 26 94 52C92 78 74 92 50 92S8 78 6 52C4 26 22 8 50 8Z", ty: "50%" }
+];
+let gradient = 0;
+function stickerArt(kind) {
+    const s = SHAPES[kind], id = "g" + gradient++;
+    return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><radialGradient id="${id}" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".4" stop-color="${s.c}" stop-opacity=".75"/><stop offset="1" stop-color="${s.c}"/></radialGradient></defs>` +
+        `<path d="${s.d}" fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round"/>${s.extra || ""}<path d="${s.d}" fill="url(#${id})"/>${s.extra || ""}` +
+        `<ellipse cx="30" cy="30" rx="11" ry="6" fill="#fff" opacity=".9" transform="rotate(-35 30 30)"/><circle cx="45" cy="22" r="3" fill="#fff" opacity=".9"/></svg>`;
+}
+function sticker(word, kind, width, tag = "button") {
+    const el = make(tag, "sticker", stickerArt(kind) + `<b lang="ja">${word[0]}</b>`);
+    el.style.setProperty("--ty", SHAPES[kind].ty);
+    el.querySelector("b").style.fontSize = Math.max(13, Math.min(22, width * .74 / word[0].length)) + "px";
+    return el;
+}
+
+// Where the stickers land on a page: left, top, width, tilt. Deliberately uneven and overlapping.
+const SPOTS = [[24, 22, 128, -12], [150, 6, 104, 9], [248, 40, 100, -5], [92, 126, 118, 7], [214, 140, 132, 13], [20, 196, 108, 15], [128, 244, 110, -14], [234, 284, 106, -9], [34, 316, 126, -6]];
+const phone = document.querySelector(".phone");
+const arrow = d => `<svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+phone.innerHTML = `<div class="bar">${arrow("M15 5l-7 7 7 7")}最近の単語</div><div class="months"><button aria-label="前の月">${arrow("M15 5l-7 7 7 7")}</button><b></b><button aria-label="次の月">${arrow("M9 5l7 7-7 7")}</button></div><div class="book"></div><div class="dots"></div><div class="pal"></div><div class="say"></div><button class="trade">シール交換する</button><button class="all">交換しないで全部はる</button><div class="tabs"><span>記録</span><span>ニュース</span><span class="on">ホーム</span><span>検索</span><span>追加</span></div>`;
+const $ = q => phone.querySelector(q);
+const [older, newer] = phone.querySelectorAll(".months button");
+let at = 1, newest = 1, pageAt = 0, timer, have = new Set();
+const month = () => MONTHS[at];
+const pages = () => Math.max(1, Math.ceil(month().words.length / SPOTS.length));
+const kindOf = i => (i * 3 + Math.floor(i / 9)) % SHAPES.length;
+
+function draw(turn = 0) {
+    const book = make("div", "page-book", `<div class="rings">${"<i></i>".repeat(7)}</div><span class="deco" style="--c:#F2A7B4;left:250px;top:-9px;rotate:14deg"></span><span class="deco" style="--c:#A9CBB0;left:232px;bottom:-4px;rotate:-10deg"></span>`);
+    month().words.slice(pageAt * 9, pageAt * 9 + 9).forEach((word, n) => {
+        const i = pageAt * 9 + n, [x, y, w, r] = SPOTS[n], got = have.has(word[0]);
+        const el = got ? sticker(word, kindOf(i), w) : make("button", "ghost", "？");
+        el.style.cssText += `;left:${x - 4}px;top:${y * .88 + 6}px;width:${w}px;height:${w * .92}px;rotate:${r}deg`;
+        el.dataset.word = word[0];
+        el.onclick = () => got ? peel(word, kindOf(i), el) : trade(word, i);
+        book.append(el);
+    });
+    const old = $(".page-book"), holder = $(".book");
+    holder.replaceWith(book); book.classList.add("book");
+    if (turn) play(book, [{ transform: `perspective(900px) rotateY(${turn * 55}deg)`, opacity: .2 }, { transform: "none", opacity: 1 }], 330, "ease-out");
+    let from = null;
+    book.onpointerdown = e => from = e.clientX;
+    book.onpointerup = e => { if (from !== null && Math.abs(e.clientX - from) > 60) flip(e.clientX < from ? 1 : -1); from = null; };
+    const n = month().words.filter(w => have.has(w[0])).length;
+    $(".months b").innerHTML = `${month().month}月 <small>${n} / ${month().words.length}枚</small>`;
+    $(".dots").innerHTML = month().words.length ? Array.from({ length: pages() }, (_, i) => `<i class="${i === pageAt ? "on" : ""}"></i>`).join("") : "";
+    older.disabled = at === MONTHS.length - 1; newer.disabled = at === newest;
+    $(".trade").disabled = n === month().words.length;
+    $(".all").hidden = n === month().words.length;
+}
+const talk = (text, mood = "happy") => { $(".say").textContent = text; $(".pal").innerHTML = pal(mood, 90); };
+function flip(step) {
+    if (pageAt + step < 0 || pageAt + step >= pages()) return;
+    pageAt += step; draw(step);
+}
+function veil(...children) {
+    const v = make("div", "veil"); v.append(...children); phone.append(v);
+    v.onclick = e => { if (e.target === v) v.remove(); };
+    play(children[0], [{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.05)", opacity: 1, offset: .7 }, { transform: "none" }], 360);
+    return v;
+}
+// Peel a sticker off the page and read its word.
+async function peel(word, kind, el) {
+    if (phone.querySelector(".veil")) return;
+    await play(el, [{ transform: "none" }, { transform: "skew(-10deg, 4deg) scale(1.1) translateY(-8px)" }, { transform: "scale(1.3) translateY(-20px)", opacity: 0 }], 330, "ease-in");
+    const [text, reading, meaning, example, day] = word, big = make("div", "big-sticker");
+    big.append(sticker(word, kind, 170, "span"));
+    const card = make("div", "card2", `<span class="read">${reading}</span><span class="mean">${meaning}</span><span class="ex" lang="ja">${example}</span><span class="day">${month().month}月${day}日に追加</span>`);
+    card.prepend(big);
+    const back = make("button", "main-btn", "はりなおす");
+    const v = veil(card, back);
+    back.onclick = () => { v.remove(); play(el, [{ transform: "scale(1.4) translateY(-16px)" }, { transform: "scale(.92)", offset: .7 }, { transform: "none" }], 300); };
+}
+// シール交換: the mascot offers a sticker; say what its word means to get it.
+function trade(word, i) {
+    if (phone.querySelector(".veil")) return;
+    const wrong = [...month().words, ...MONTHS[2].words].map(w => w[2]).filter(m => m !== word[2]).sort(() => Math.random() - .5).slice(0, 2);
+    const card = make("div", "card2", `<span class="swap">${pal("cheer", 84)}<span>シール交換しよ！<br>この言葉の意味は？</span></span>`), big = make("div", "big-sticker"), answers = make("div", "answers");
+    big.append(sticker(word, kindOf(i), 170, "span"));
+    card.append(big, answers);
+    const v = veil(card);
+    for (const meaning of [word[2], ...wrong].sort(() => Math.random() - .5)) {
+        const b = make("button", "", meaning); b.lang = "en";
+        b.onclick = async () => {
+            if (meaning !== word[2]) { b.classList.add("no"); b.disabled = true; play(card, [{ transform: "rotate(0)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(4deg)" }, { transform: "rotate(0)" }], 350); return; }
+            have.add(word[0]);
+            await play(card, [{ transform: "none", opacity: 1 }, { transform: "scale(.2) translateY(200px)", opacity: 0 }], 300, "ease-in");
+            v.remove(); pageAt = Math.floor(i / 9); draw();
+            const placed = $(`[data-word="${word[0]}"]`);
+            play(placed, [{ transform: "translateY(-40px) scale(1.8)", opacity: 0 }, { transform: "scale(.88)", opacity: 1, offset: .65 }, { transform: "scale(1.06)", offset: .82 }, { transform: "none" }], 450, "ease-out");
+            talk("ぺたっ！交換してくれてありがとう！", "cheer");
+        };
+        answers.append(b);
+    }
+}
+function show(index) {
+    clearTimeout(timer); at = index; pageAt = 0; phone.querySelector(".veil")?.remove();
+    draw(-1);
+    talk(month().words.length ? "「？」をタップするか、シール交換してね！" : `${month().month}月はまだ0枚。前の月を開くね！`, month().words.length ? "happy" : "encourage");
+}
+older.onclick = () => show(at + 1);
+newer.onclick = () => show(at - 1);
+$(".trade").onclick = () => { const i = month().words.findIndex(w => !have.has(w[0])); if (i >= 0) trade(month().words[i], i); };
+$(".all").onclick = () => { month().words.forEach(w => have.add(w[0])); draw(); phone.querySelectorAll(".page-book .sticker").forEach((el, n) => play(el, [{ transform: "scale(1.7)", opacity: 0 }, { transform: "scale(.9)", opacity: 1, offset: .7 }, { transform: "none" }], 300 + n * 60)); talk("ぜんぶはったよ！", "cheer"); };
+function restart(empty) {
+    document.getElementById("start-now").setAttribute("aria-pressed", !empty);
+    document.getElementById("start-empty").setAttribute("aria-pressed", empty);
+    // A few stickers are already stuck in; the rest are won by trading.
+    have = new Set([...MONTHS[1].words, ...MONTHS[2].words].filter((_, i) => i % 9 !== 2 && i % 9 !== 4 && i % 9 !== 6).map(w => w[0]));
+    newest = empty ? 0 : 1; show(newest);
+    if (empty) timer = setTimeout(() => show(1), 2300);
+}
+document.getElementById("start-now").onclick = () => restart(false);
+document.getElementById("start-empty").onclick = () => restart(true);
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (document.documentElement.clientWidth - 28) / 393));
+addEventListener("resize", fit); fit(); restart(false);
+}
+</script>
+</body></html>

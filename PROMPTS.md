@@ -328,3 +328,5 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - A way to see recently added words, one month back (or the month before when this month has none), with a playful animation instead of a list → three working mockups in `dev/mockups/recent-words/` (A conveyor-belt sushi, B capsule machine, C stamp calendar); found that Tango never saved when a word was added, but the days up to 2026-12-08 are in Git; waiting for a pick.
 - Stamp calendar, but with a different stamp; suggest some → drew six stamps to try on the calendar (はなまる, 肉球, マスコット, はんこ, だるま, おにぎり); waiting for a pick; nothing changed in the app.
 - None of the stamps feel right → drew four different styles (駅スタンプ, ぷっくりシール, 墨の丸, マステ), without the count bubbles; waiting for a pick; nothing changed in the app.
+- What are cute calendar ideas, like シール交換? I still don't like the ordered look → suggested a sticker book, sticker trading, a decorated planner and jumbled pouches; nothing built.
+- Mockup → built a working puffy sticker book with シール交換 (answer the meaning to win a sticker) in `dev/mockups/recent-words/book.html`; waiting for their view; nothing changed in the app.

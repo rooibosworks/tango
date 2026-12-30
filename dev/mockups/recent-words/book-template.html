@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recently added words</title>
+<meta name="claude:search" content="Interactive mockup of a sticker book of recently added Japanese words for the Tango vocabulary app, shown in a phone frame. Puffy stickers lie scattered on binder pages; you trade stickers with the mascot by answering what a word means, and peel one off to read it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>/*TANGO_CSS*/</style>
+<style>/*COZY_CSS*/</style>
+<style>
+/* ---- The mockup page itself ---- */
+:root, body { color-scheme: only light; }
+body { margin: 0; color: var(--ink); font: 16px/1.55 var(--font-sans); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 14px 48px; }
+.wrap > h1 { margin: 0 0 4px; font-size: 32px; line-height: 1.1; font-weight: 800; }
+.lead { margin: 0 0 14px; max-width: 66ch; color: var(--ink-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.chip { min-height: 44px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 99px; background: var(--surface); color: var(--ink); font: 700 14px/1.2 var(--font-sans); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand-fill); }
+.options { display: grid; grid-template-columns: minmax(0, 393px); justify-content: center; } .option:not([data-kind=calendar]), #pick, .door { display: none !important; }
+.option h2, .door h2 { margin: 0; font-size: 19px; line-height: 26px; font-weight: 800; }
+.option h2 em { margin-left: 6px; padding: 3px 10px; border-radius: 99px; background: var(--ok); color: var(--on-ok); font-size: 13px; font-style: normal; }
+.option > p, .door p { margin: 2px 0 10px; min-height: 66px; color: var(--ink-muted); font-size: 14px; line-height: 22px; }
+.door { margin-top: 36px; }
+.door p { min-height: 0; max-width: 60ch; }
+.door img { display: block; width: min(100%, 393px); border: 3px solid var(--edge); border-radius: 40px; }
+.pick { display: none; }
+@media (max-width: 1240px) {
+    .pick { display: flex; }
+    .options { grid-template-columns: minmax(0, 393px); justify-content: center; }
+    .option { display: none; }
+    .option.is-picked { display: block; }
+    .option > p { min-height: 0; }
+}
+
+/* ---- The phone ---- */
+.phone { position: relative; width: 393px; height: 793px; overflow: hidden; zoom: var(--k, 1); outline: 3px solid var(--edge); outline-offset: -3px; border-radius: 40px; background-color: var(--bg); background-image: radial-gradient(var(--dot) 4px, transparent 4.5px), radial-gradient(var(--dot) 4px, transparent 4.5px); background-size: 52px 52px; background-position: 0 0, 26px 26px; user-select: none; -webkit-user-select: none; }
+.phone * { box-sizing: border-box; }
+.phone svg { display: block; }
+.bar { display: flex; align-items: center; gap: 6px; height: 56px; padding: 0 18px; background: var(--brand-fill); color: var(--on-brand-fill); border-bottom: 2px dashed var(--stitch); font-size: 21px; font-weight: 700; }
+.bar .tg-icon { width: 24px; height: 24px; margin-left: -6px; }
+.months { display: flex; align-items: center; justify-content: center; gap: 8px; height: 60px; }
+.months button { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--edge); border-radius: 50%; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); cursor: pointer; }
+.months button:disabled { opacity: .35; box-shadow: none; }
+.months b { min-width: 170px; text-align: center; font-size: 20px; line-height: 28px; font-weight: 800; }
+.months small { margin-left: 6px; color: var(--ink-muted); font-size: 14px; font-weight: 700; }
+.scene { position: absolute; left: 0; right: 0; top: 116px; bottom: 96px; }
+.tabs { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 6; display: flex; height: 72px; padding: 6px; border: 3px solid var(--edge); border-radius: 99px; background: var(--surface); box-shadow: var(--puff); }
+.tabs span { flex: 1; display: grid; place-items: center; border-radius: 99px; color: var(--ink-muted); font-size: 12px; font-weight: 700; }
+.tabs span.on { background: var(--sakura-soft); color: var(--ink); }
+.say { position: absolute; z-index: 4; padding: 7px 14px 8px; border: 3px solid var(--edge); border-radius: 20px 20px 20px 6px; background: var(--surface); box-shadow: var(--puff-sm); font-size: 14px; line-height: 20px; font-weight: 700; }
+.main-btn { position: absolute; left: 50%; bottom: 8px; width: 260px; margin-left: -130px; min-height: 50px; border: 0; border-radius: 99px; background: var(--brand-fill); color: var(--on-brand-fill); box-shadow: 0 4px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); font: 700 17px/1 var(--font-sans); cursor: pointer; }
+.main-btn:disabled { opacity: .5; }
+
+.wrap { max-width: 440px; }
+.page-book { position: absolute; left: 12px; right: 12px; top: 118px; height: 424px; border: 3px solid var(--edge); border-radius: 26px; background: var(--surface) radial-gradient(var(--sakura-soft) 1.500px, transparent 2px) 0 0 / 22px 22px; box-shadow: var(--puff); transform-origin: 0 50%; touch-action: pan-y; }
+.rings { position: absolute; left: -9px; top: 36px; bottom: 36px; z-index: 6; display: flex; flex-direction: column; justify-content: space-between; }
+.rings i { width: 28px; height: 11px; border-radius: 8px; background: linear-gradient(#fff, #B9AEB2 60%, #8D8084); box-shadow: 0 2px 2px #0003; }
+.deco { position: absolute; width: 74px; height: 24px; opacity: .75; background: repeating-linear-gradient(45deg, var(--c) 0 8px, color-mix(in srgb, var(--c) 45%, #fff) 8px 14px); }
+.sticker, .ghost { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: #2A2022; }
+.sticker svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 4px #5a2a3540); }
+.sticker b, .ghost b { position: absolute; left: 0; right: 0; top: var(--ty, 50%); translate: 0 -50%; text-align: center; white-space: nowrap; font-weight: 800; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff; }
+.ghost { border: 2.500px dashed var(--edge); border-radius: 46% 54% 50% 50% / 55% 48% 52% 45%; color: var(--ink-muted); font-size: 26px; font-weight: 800; }
+.dots { position: absolute; left: 0; right: 0; top: 551px; display: flex; justify-content: center; gap: 8px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--edge); }
+.dots i.on { background: var(--brand-fill); }
+.pal { position: absolute; left: 8px; top: 562px; z-index: 3; }
+.say { left: 96px; top: 569px; right: 14px; min-height: 44px; display: flex; align-items: center; }
+.trade { position: absolute; left: 96px; right: 14px; top: 629px; min-height: 46px; border: 0; border-radius: 99px; background: var(--brand-fill); color: var(--on-brand-fill); box-shadow: 0 4px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); font: 700 17px/1 var(--font-sans); cursor: pointer; }
+.trade:disabled { opacity: .5; }
+.all { position: absolute; left: 96px; right: 14px; top: 684px; min-height: 0; border: 0; background: none; color: var(--ink-muted); font: 500 13px/18px var(--font-sans); text-decoration: underline; cursor: pointer; }
+.veil { position: absolute; inset: 0; z-index: 20; display: grid; align-content: center; justify-items: center; gap: 14px; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.card2 { width: 320px; padding: 22px 20px; display: grid; justify-items: center; gap: 8px; border: 3px solid var(--edge); border-radius: 34px; background: var(--surface); box-shadow: 0 6px 0 var(--edge); text-align: center; }
+.card2 .big-sticker { position: relative; width: 170px; height: 150px; }
+.card2 .big-sticker .sticker { left: 0; top: 0; width: 170px; height: 150px; }
+.card2 .read { color: var(--sakura-ink); font-weight: 700; }
+.card2 .mean { font-size: 19px; line-height: 26px; font-weight: 800; }
+.card2 .ex, .card2 .day { color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+.card2 .swap { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
+.card2 .answers { display: grid; gap: 8px; width: 100%; }
+.card2 .answers button { min-height: 46px; padding: 6px 12px; border: 2px solid var(--edge); border-radius: 18px; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); font: 700 15px/1.25 var(--font-sans); cursor: pointer; }
+.card2 .answers button.no { opacity: .35; }
+.veil .main-btn { position: static; margin: 0; width: 220px; }
+</style></head><body>
+<div class="wrap">
+<h1>Your シール帳</h1>
+<p class="lead">Everything works. Tap シール交換 to win a sticker, tap a sticker to peel it off and read the word, and swipe the page to turn it.</p>
+<div class="chips"><button class="chip" id="start-now" aria-pressed="true">This month has words</button><button class="chip" id="start-empty" aria-pressed="false">This month has 0: goes back a month</button></div>
+<div class="phone" lang="ja"></div>
+</div>
+<script>
+window.t = key => key;
+/*MASCOT_JS*/
+</script>
+<script>
+{
+const WORDS = /*WORDS*/;
+const MONTHS = [{ month: 1, words: [] }, { month: 12, words: WORDS["12"] }, { month: 11, words: WORDS["11"] }];
+const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PAL = TangoMascot.current() || "shiba";
+const pal = (mood, size) => TangoMascot.svg(PAL, mood, size, { style: "village" });
+function make(tag, className = "", html = "") { const e = document.createElement(tag); e.className = className; e.innerHTML = html; return e; }
+function play(el, frames, duration, easing = "ease") { if (CALM) frames = [{ opacity: .3 }, { opacity: 1 }]; return el.animate(frames, { duration, easing }).finished.catch(() => {}); }
+
+// ---- The puffy stickers: a shape, a colour and where the word sits.
+const STAR = "M50 6Q56 6 63 30Q92 30 94 37Q96 44 74 60Q84 88 77 92Q71 96 50 79Q29 96 23 92Q16 88 26 60Q4 44 6 37Q8 30 37 30Q44 6 50 6Z";
+const SHAPES = [
+    { c: "#FF9DB4", d: "M50 92C-22 52 4-4 34 8Q46 13 50 26Q54 13 66 8C96-4 122 52 50 92Z", ty: "45%" },
+    { c: "#FFD86B", d: STAR, ty: "56%" },
+    { c: "#FF8F8F", d: "M50 94C24 90 4 58 9 36C13 18 34 18 50 24C66 18 87 18 91 36C96 58 76 90 50 94Z", ty: "58%", extra: `<path d="M50 28L30 12 45 16 50 3 55 16 70 12Z" fill="#6DBB74" stroke="#6DBB74" stroke-width="5" stroke-linejoin="round"/><g fill="#fff" opacity=".8"><circle cx="24" cy="42" r="2"/><circle cx="75" cy="42" r="2"/><circle cx="35" cy="76" r="2"/><circle cx="66" cy="76" r="2"/></g>` },
+    { c: "#A9DDF5", d: "M24 78C2 78 0 48 22 46C20 20 55 10 64 34C84 24 100 46 90 60C100 80 70 88 60 76C52 88 34 88 24 78Z", ty: "58%" },
+    { c: "#E5C09A", d: "M50 20C58 20 65 22 70 25C78 8 100 18 88 36C100 58 88 90 50 90S0 58 12 36C0 18 22 8 30 25C35 22 42 20 50 20Z", ty: "45%", extra: `<g fill="#3A2E31"><circle cx="34" cy="68" r="3.500"/><circle cx="66" cy="68" r="3.500"/><path d="M44 74Q50 80 56 74" fill="none" stroke="#3A2E31" stroke-width="2.500" stroke-linecap="round"/></g>` },
+    { c: "#C9B6F2", d: "M12 8L34 24Q50 18 66 24L88 8Q94 8 92 40C100 70 80 90 50 90S0 70 8 40Q6 8 12 8Z", ty: "48%", extra: `<g fill="#3A2E31"><circle cx="32" cy="70" r="3.500"/><circle cx="68" cy="70" r="3.500"/><path d="M43 73q4 5 7 0q4 5 7 0" fill="none" stroke="#3A2E31" stroke-width="2.500" stroke-linecap="round"/></g>` },
+    { c: "#B9E4C0", d: "M50 8C66 4 76 16 74 26C90 22 100 40 90 52C100 66 90 84 74 80C74 94 58 100 50 90C42 100 26 94 26 80C10 84 0 66 10 52C0 40 10 22 26 26C24 16 34 4 50 8Z", ty: "52%" },
+    { c: "#FFC196", d: "M50 8C78 8 96 26 94 52C92 78 74 92 50 92S8 78 6 52C4 26 22 8 50 8Z", ty: "50%" }
+];
+let gradient = 0;
+function stickerArt(kind) {
+    const s = SHAPES[kind], id = "g" + gradient++;
+    return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><radialGradient id="${id}" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".4" stop-color="${s.c}" stop-opacity=".75"/><stop offset="1" stop-color="${s.c}"/></radialGradient></defs>` +
+        `<path d="${s.d}" fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round"/>${s.extra || ""}<path d="${s.d}" fill="url(#${id})"/>${s.extra || ""}` +
+        `<ellipse cx="30" cy="30" rx="11" ry="6" fill="#fff" opacity=".9" transform="rotate(-35 30 30)"/><circle cx="45" cy="22" r="3" fill="#fff" opacity=".9"/></svg>`;
+}
+function sticker(word, kind, width, tag = "button") {
+    const el = make(tag, "sticker", stickerArt(kind) + `<b lang="ja">${word[0]}</b>`);
+    el.style.setProperty("--ty", SHAPES[kind].ty);
+    el.querySelector("b").style.fontSize = Math.max(13, Math.min(22, width * .74 / word[0].length)) + "px";
+    return el;
+}
+
+// Where the stickers land on a page: left, top, width, tilt. Deliberately uneven and overlapping.
+const SPOTS = [[24, 22, 128, -12], [150, 6, 104, 9], [248, 40, 100, -5], [92, 126, 118, 7], [214, 140, 132, 13], [20, 196, 108, 15], [128, 244, 110, -14], [234, 284, 106, -9], [34, 316, 126, -6]];
+const phone = document.querySelector(".phone");
+const arrow = d => `<svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+phone.innerHTML = `<div class="bar">${arrow("M15 5l-7 7 7 7")}最近の単語</div><div class="months"><button aria-label="前の月">${arrow("M15 5l-7 7 7 7")}</button><b></b><button aria-label="次の月">${arrow("M9 5l7 7-7 7")}</button></div><div class="book"></div><div class="dots"></div><div class="pal"></div><div class="say"></div><button class="trade">シール交換する</button><button class="all">交換しないで全部はる</button><div class="tabs"><span>記録</span><span>ニュース</span><span class="on">ホーム</span><span>検索</span><span>追加</span></div>`;
+const $ = q => phone.querySelector(q);
+const [older, newer] = phone.querySelectorAll(".months button");
+let at = 1, newest = 1, pageAt = 0, timer, have = new Set();
+const month = () => MONTHS[at];
+const pages = () => Math.max(1, Math.ceil(month().words.length / SPOTS.length));
+const kindOf = i => (i * 3 + Math.floor(i / 9)) % SHAPES.length;
+
+function draw(turn = 0) {
+    const book = make("div", "page-book", `<div class="rings">${"<i></i>".repeat(7)}</div><span class="deco" style="--c:#F2A7B4;left:250px;top:-9px;rotate:14deg"></span><span class="deco" style="--c:#A9CBB0;left:232px;bottom:-4px;rotate:-10deg"></span>`);
+    month().words.slice(pageAt * 9, pageAt * 9 + 9).forEach((word, n) => {
+        const i = pageAt * 9 + n, [x, y, w, r] = SPOTS[n], got = have.has(word[0]);
+        const el = got ? sticker(word, kindOf(i), w) : make("button", "ghost", "？");
+        el.style.cssText += `;left:${x - 4}px;top:${y * .88 + 6}px;width:${w}px;height:${w * .92}px;rotate:${r}deg`;
+        el.dataset.word = word[0];
+        el.onclick = () => got ? peel(word, kindOf(i), el) : trade(word, i);
+        book.append(el);
+    });
+    const old = $(".page-book"), holder = $(".book");
+    holder.replaceWith(book); book.classList.add("book");
+    if (turn) play(book, [{ transform: `perspective(900px) rotateY(${turn * 55}deg)`, opacity: .2 }, { transform: "none", opacity: 1 }], 330, "ease-out");
+    let from = null;
+    book.onpointerdown = e => from = e.clientX;
+    book.onpointerup = e => { if (from !== null && Math.abs(e.clientX - from) > 60) flip(e.clientX < from ? 1 : -1); from = null; };
+    const n = month().words.filter(w => have.has(w[0])).length;
+    $(".months b").innerHTML = `${month().month}月 <small>${n} / ${month().words.length}枚</small>`;
+    $(".dots").innerHTML = month().words.length ? Array.from({ length: pages() }, (_, i) => `<i class="${i === pageAt ? "on" : ""}"></i>`).join("") : "";
+    older.disabled = at === MONTHS.length - 1; newer.disabled = at === newest;
+    $(".trade").disabled = n === month().words.length;
+    $(".all").hidden = n === month().words.length;
+}
+const talk = (text, mood = "happy") => { $(".say").textContent = text; $(".pal").innerHTML = pal(mood, 90); };
+function flip(step) {
+    if (pageAt + step < 0 || pageAt + step >= pages()) return;
+    pageAt += step; draw(step);
+}
+function veil(...children) {
+    const v = make("div", "veil"); v.append(...children); phone.append(v);
+    v.onclick = e => { if (e.target === v) v.remove(); };
+    play(children[0], [{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.05)", opacity: 1, offset: .7 }, { transform: "none" }], 360);
+    return v;
+}
+// Peel a sticker off the page and read its word.
+async function peel(word, kind, el) {
+    if (phone.querySelector(".veil")) return;
+    await play(el, [{ transform: "none" }, { transform: "skew(-10deg, 4deg) scale(1.1) translateY(-8px)" }, { transform: "scale(1.3) translateY(-20px)", opacity: 0 }], 330, "ease-in");
+    const [text, reading, meaning, example, day] = word, big = make("div", "big-sticker");
+    big.append(sticker(word, kind, 170, "span"));
+    const card = make("div", "card2", `<span class="read">${reading}</span><span class="mean">${meaning}</span><span class="ex" lang="ja">${example}</span><span class="day">${month().month}月${day}日に追加</span>`);
+    card.prepend(big);
+    const back = make("button", "main-btn", "はりなおす");
+    const v = veil(card, back);
+    back.onclick = () => { v.remove(); play(el, [{ transform: "scale(1.4) translateY(-16px)" }, { transform: "scale(.92)", offset: .7 }, { transform: "none" }], 300); };
+}
+// シール交換: the mascot offers a sticker; say what its word means to get it.
+function trade(word, i) {
+    if (phone.querySelector(".veil")) return;
+    const wrong = [...month().words, ...MONTHS[2].words].map(w => w[2]).filter(m => m !== word[2]).sort(() => Math.random() - .5).slice(0, 2);
+    const card = make("div", "card2", `<span class="swap">${pal("cheer", 84)}<span>シール交換しよ！<br>この言葉の意味は？</span></span>`), big = make("div", "big-sticker"), answers = make("div", "answers");
+    big.append(sticker(word, kindOf(i), 170, "span"));
+    card.append(big, answers);
+    const v = veil(card);
+    for (const meaning of [word[2], ...wrong].sort(() => Math.random() - .5)) {
+        const b = make("button", "", meaning); b.lang = "en";
+        b.onclick = async () => {
+            if (meaning !== word[2]) { b.classList.add("no"); b.disabled = true; play(card, [{ transform: "rotate(0)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(4deg)" }, { transform: "rotate(0)" }], 350); return; }
+            have.add(word[0]);
+            await play(card, [{ transform: "none", opacity: 1 }, { transform: "scale(.2) translateY(200px)", opacity: 0 }], 300, "ease-in");
+            v.remove(); pageAt = Math.floor(i / 9); draw();
+            const placed = $(`[data-word="${word[0]}"]`);
+            play(placed, [{ transform: "translateY(-40px) scale(1.8)", opacity: 0 }, { transform: "scale(.88)", opacity: 1, offset: .65 }, { transform: "scale(1.06)", offset: .82 }, { transform: "none" }], 450, "ease-out");
+            talk("ぺたっ！交換してくれてありがとう！", "cheer");
+        };
+        answers.append(b);
+    }
+}
+function show(index) {
+    clearTimeout(timer); at = index; pageAt = 0; phone.querySelector(".veil")?.remove();
+    draw(-1);
+    talk(month().words.length ? "「？」をタップするか、シール交換してね！" : `${month().month}月はまだ0枚。前の月を開くね！`, month().words.length ? "happy" : "encourage");
+}
+older.onclick = () => show(at + 1);
+newer.onclick = () => show(at - 1);
+$(".trade").onclick = () => { const i = month().words.findIndex(w => !have.has(w[0])); if (i >= 0) trade(month().words[i], i); };
+$(".all").onclick = () => { month().words.forEach(w => have.add(w[0])); draw(); phone.querySelectorAll(".page-book .sticker").forEach((el, n) => play(el, [{ transform: "scale(1.7)", opacity: 0 }, { transform: "scale(.9)", opacity: 1, offset: .7 }, { transform: "none" }], 300 + n * 60)); talk("ぜんぶはったよ！", "cheer"); };
+function restart(empty) {
+    document.getElementById("start-now").setAttribute("aria-pressed", !empty);
+    document.getElementById("start-empty").setAttribute("aria-pressed", empty);
+    // A few stickers are already stuck in; the rest are won by trading.
+    have = new Set([...MONTHS[1].words, ...MONTHS[2].words].filter((_, i) => i % 9 !== 2 && i % 9 !== 4 && i % 9 !== 6).map(w => w[0]));
+    newest = empty ? 0 : 1; show(newest);
+    if (empty) timer = setTimeout(() => show(1), 2300);
+}
+document.getElementById("start-now").onclick = () => restart(false);
+document.getElementById("start-empty").onclick = () => restart(true);
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (document.documentElement.clientWidth - 28) / 393));
+addEventListener("resize", fit); fit(); restart(false);
+}
+</script>
+</body></html>
