@@ -130,10 +130,11 @@ body { margin: 0; color: var(--ink); font: 16px/1.55 var(--font-sans); }
 .fan-count b { display: block; font-size: 17px; }
 .phone button:focus-visible, .chip:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .noren i { animation: none; } .leaf { transition: none; } }
+.days button[data-stamp=washi] > span, .days button[data-stamp=sumi] > span { position: relative; font-size: 14px; }
 </style></head><body>
 <div class="wrap">
 <h1>Recently added words</h1>
-<p class="lead">Your stamp calendar, with six stamps to try. The words are a sample of your own, from November and December.</p>
+<p class="lead">Your stamp calendar, with four new stamp styles to try. The words are a sample of your own, from November and December.</p>
 <div class="chips pick" id="pick"></div>
 <div class="chips"><button class="chip" id="start-now" aria-pressed="true">This month has words</button><button class="chip" id="start-empty" aria-pressed="false">This month has 0: goes back a month</button></div>
 <div class="options">
@@ -366,17 +367,32 @@ function gacha(phone, scene) {
 }
 
 // ---------------------------------------------------------------- C: stamp calendar
-// The stamps to choose from. Each is drawn in a square from -50 to 50.
-const art = inside => size => `<svg width="${size}" height="${size}" viewBox="-50 -50 100 100">${inside}</svg>`;
+// The stamp styles to choose from. Each takes the day and gives a drawing in a square from -50 to 50.
+const art = (inside, size = 46) => `<svg width="${size}" height="${size}" viewBox="-50 -50 100 100">${inside}</svg>`;
+const tilt = day => (day * 37) % 25 - 12;
+// Rubber-stamp ink: rough edges and a few missed spots.
+document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute"><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.500" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 0 0 2.900" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>`);
+// Station stamp pictures: Fuji, torii, train, blossom.
+const PLACES = [
+    `<path d="M-28 16L-7-18H7L28 16Z"/><path d="M-13-8L-7-18H7L13-8 7-4 0-10-7-4Z" fill="#fff"/><circle cx="20" cy="-19" r="6"/>`,
+    `<path d="M-28-20Q0-12 28-20L26-11Q0-5-26-11Z"/><path d="M-21-5H21V1H-21ZM-17-11H-10L-12 24H-19ZM10-11H17L19 24H12Z"/>`,
+    `<rect x="-20" y="-24" width="40" height="40" rx="11"/><rect x="-13" y="-16" width="26" height="15" rx="3" fill="#fff"/><circle cx="-10" cy="7" r="4" fill="#fff"/><circle cx="10" cy="7" r="4" fill="#fff"/><path d="M-11 17L-18 27M11 17L18 27" stroke="currentColor" stroke-width="5" fill="none"/>`,
+    [0, 72, 144, 216, 288].map(a => `<path d="M0 0C-20-10-18-30-6-29L0-23 6-29C18-30 20-10 0 0Z" transform="rotate(${a})"/>`).join("") + `<circle r="6" fill="#fff"/>`
+];
+const INKS = ["#2E5FA3", "#B83A2E", "#2F7D5C", "#8A3F7E"];
+const STICKERS = [
+    ["#F6B93B", "M0-34L10-12 34-9 16 7 21 32 0 19-21 32-16 7-34-9-10-12Z"],
+    ["#E8607A", "M0 32C-48 2-34-34-14-30-6-29-1-23 0-18 1-23 6-29 14-30 34-34 48 2 0 32Z"],
+    ["#4CB5AE", "M-18 22A16 16 0 0 1-18-10 20 20 0 0 1 18-18 18 18 0 0 1 20 22Z"],
+    ["#8E7CD8", "M0-34A34 34 0 1 0 30 18 27 27 0 0 1 0-34Z"]
+];
 const STAMPS = {
-    hanamaru: ["はなまる", art(`<g fill="none" stroke="#C0392F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-8)"><path d="M1 1C7-2 8 9-1 9-12 9-12-10 2-11 17-12 20 12 5 18-13 25-28 8-21-9-14-27 17-29 27-12"/><path d="M27-12C38-22 45-6 34 1 47 6 41 24 29 21 33 36 16 43 9 33 4 46-15 45-16 32-28 41-43 29-33 18-47 16-47-4-33-5-45-15-36-33-23-27-27-42-7-49 0-36 7-49 27-43 24-30 36-37 45-24 27-12"/></g>`)],
-    paw: ["肉球", art(`<g fill="#D9707F" transform="rotate(-14)"><path d="M0 0C14 0 29 17 25 29 20 40 10 30 0 30S-20 40-25 29C-29 17-14 0 0 0Z"/><ellipse cx="-31" cy="-4" rx="10" ry="13" transform="rotate(-28 -31 -4)"/><ellipse cx="-12" cy="-22" rx="10.5" ry="14"/><ellipse cx="13" cy="-22" rx="10.5" ry="14"/><ellipse cx="32" cy="-4" rx="10" ry="13" transform="rotate(28 32 -4)"/></g>`)],
-    mascot: ["マスコット", size => `<span class="face">${TangoMascot.svg(PAL, "happy", size * 1.2, { seasonal: false, style: "fluffy" })}</span>`],
-    hanko: ["はんこ", art(`<g transform="rotate(-7)"><circle r="40" fill="#C0392F"/><circle r="32" fill="none" stroke="#fff" stroke-width="2.5"/><text y="16" text-anchor="middle" font-family="'Hiragino Mincho ProN','Noto Serif JP',serif" font-size="46" font-weight="800" fill="#fff">語</text></g>`)],
-    daruma: ["だるま", art(`<path d="M0-42C25-42 33-22 33-10 45 4 44 40 0 42-44 40-45 4-33-10-33-22-25-42 0-42Z" fill="#C8433A"/><ellipse cy="-14" rx="24" ry="19" fill="#FFF1E2"/><circle cx="-10" cy="-15" r="5.5" fill="#2A2022"/><circle cx="10" cy="-15" r="5.5" fill="#2A2022"/><path d="M-20-25q9-7 16 0M4-25q9-7 16 0M-9-3q9 6 18 0" fill="none" stroke="#2A2022" stroke-width="3.500" stroke-linecap="round"/><path d="M-17 14Q0 24 17 14M-20 27Q0 36 20 27" fill="none" stroke="#F2C14E" stroke-width="4" stroke-linecap="round"/>`)],
-    onigiri: ["おにぎり", art(`<path d="M0-40C9-40 17-28 28-10S46 24 34 34 12 38 0 38-22 44-34 34-39 8-28-10-9-40 0-40Z" fill="#FFFDF8" stroke="#8C7266" stroke-width="3.500"/><rect x="-15" y="14" width="30" height="25" rx="4" fill="#38423A"/><circle cx="-11" cy="-3" r="4" fill="#2A2022"/><circle cx="11" cy="-3" r="4" fill="#2A2022"/><path d="M-6 4q6 6 12 0" fill="none" stroke="#2A2022" stroke-width="3" stroke-linecap="round"/><ellipse cx="-21" cy="5" rx="6" ry="4" fill="#F2A7B4"/><ellipse cx="21" cy="5" rx="6" ry="4" fill="#F2A7B4"/>`)]
+    eki: ["駅スタンプ", day => art(`<g filter="url(#ink)" transform="rotate(${tilt(day)})" fill="currentColor" style="color:${INKS[day % 4]}"><circle r="44" fill="none" stroke="currentColor" stroke-width="5"/><circle r="36" fill="none" stroke="currentColor" stroke-width="1.800"/><g transform="scale(1.050)">${PLACES[day % 4]}</g></g>`)],
+    seal: ["ぷっくりシール", day => { const [color, path] = STICKERS[day % 4]; return art(`<g transform="rotate(${tilt(day)}) scale(1.150)"><path d="${path}" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round" style="filter:drop-shadow(0 3px 2px #0004)"/><path d="${path}" fill="${color}" stroke="${color}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="-12" cy="-10" rx="9" ry="5" transform="rotate(-35 -12 -10)" fill="#fff" opacity=".75"/></g>`); }],
+    sumi: ["墨の丸", day => art(`<g filter="url(#ink)" transform="rotate(${tilt(day) * 6})" fill="none" stroke="#2B2426" stroke-linecap="round"><path d="M14-36C-14-44-40-22-38 6S-8 42 16 36 42 12 36-10 24-30 18-33" stroke-width="10"/><path d="M-30-18C-18-34 0-40 20-36" stroke-width="4" opacity=".6"/></g>`)],
+    washi: ["マステ", day => art(`<g transform="rotate(${tilt(day) * 1.600})" opacity=".85"><path d="M-47-20L47-20 42-12 47-4 42 4 47 12 42 20-47 20-42 12-47 4-42-4-47-12Z" fill="${["#F2A7B4", "#A9CBB0", "#F5CF7A", "#B6C3E6"][day % 4]}"/><path d="M-30-20L-44 6M-6-20L-30 20M18-20L-6 20M42-20L18 20M44 2L32 20" stroke="#fff" stroke-width="8" opacity=".45"/></g>`)]
 };
-let stamp = "hanamaru";
+let stamp = "eki";
 
 function calendar(phone, scene) {
     let page = null, month, cards = [], at = 0, dayButtons = {};
@@ -392,8 +408,9 @@ function calendar(phone, scene) {
         dayButtons = {};
         for (let day = 1; day <= total; day++) {
             const n = month.words.filter(word => word[4] === day).length;
-            const cell = n ? make("button", "", `${STAMPS[stamp][1](Math.min(46, 38 + n))}<span>${day}</span><em>${n}</em>`) : make("span", "", day);
+            const cell = n ? make("button", "", `${STAMPS[stamp][1](day)}<span>${day}</span>`) : make("span", "", day);
             if (n) { dayButtons[day] = cell; cell.onclick = () => pickDay(day); }
+            if (n) cell.dataset.stamp = stamp;
             days.append(cell);
         }
         sheet.append(days);
