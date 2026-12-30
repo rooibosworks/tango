@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recently added words</title>
+<meta name="claude:search" content="Interactive mockup of three playful ways to look through recently added Japanese words in the Tango vocabulary app: a conveyor-belt sushi bar, a capsule toy machine and a stamp calendar, each in a phone frame. Switch months, or see what happens when the current month has no words yet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>/*TANGO_CSS*/</style>
+<style>/*COZY_CSS*/</style>
+<style>
+/* ---- The mockup page itself ---- */
+:root, body { color-scheme: only light; }
+body { margin: 0; color: var(--ink); font: 16px/1.55 var(--font-sans); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 14px 48px; }
+.wrap > h1 { margin: 0 0 4px; font-size: 32px; line-height: 1.1; font-weight: 800; }
+.lead { margin: 0 0 14px; max-width: 66ch; color: var(--ink-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.chip { min-height: 44px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 99px; background: var(--surface); color: var(--ink); font: 700 14px/1.2 var(--font-sans); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand-fill); }
+.options { display: grid; grid-template-columns: repeat(3, 393px); justify-content: space-between; gap: 20px; }
+.option h2, .door h2 { margin: 0; font-size: 19px; line-height: 26px; font-weight: 800; }
+.option h2 em { margin-left: 6px; padding: 3px 10px; border-radius: 99px; background: var(--ok); color: var(--on-ok); font-size: 13px; font-style: normal; }
+.option > p, .door p { margin: 2px 0 10px; min-height: 66px; color: var(--ink-muted); font-size: 14px; line-height: 22px; }
+.door { margin-top: 36px; }
+.door p { min-height: 0; max-width: 60ch; }
+.door img { display: block; width: min(100%, 393px); border: 3px solid var(--edge); border-radius: 40px; }
+.pick { display: none; }
+@media (max-width: 1240px) {
+    .pick { display: flex; }
+    .options { grid-template-columns: minmax(0, 393px); justify-content: center; }
+    .option { display: none; }
+    .option.is-picked { display: block; }
+    .option > p { min-height: 0; }
+}
+
+/* ---- The phone ---- */
+.phone { position: relative; width: 393px; height: 793px; overflow: hidden; zoom: var(--k, 1); outline: 3px solid var(--edge); outline-offset: -3px; border-radius: 40px; background-color: var(--bg); background-image: radial-gradient(var(--dot) 4px, transparent 4.5px), radial-gradient(var(--dot) 4px, transparent 4.5px); background-size: 52px 52px; background-position: 0 0, 26px 26px; user-select: none; -webkit-user-select: none; }
+.phone * { box-sizing: border-box; }
+.phone svg { display: block; }
+.bar { display: flex; align-items: center; gap: 6px; height: 56px; padding: 0 18px; background: var(--brand-fill); color: var(--on-brand-fill); border-bottom: 2px dashed var(--stitch); font-size: 21px; font-weight: 700; }
+.bar .tg-icon { width: 24px; height: 24px; margin-left: -6px; }
+.months { display: flex; align-items: center; justify-content: center; gap: 8px; height: 60px; }
+.months button { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--edge); border-radius: 50%; background: var(--surface); box-shadow: var(--puff-sm); color: var(--ink); cursor: pointer; }
+.months button:disabled { opacity: .35; box-shadow: none; }
+.months b { min-width: 170px; text-align: center; font-size: 20px; line-height: 28px; font-weight: 800; }
+.months small { margin-left: 6px; color: var(--ink-muted); font-size: 14px; font-weight: 700; }
+.scene { position: absolute; left: 0; right: 0; top: 116px; bottom: 96px; }
+.tabs { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 6; display: flex; height: 72px; padding: 6px; border: 3px solid var(--edge); border-radius: 99px; background: var(--surface); box-shadow: var(--puff); }
+.tabs span { flex: 1; display: grid; place-items: center; border-radius: 99px; color: var(--ink-muted); font-size: 12px; font-weight: 700; }
+.tabs span.on { background: var(--sakura-soft); color: var(--ink); }
+.say { position: absolute; z-index: 4; padding: 7px 14px 8px; border: 3px solid var(--edge); border-radius: 20px 20px 20px 6px; background: var(--surface); box-shadow: var(--puff-sm); font-size: 14px; line-height: 20px; font-weight: 700; }
+.main-btn { position: absolute; left: 50%; bottom: 8px; width: 260px; margin-left: -130px; min-height: 50px; border: 0; border-radius: 99px; background: var(--brand-fill); color: var(--on-brand-fill); box-shadow: 0 4px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); font: 700 17px/1 var(--font-sans); cursor: pointer; }
+.main-btn:disabled { opacity: .5; }
+
+/* ---- The word card that opens (sushi and capsules) ---- */
+.veil { position: absolute; inset: 0; z-index: 20; display: grid; align-content: center; justify-items: center; gap: 18px; background: color-mix(in srgb, var(--ink) 38%, transparent); }
+.word { position: relative; width: 300px; height: 300px; padding: 26px 22px; display: grid; align-content: center; justify-items: center; gap: 8px; border: 3px solid var(--edge); border-radius: 38px; background: var(--surface); box-shadow: 0 6px 0 var(--edge); color: var(--ink); text-align: center; cursor: pointer; font: inherit; }
+.word::before { content: ""; position: absolute; inset: 7px; border: 2px dashed var(--sakura-soft); border-radius: 28px; pointer-events: none; }
+.word strong { font-size: 46px; line-height: 1.2; font-weight: 700; }
+.word .hint, .word .day { color: var(--ink-muted); font-size: 13px; font-weight: 500; }
+.word .read { color: var(--sakura-ink); font-size: 16px; font-weight: 700; }
+.word .mean { font-size: 19px; line-height: 26px; font-weight: 700; }
+.word .ex { color: var(--ink-muted); font-size: 14px; line-height: 21px; }
+.word .back { display: none; justify-items: center; gap: 8px; }
+.word.turned .front { display: none; }
+.word .front { display: grid; justify-items: center; gap: 14px; }
+.word.turned .back { display: grid; }
+.word.turned strong { font-size: 30px; }
+.veil .main-btn { position: static; margin: 0; width: 220px; }
+
+/* ---- A: conveyor-belt sushi ---- */
+.noren { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center; gap: 3px; }
+.noren i { width: 62px; height: 44px; display: grid; place-items: center; border-radius: 0 0 12px 12px; background: var(--brand-fill); color: var(--on-brand-fill); font-style: normal; font-size: 21px; font-weight: 800; transform-origin: 50% 0; animation: sway 3s ease-in-out infinite alternate; }
+.noren i:nth-child(even) { animation-delay: -1.4s; }
+@keyframes sway { from { transform: skewX(-3deg); } to { transform: skewX(3deg); } }
+.chef { position: absolute; left: 30px; top: 42px; }
+.counter { position: absolute; left: 0; right: 0; top: 158px; height: 12px; background: var(--deck-cocoa); }
+.belt { position: absolute; left: 0; right: 0; height: 142px; overflow: hidden; touch-action: pan-y; cursor: grab; background: linear-gradient(var(--deck-sand), var(--deck-sand)) 0 76px / 100% 54px no-repeat; }
+.belt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--deck-cocoa); }
+.belt .tread { position: absolute; left: -60px; right: -60px; top: 76px; height: 54px; background: repeating-linear-gradient(90deg, transparent 0 26px, color-mix(in srgb, var(--deck-cocoa) 18%, transparent) 26px 28px); }
+.plate { position: absolute; left: 0; top: 0; width: 126px; height: 130px; border: 0; padding: 0; background: none; color: var(--ink); cursor: pointer; font: inherit; }
+.plate span { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); padding: 3px 11px 4px; border: 2px solid var(--edge); border-radius: 12px; background: var(--surface); font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap; }
+.plate svg { position: absolute; left: 6px; top: 44px; }
+.plate.taken { visibility: hidden; }
+.pile { position: absolute; right: 26px; bottom: 4px; width: 110px; height: 100px; }
+.pile i { position: absolute; left: 5px; width: 100px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--deck-cocoa) 40%, transparent); }
+.pile-count { position: absolute; left: 24px; bottom: 22px; font-size: 15px; line-height: 22px; font-weight: 700; }
+.pile-count b { display: block; font-size: 30px; line-height: 36px; font-weight: 800; }
+
+/* ---- B: capsule machine ---- */
+.machine { position: absolute; left: 50%; top: 6px; width: 270px; margin-left: -135px; height: 420px; }
+.dome { position: absolute; left: 10px; top: 0; width: 250px; height: 236px; overflow: hidden; border: 5px solid var(--edge); border-radius: 125px 125px 40px 40px; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.dome::after { content: ""; position: absolute; left: 34px; top: 26px; width: 26px; height: 64px; border-radius: 50%; rotate: 28deg; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.ball { position: absolute; width: 52px; height: 52px; overflow: hidden; border: 2px solid color-mix(in srgb, var(--deck-cocoa) 45%, transparent); border-radius: 50%; background: linear-gradient(var(--c) 50%, var(--surface) 50%); }
+.ball::after { content: ""; position: absolute; left: 0; right: 0; top: 46%; height: 4px; background: color-mix(in srgb, var(--deck-cocoa) 35%, transparent); }
+.body { position: absolute; left: 0; top: 226px; width: 270px; height: 186px; border-radius: 24px 24px 34px 34px; background: var(--brand-fill); box-shadow: 0 6px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); }
+.body::after { content: ""; position: absolute; inset: 7px; border: 2px dashed var(--stitch); border-radius: 26px; pointer-events: none; }
+.knob { position: absolute; left: 28px; top: 40px; width: 104px; height: 104px; border: 6px solid var(--deck-peach); border-radius: 50%; background: var(--surface); cursor: pointer; }
+.knob::after { content: ""; position: absolute; left: 50%; top: 8px; bottom: 8px; width: 24px; margin-left: -12px; border-radius: 12px; background: var(--deck-peach); }
+.chute { position: absolute; right: 26px; top: 80px; width: 84px; height: 78px; border-radius: 42px 42px 14px 14px; background: var(--deck-cocoa); }
+.body b { position: absolute; right: 26px; top: 34px; width: 84px; color: var(--on-brand-fill); text-align: center; font-size: 15px; }
+.shelf { position: absolute; left: 92px; right: 14px; top: 440px; height: 76px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; overflow: hidden; }
+.shelf span { padding: 3px 11px 4px; border: 2px solid var(--edge); border-radius: 99px; background: var(--surface); font-size: 14px; line-height: 22px; font-weight: 700; white-space: nowrap; }
+.shelf .none { border-style: dashed; color: var(--ink-muted); font-weight: 500; }
+.helper { position: absolute; left: 12px; top: 432px; }
+.big { position: absolute; z-index: 21; width: 52px; height: 52px; }
+.big i { position: absolute; left: 0; width: 52px; height: 26px; border: 2px solid color-mix(in srgb, var(--deck-cocoa) 45%, transparent); }
+.big i:first-child { top: 0; border-radius: 26px 26px 0 0; background: var(--c); }
+.big i:last-child { top: 26px; border-radius: 0 0 26px 26px; background: var(--surface); }
+
+/* ---- C: stamp calendar ---- */
+.page { position: absolute; left: 16px; right: 16px; top: 12px; height: 316px; padding: 20px 12px 0; border: 3px solid var(--edge); border-radius: 26px; background: var(--surface); box-shadow: var(--puff); transform-origin: 20% 0; }
+.rings { position: absolute; left: 50px; right: 50px; top: 0; z-index: 3; display: flex; justify-content: space-between; }
+.rings i { width: 9px; height: 26px; border-radius: 6px; background: var(--deck-cocoa); }
+.week, .days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.week { margin-bottom: 2px; color: var(--ink-muted); font-size: 12px; line-height: 20px; font-weight: 700; }
+.days > * { position: relative; display: grid; place-items: center; height: var(--row, 50px); padding: 0; border: 0; background: none; color: var(--ink-muted); font: 500 14px/1 var(--font-sans); }
+.days button { color: var(--ink); font-weight: 800; cursor: pointer; }
+.days button svg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.days button span { position: relative; z-index: 1; }
+.days button em { position: absolute; right: 0; top: 0; z-index: 2; min-width: 19px; padding: 0 4px; border-radius: 99px; background: var(--brand-fill); color: var(--on-brand-fill); font: 700 12px/19px var(--font-sans); }
+.days button.on svg { outline: 3px solid var(--sakura-ink); outline-offset: 1px; border-radius: 50%; }
+.fan { position: absolute; left: 0; right: 0; top: 340px; bottom: 0; }
+.leaf { position: absolute; left: 86px; top: 20px; width: 286px; height: 180px; padding: 14px 16px; display: grid; align-content: center; justify-items: center; gap: 3px; border: 3px solid var(--edge); border-radius: 26px; background: var(--surface); box-shadow: var(--puff-sm); text-align: center; cursor: pointer; touch-action: pan-y; transition: transform .25s ease; }
+.leaf strong { font-size: 32px; line-height: 42px; }
+.leaf .read { color: var(--sakura-ink); font-size: 14px; line-height: 20px; font-weight: 700; }
+.leaf .mean { font-size: 16px; line-height: 22px; font-weight: 700; }
+.leaf .ex { color: var(--ink-muted); font-size: 13px; line-height: 18px; }
+.fan-pal { position: absolute; left: 6px; bottom: 0; }
+.fan-count { position: absolute; left: 14px; top: 26px; width: 66px; font-size: 14px; line-height: 20px; font-weight: 700; text-align: center; }
+.fan-count b { display: block; font-size: 17px; }
+.phone button:focus-visible, .chip:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .noren i { animation: none; } .leaf { transition: none; } }
+</style></head><body>
+<div class="wrap">
+<h1>Recently added words</h1>
+<p class="lead">Three ways to play with them. Everything works, so try each one. The words are a sample of your own, from November and December.</p>
+<div class="chips pick" id="pick"></div>
+<div class="chips"><button class="chip" id="start-now" aria-pressed="true">This month has words</button><button class="chip" id="start-empty" aria-pressed="false">This month has 0: goes back a month</button></div>
+<div class="options">
+<section class="option" data-kind="sushi"><h2>A · 回転寿司 <em>Recommended</em></h2><p>Your words ride past on sushi plates. Flick the belt to speed it up, take a plate to open the word, and the empty plates pile up.</p><div class="phone"></div></section>
+<section class="option" data-kind="gacha"><h2>B · ガチャガチャ</h2><p>Turn the handle and a capsule drops out and pops open. You never know which word comes next.</p><div class="phone"></div></section>
+<section class="option" data-kind="calendar"><h2>C · スタンプカレンダー</h2><p>Every day you added words has a flower stamp. Tap one and that day's cards jump out; swipe through them.</p><div class="phone"></div></section>
+</div>
+<section class="door"><h2>Where it opens from</h2><p>最近の単語 shares the row with 新しいデッキ on Home, so nothing gets taller. It is the same for all three.</p><img src="HOME_PICTURE" alt="Tango's Home with a new button, 最近の単語, beside 新しいデッキ"></section>
+</div>
+<script>
+// The mascots only need these two helpers from Tango.
+window.t = key => key;
+/*MASCOT_JS*/
+</script>
+<script>
+{
+const WORDS = /*WORDS*/;
+// The months you can look at, newest first. January is the empty one.
+const MONTHS = [{ year: 2027, month: 1, words: [] }, { year: 2026, month: 12, words: WORDS["12"] }, { year: 2026, month: 11, words: WORDS["11"] }];
+const COLORS = ["var(--sakura)", "var(--deck-peach)", "var(--ok)", "var(--deck-sand)"];
+const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PAL = TangoMascot.current() || "shiba";
+const wait = ms => new Promise(done => setTimeout(done, ms));
+
+// A new element with a class and some HTML inside.
+function make(tag, className = "", html = "") {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.innerHTML = html;
+    return element;
+}
+// Play an animation and wait for its end. With "Reduce Motion" it is only a fade.
+function play(element, frames, duration, easing = "ease") {
+    if (CALM) { frames = [{ opacity: .3 }, { opacity: 1 }]; easing = "ease"; }
+    return element.animate(frames, { duration, easing, fill: CALM ? "none" : "both" }).finished.catch(() => {});
+}
+// The whole-body mascot.
+const pal = (mood, size) => TangoMascot.svg(PAL, mood, size, { style: "village" });
+
+// The opened word: tap to see the meaning, then the button closes it.
+function openWord(phone, month, word, buttonText, closed) {
+    const [text, reading, meaning, example, day] = word;
+    const veil = make("div", "veil");
+    const card = make("button", "word", `<span class="front"><strong lang="ja">${text}</strong><span class="hint">タップで意味</span></span>` +
+        `<span class="back"><strong lang="ja">${text}</strong><span class="read">${reading}</span><span class="mean">${meaning}</span><span class="ex">${example}</span><span class="day">${month.month}月${day}日に追加</span></span>`);
+    const button = make("button", "main-btn", buttonText);
+    veil.append(card, button);
+    phone.append(veil);
+    play(card, [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.06)", opacity: 1, offset: .7 }, { transform: "none", opacity: 1 }], 380);
+    card.onclick = async () => {
+        await play(card, [{ transform: "rotateY(0)" }, { transform: "rotateY(90deg)" }], 130, "ease-in");
+        card.classList.toggle("turned");
+        play(card, [{ transform: "rotateY(-90deg)" }, { transform: "rotateY(0)" }], 170, "ease-out");
+    };
+    const close = () => { veil.remove(); closed(); };
+    button.onclick = close;
+    veil.onclick = event => { if (event.target === veil) close(); };
+}
+
+// ---------------------------------------------------------------- A: conveyor-belt sushi
+const RICE = `<ellipse cx="57" cy="47" rx="30" ry="12" fill="#FFFDF8" stroke="#DCCFC4" stroke-width="2"/>`;
+const TOPPINGS = [
+    `${RICE}<path d="M24 42Q28 22 58 22T92 42Q88 48 58 44T24 42Z" fill="#D9606F" stroke="#A84D5B" stroke-width="2"/><path d="M42 27l-7 13M58 25l-6 15M74 27l-5 13" stroke="#F0A0AA" stroke-width="3" stroke-linecap="round"/>`,
+    `${RICE}<path d="M24 42Q28 22 58 22T92 42Q88 48 58 44T24 42Z" fill="#F2A06B" stroke="#C9713C" stroke-width="2"/><path d="M42 27l-7 13M58 25l-6 15M74 27l-5 13" stroke="#FFE1CB" stroke-width="3.5" stroke-linecap="round"/>`,
+    `${RICE}<rect x="26" y="23" width="63" height="20" rx="7" fill="#F5CB55" stroke="#CF9F2B" stroke-width="2"/><rect x="51" y="22" width="13" height="36" rx="2" fill="#38423A"/>`,
+    `<path d="M29 32V50Q57 64 86 50V32Z" fill="#38423A"/><ellipse cx="57.500" cy="32" rx="28.500" ry="10" fill="#FFFDF8"/>` + [[40,31],[50,27],[61,27],[72,30],[46,35],[57,33],[68,35],[56,38]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#EE7B3E" stroke="#C9571F" stroke-width="1.200"/><circle cx="${p[0] - 2}" cy="${p[1] - 2}" r="1.500" fill="#fff"/>`).join("")
+];
+// One plate with its sushi.
+const plateArt = i => `<svg width="114" height="84" viewBox="0 0 114 84"><ellipse cx="57" cy="66" rx="34" ry="9" fill="var(--deck-cocoa)" opacity=".35"/><ellipse cx="57" cy="56" rx="54" ry="18" fill="${COLORS[i % 4]}" stroke="var(--deck-cocoa)" stroke-opacity=".45" stroke-width="2"/><ellipse cx="57" cy="53" rx="41" ry="12" fill="var(--surface)" opacity=".55"/>${TOPPINGS[(i * 3 + (i >> 2)) % 4]}</svg>`;
+
+function sushi(phone, scene) {
+    const STEP = 134;             // from one plate to the next
+    const chef = make("div", "chef"), say = make("div", "say");
+    say.style.cssText = "left:140px;top:76px;max-width:235px";
+    const belts = [{ top: 158, speed: -34 }, { top: 304, speed: 26 }];
+    const pile = make("div", "pile"), count = make("div", "pile-count");
+    let month, eaten = 0, run = 0;
+    scene.append(make("div", "noren", "<i>こ</i><i>と</i><i>ば</i><i>寿</i><i>司</i>"), chef, say, make("div", "counter"));
+    belts.forEach(belt => {
+        belt.el = make("div", "belt");
+        belt.el.style.top = belt.top + "px";
+        belt.offset = 0; belt.now = belt.speed; belt.plates = [];
+        scene.append(belt.el);
+        // A finger on the belt pulls it along; letting go leaves it rolling.
+        let from = null, last = 0, lastTime = 0;
+        belt.el.onpointerdown = event => { from = last = event.clientX; lastTime = performance.now(); belt.held = true; belt.moved = false; belt.now = 0; };
+        window.addEventListener("pointermove", event => {
+            if (from === null) return;
+            const scale = +getComputedStyle(phone).zoom || 1, time = performance.now(), dx = (event.clientX - last) / scale;
+            if (Math.abs(event.clientX - from) > 7) belt.moved = true;
+            belt.offset += dx;
+            belt.now = Math.max(-1600, Math.min(1600, dx / Math.max(8, time - lastTime) * 1000));
+            last = event.clientX; lastTime = time;
+        });
+        const release = () => { from = null; belt.held = false; };
+        window.addEventListener("pointerup", release);
+        window.addEventListener("pointercancel", release);
+    });
+    scene.append(pile, count);
+
+    // Take a plate: it flies to you, the word opens, and the empty plate goes on the pile.
+    async function take(belt, plate, word, index) {
+        if (belt.moved || phone.querySelector(".veil, .flying")) return;
+        const flying = make("div", "plate flying", plate.innerHTML), x = plate.x, y = belt.top;
+        flying.style.cssText = "z-index:9;pointer-events:none";
+        plate.classList.add("taken");
+        scene.append(flying);
+        chef.innerHTML = pal("cheer", 120);
+        const mine = run;
+        await play(flying, [{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${(x + 133) / 2}px,${y - 60}px) scale(1.2)`, offset: .5 }, { transform: "translate(133px,200px) scale(1.5)" }], 480);
+        flying.remove();
+        if (mine !== run) return;
+        openWord(phone, month, word, "ごちそうさま", () => {
+            chef.innerHTML = pal("happy", 120);
+            const dish = make("i");
+            dish.style.cssText = `bottom:${Math.min(eaten, 9) * 9}px;background:${COLORS[index % 4]}`;
+            pile.append(dish);
+            play(dish, [{ transform: "translateY(-90px)", opacity: 0 }, { transform: "none", opacity: 1, offset: .7 }, { transform: "scale(1.06,.8)", opacity: 1, offset: .85 }, { transform: "none", opacity: 1 }], 380);
+            eaten++;
+            showCount();
+        });
+    }
+    const showCount = () => { count.innerHTML = month.words.length ? `食べたお皿<b>${eaten} / ${month.words.length}</b>` : ""; };
+
+    // Each frame moves both belts a little; plates that leave one side come back at the other.
+    let before = performance.now();
+    function frame(time) {
+        const seconds = Math.min(.05, (time - before) / 1000);
+        before = time;
+        belts.forEach(belt => {
+            if (!belt.held) {
+                belt.now += ((CALM ? 0 : belt.speed) - belt.now) * Math.min(1, seconds * 1.6);
+                belt.offset += belt.now * seconds;
+            }
+            const length = Math.max(belt.plates.length * STEP, 393 + STEP);
+            belt.plates.forEach((plate, i) => {
+                plate.x = ((i * STEP + belt.offset) % length + length) % length - STEP;
+                plate.style.transform = `translateX(${plate.x}px)`;
+            });
+            belt.tread.style.transform = `translateX(${belt.offset % 28}px)`;
+        });
+        requestAnimationFrame(frame);
+    }
+    return {
+        show(next) {
+            month = next; eaten = 0; run++;
+            pile.innerHTML = "";
+            chef.innerHTML = pal(month.words.length ? "happy" : "encourage", 120);
+            say.textContent = month.words.length ? "へい、いらっしゃい！好きなお皿をとってね。" : `${month.month}月のネタはまだ0。前の月をにぎるね！`;
+            belts.forEach((belt, row) => {
+                belt.el.innerHTML = "";
+                belt.tread = belt.el.appendChild(make("div", "tread"));
+                belt.plates = month.words.map((word, i) => [word, i]).filter(([, i]) => i % 2 === row).map(([word, i]) => {
+                    const plate = make("button", "plate", `${plateArt(i)}<span lang="ja">${word[0]}</span>`);
+                    plate.onclick = () => take(belt, plate, word, i);
+                    belt.el.append(plate);
+                    return plate;
+                });
+                belt.offset = 0;
+                // New plates come rushing in, then the belt slows down.
+                if (!CALM) belt.now = belt.speed * 22;
+            });
+            showCount();
+            if (!this.running) { this.running = true; before = performance.now(); requestAnimationFrame(frame); }
+        }
+    };
+}
+
+// ---------------------------------------------------------------- B: capsule machine
+function gacha(phone, scene) {
+    const machine = make("div", "machine", `<div class="dome"></div><div class="body"><button class="knob" aria-label="まわす"></button><b></b><div class="chute"></div></div>`);
+    const dome = machine.querySelector(".dome"), knob = machine.querySelector(".knob"), left = machine.querySelector("b");
+    const helper = make("div", "helper"), shelf = make("div", "shelf"), button = make("button", "main-btn", "まわす");
+    let month, waiting = [], busy = false, run = 0;
+    scene.append(machine, helper, shelf, button);
+
+    // Fill the glass with capsules, at most 20 however many words there are.
+    function fill() {
+        dome.innerHTML = "";
+        const n = Math.min(waiting.length, 20), rows = [[4, 176], [4, 136], [4, 96], [4, 58], [4, 20]];
+        for (let i = 0; i < n; i++) {
+            const row = rows[i >> 2], ball = make("div", "ball");
+            ball.style.cssText = `--c:${COLORS[i * 7 % 4]};left:${(i >> 2) % 2 ? 10 + i % 4 * 54 : 22 + i % 4 * 50}px;top:${row[1] + i * 5 % 7}px;rotate:${i * 47 % 90 - 45}deg`;
+            dome.append(ball);
+        }
+        left.textContent = month.words.length ? `あと ${waiting.length}` : "";
+        button.disabled = !waiting.length;
+        button.textContent = !month.words.length || waiting.length ? "まわす" : "ぜんぶ出たよ！";
+    }
+    async function turn() {
+        if (busy || !waiting.length) return;
+        busy = true;
+        const mine = run, index = Math.floor(Math.random() * waiting.length), word = waiting.splice(index, 1)[0], color = COLORS[word[0].charCodeAt(0) % 4];
+        [...dome.children].forEach((ball, i) => play(ball, [{ transform: "none" }, { transform: `translate(${i % 2 ? 8 : -8}px,-${8 + i % 5 * 5}px) rotate(40deg)` }, { transform: `translate(${i % 3 * 4 - 4}px,2px)` }, { transform: "none" }], 650));
+        await play(knob, [{ transform: "rotate(0)" }, { transform: "rotate(200deg)", offset: .55 }, { transform: "rotate(360deg)" }], 650, "ease-in-out");
+        const capsule = make("div", "big", "<i></i><i></i>");
+        capsule.style.setProperty("--c", color);
+        scene.append(capsule);
+        // Out of the chute, a bounce, then up to the middle of the screen.
+        await play(capsule, [{ transform: "translate(243px,300px)", opacity: 0 }, { transform: "translate(243px,345px) rotate(60deg)", opacity: 1, offset: .35 }, { transform: "translate(215px,318px) rotate(150deg)", offset: .6 }, { transform: "translate(190px,362px) rotate(280deg)", opacity: 1 }], 520, "ease-in");
+        await play(capsule, [{ transform: "translate(190px,362px) rotate(280deg)" }, { transform: "translate(170px,220px) rotate(360deg) scale(3)" }], 380, "cubic-bezier(.3,1.4,.5,1)");
+        await play(capsule, [0, -10, 10, -10, 10, 0].map(a => ({ transform: `translate(170px,220px) rotate(${a}deg) scale(3)` })), 380);
+        helper.innerHTML = pal("cheer", 84);
+        const [top, bottom] = capsule.children;
+        await Promise.all([play(top, [{ transform: "none", opacity: 1 }, { transform: "translate(-14px,-46px) rotate(-50deg)", opacity: 0 }], 260), play(bottom, [{ transform: "none", opacity: 1 }, { transform: "translate(8px,40px) rotate(20deg)", opacity: 0 }], 260)]);
+        capsule.remove();
+        busy = false;
+        if (mine !== run) return;
+        openWord(phone, month, word, "コレクションへ", () => {
+            shelf.querySelector(".none")?.remove();
+            const tag = make("span", "", word[0]);
+            tag.lang = "ja";
+            shelf.prepend(tag);
+            play(tag, [{ transform: "translateY(-60px) scale(1.6)", opacity: 0 }, { transform: "none", opacity: 1 }], 350, "cubic-bezier(.3,1.4,.5,1)");
+            helper.innerHTML = pal("happy", 84);
+            fill();
+        });
+    }
+    knob.onclick = button.onclick = turn;
+    return {
+        show(next) {
+            month = next; run++; waiting = [...month.words];
+            helper.innerHTML = pal(waiting.length ? "happy" : "encourage", 84);
+            shelf.innerHTML = `<span class="none">${waiting.length ? "開けた単語がここにならぶよ" : month.month + "月はまだ0語。前の月を入れるね！"}</span>`;
+            fill();
+            // Capsules pour in from above, the bottom row first.
+            if (!CALM) [...dome.children].forEach((ball, i) => ball.animate([{ transform: "translateY(-260px)" }, { transform: "none", offset: .7 }, { transform: "translateY(-14px)", offset: .85 }, { transform: "none" }], { duration: 520, delay: i * 35, easing: "ease-in", fill: "backwards" }));
+        }
+    };
+}
+
+// ---------------------------------------------------------------- C: stamp calendar
+// A flower stamp, bigger on days with more words.
+const flower = (size, color) => `<svg width="${size}" height="${size}" viewBox="-50 -50 100 100">${[0, 72, 144, 216, 288].map(a => `<path d="M0 0C-26-14-22-46-6-46L0-39 6-46C22-46 26-14 0 0Z" transform="rotate(${a})" fill="${color}"/>`).join("")}<circle r="17" fill="var(--surface)" opacity=".55"/></svg>`;
+
+function calendar(phone, scene) {
+    let page = null, month, cards = [], at = 0, dayButtons = {};
+    const fan = make("div", "fan");
+    scene.append(make("div", "rings", "<i></i>".repeat(6)), fan);
+
+    // Draw a month's page.
+    function drawPage() {
+        const sheet = make("div", "page", `<div class="week">${[..."日月火水木金土"].map(d => `<span>${d}</span>`).join("")}</div>`), days = make("div", "days");
+        const first = new Date(month.year, month.month - 1, 1).getDay(), total = new Date(month.year, month.month, 0).getDate();
+        days.style.setProperty("--row", 262 / Math.ceil((first + total) / 7) + "px");
+        for (let i = 0; i < first; i++) days.append(make("span"));
+        dayButtons = {};
+        for (let day = 1; day <= total; day++) {
+            const n = month.words.filter(word => word[4] === day).length;
+            const cell = n ? make("button", "", `${flower(Math.min(48, 34 + n * 2), n > 3 ? "var(--sakura)" : "var(--deck-peach)")}<span>${day}</span><em>${n}</em>`) : make("span", "", day);
+            if (n) { dayButtons[day] = cell; cell.onclick = () => pickDay(day); }
+            days.append(cell);
+        }
+        sheet.append(days);
+        return sheet;
+    }
+    // Lay the cards out: the current one on top, the next ones peeking out behind it.
+    function arrange() {
+        cards.forEach((card, i) => {
+            const depth = i - at;
+            card.style.zIndex = 50 - depth;
+            card.style.visibility = depth < 0 || depth > 2 ? "hidden" : "visible";
+            card.style.transform = `translate(${depth * 5}px,${depth * -7}px) rotate(${depth * 2.5}deg)`;
+        });
+        const word = cards[at].word;
+        fan.querySelector(".fan-count").innerHTML = `<b>${word[4]}日</b>${at + 1} / ${cards.length}`;
+    }
+    // Throw the top card away and show the next one; after the last, the next day with words opens.
+    async function next(side = -1) {
+        const card = cards[at], day = cards[at].word[4], mine = cards;
+        if (card.leaving) return;
+        card.leaving = true;
+        await play(card, [{ transform: card.style.transform, opacity: 1 }, { transform: `translate(${side * 330}px,-30px) rotate(${side * 22}deg)`, opacity: 0 }], 230, "ease-in");
+        if (mine !== cards) return;
+        if (at + 1 < cards.length) { at++; arrange(); return; }
+        const days = Object.keys(dayButtons).map(Number);
+        pickDay(days[(days.indexOf(day) + 1) % days.length]);
+    }
+    // Tap a stamp: it bounces and its cards jump out of the calendar.
+    function pickDay(day) {
+        Object.values(dayButtons).forEach(button => button.classList.remove("on"));
+        const button = dayButtons[day];
+        button.classList.add("on");
+        play(button, [{ transform: "none" }, { transform: "scale(1.3,.8)" }, { transform: "scale(.9,1.25) translateY(-6px)" }, { transform: "none" }], 380);
+        fan.innerHTML = `<div class="fan-count"></div><div class="fan-pal">${pal("cheer", 88)}</div>`;
+        at = 0;
+        cards = month.words.filter(word => word[4] === day).map(word => {
+            const card = make("div", "leaf", `<span class="read">${word[1]}</span><strong lang="ja">${word[0]}</strong><span class="mean">${word[2]}</span><span class="ex">${word[3]}</span>`);
+            card.word = word;
+            // Swipe sideways, or just tap, for the next card.
+            let from = null, dx = 0;
+            card.onpointerdown = event => { from = event.clientX; dx = 0; card.setPointerCapture(event.pointerId); card.style.transition = "none"; };
+            card.onpointermove = event => { if (from !== null) { dx = event.clientX - from; card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; } };
+            card.onpointerup = () => { from = null; card.style.transition = ""; if (Math.abs(dx) < 6 || Math.abs(dx) > 60) next(dx > 60 ? 1 : -1); else arrange(); };
+            card.onpointercancel = () => { from = null; card.style.transition = ""; arrange(); };
+            fan.append(card);
+            return card;
+        });
+        arrange();
+        const x = button.offsetLeft - 200, y = button.offsetTop - 400;
+        if (!CALM) cards.slice(0, 3).forEach((card, i) => card.animate([{ transform: `translate(${x}px,${y}px) scale(.1)`, opacity: 0 }, { transform: `translate(${x / 2}px,${y - 30}px) scale(.6) rotate(-14deg)`, opacity: 1, offset: .5 }, { transform: card.style.transform, opacity: 1 }], { duration: 430, delay: 110 * (2 - i), easing: "cubic-bezier(.3,1,.5,1)", fill: "backwards" }));
+    }
+    return {
+        show(nextMonth) {
+            const old = page, back = month && nextMonth.year * 12 + nextMonth.month < month.year * 12 + month.month;
+            month = nextMonth; cards = [];
+            page = drawPage();
+            scene.insertBefore(page, scene.firstChild);
+            // The old page is torn off (or, going forward, the new one is laid on top).
+            if (old && back) { old.style.zIndex = 2; play(old, [{ transform: "none", opacity: 1 }, { transform: "rotate(9deg)", opacity: 1, offset: .35 }, { transform: "translate(90px,560px) rotate(38deg)", opacity: 0 }], 620, "ease-in").then(() => old.remove()); }
+            else if (old) { page.style.zIndex = 2; play(page, [{ transform: "translate(60px,400px) rotate(25deg)", opacity: 0 }, { transform: "none", opacity: 1 }], 420).then(() => { old.remove(); page.style.zIndex = ""; }); }
+            fan.innerHTML = `<div class="fan-pal">${pal(month.words.length ? "happy" : "encourage", 112)}</div><div class="say" style="left:122px;top:74px;max-width:250px">${month.words.length ? "花のスタンプをおしてね。その日の単語が飛び出すよ！" : month.month + "月はまだ0語。前の月をめくるね！"}</div>`;
+        }
+    };
+}
+
+// ---------------------------------------------------------------- the frame around all three
+const KINDS = { sushi, gacha, calendar }, phones = [];
+document.querySelectorAll(".option").forEach(option => {
+    const phone = option.querySelector(".phone"), arrow = d => `<svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    phone.lang = "ja";
+    phone.innerHTML = `<div class="bar">${arrow("M15 5l-7 7 7 7")}最近の単語</div><div class="months"><button aria-label="前の月">${arrow("M15 5l-7 7 7 7")}</button><b></b><button aria-label="次の月">${arrow("M9 5l7 7-7 7")}</button></div><div class="scene"></div><div class="tabs"><span>記録</span><span>ニュース</span><span class="on">ホーム</span><span>検索</span><span>追加</span></div>`;
+    const [older, newer] = phone.querySelectorAll(".months button"), title = phone.querySelector(".months b");
+    const view = KINDS[option.dataset.kind](phone, phone.querySelector(".scene"));
+    let at = 1, newest = 1, timer;
+    function show(index) {
+        clearTimeout(timer);
+        at = index;
+        phone.querySelector(".veil")?.remove();
+        title.innerHTML = `${MONTHS[at].month}月 <small>${MONTHS[at].words.length}語</small>`;
+        older.disabled = at === MONTHS.length - 1;
+        newer.disabled = at === newest;
+        view.show(MONTHS[at]);
+    }
+    older.onclick = () => show(at + 1);
+    newer.onclick = () => show(at - 1);
+    // Open the page as on a day this month: with nothing added yet, it goes back a month by itself.
+    phones.push(empty => { newest = empty ? 0 : 1; show(newest); if (empty) timer = setTimeout(() => show(1), 2300); });
+});
+let empty = false;
+function restart(value) {
+    empty = value;
+    document.getElementById("start-now").setAttribute("aria-pressed", !empty);
+    document.getElementById("start-empty").setAttribute("aria-pressed", empty);
+    phones.forEach(open => open(empty));
+}
+document.getElementById("start-now").onclick = () => restart(false);
+document.getElementById("start-empty").onclick = () => restart(true);
+// On a phone only one option shows at a time.
+const options = [...document.querySelectorAll(".option")], names = ["A 寿司", "B ガチャ", "C カレンダー"];
+const picks = options.map((option, i) => {
+    const chip = make("button", "chip", names[i]);
+    chip.onclick = () => { options.forEach((o, j) => { o.classList.toggle("is-picked", i === j); picks[j].setAttribute("aria-pressed", i === j); }); phones[i](empty); };
+    document.getElementById("pick").append(chip);
+    return chip;
+});
+// Shrink the phone frame a little on narrow screens.
+const fit = () => document.documentElement.style.setProperty("--k", Math.min(1, (document.documentElement.clientWidth - 28) / 393));
+addEventListener("resize", fit);
+fit();
+restart(false);
+picks[0].click();
+}
+</script>
+</body></html>
