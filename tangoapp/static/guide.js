@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const SIZE = 60;
+    const SIZE = 92;   // the whole friend, from ears to feet (cozy.css cuts off the empty sides)
 
     // Put the mascot beside one line of text.
     function addMascot(line) {
@@ -22,7 +22,7 @@
             const picture = document.createElement("span");
             picture.className = "guide-mascot";
             picture.setAttribute("aria-hidden", "true");
-            picture.innerHTML = TangoMascot.svg(id, "happy", SIZE);
+            picture.innerHTML = TangoMascot.svg(id, "happy", SIZE, { style: "village" });
             row.append(picture);
         }
         line.classList.add("guide-bubble");

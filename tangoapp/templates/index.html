@@ -1993,7 +1993,8 @@
             <a class="icon-button settings-link tg-mobile-only" href="/settings" aria-label="{{ t("nav.settings") }}"><svg class="tg-icon" aria-hidden="true"><use href="#i-gear"/></svg></a>
         </header>
 
-        <p class="visit-counter" id="visit-counter">
+        <!-- With accounts there is no shared count, so the line stays hidden. -->
+        <p class="visit-counter" id="visit-counter"{% if visit_count is none %} style="display: none"{% endif %}>
             {{ t("home.visits") }} <span id="visit-count">{{ visit_count }}</span>
         </p>
 

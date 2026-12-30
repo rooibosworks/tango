@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-30 · Your mascot explains, and one main button everywhere
+- **Idea:** Grey explanation lines are easy to skip, and too many buttons compete on a page.
+- **Asked for:** the explanations told by the mascot, with its whole body; simpler buttons on all the other pages.
+- **Changed:** on 追加, 検索, 今日の分, 自由に練習 (computers) and the 記録 backup, your whole mascot stands beside a speech bubble. Every page has one main button; the other choices are quiet links (Jisho and by hand on 追加, one per Jisho result, 別のデッキへ移動, 記録を読み込む, もう一度 on the results). On 検索 the main button changes from making the example to sending it. Home's menu on computers is plain words. Fixed: 学習完了回数： None on computers. New `guide.js`.
+
+---
+
 ## 2026-12-30 · Your mascot confirms it, and one big button on 追加
 - **Idea:** "Saved" was only a line of text, easy to miss; and three buttons in a row felt like too much.
 - **Asked for:** a cuter mascot animation when saving, and everywhere else that only showed text: the animation first, then the words. The new button layout. Both without mockups.

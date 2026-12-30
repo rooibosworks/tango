@@ -229,14 +229,14 @@
     selectedSummary.append(heading, meaning, tag);
     selectedSection.classList.remove('hidden');
     exampleResult.classList.add('hidden');
-    sendToAddButton.classList.add('hidden');
+    showSendToAdd(false);
 
     const hasExample = selectedEntry.example && selectedEntry.translation;
     if (hasExample && options.useExistingExample) {
       exampleJapanese.textContent = selectedEntry.example;
       exampleEnglish.textContent = selectedEntry.translation;
       exampleResult.classList.remove('hidden');
-      sendToAddButton.classList.remove('hidden');
+      showSendToAdd(true);
       generateExampleButton.textContent = t("ai.another");
       setStatus(exampleStatus, t("search.hasExample"), 'success');
     } else {
@@ -245,6 +245,13 @@
     }
     aiProgress.classList.add('hidden');
     selectedSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // Only one big button at a time: 例文を生成 first, and once there is an example, 追加に送る.
+  function showSendToAdd(on) {
+    sendToAddButton.classList.toggle('hidden', !on);
+    generateExampleButton.classList.toggle('primary', !on);
+    generateExampleButton.classList.toggle('quiet-button', on);
   }
 
   // Show Jisho's results as cards; tapping one shows it in the detail box.
@@ -288,7 +295,6 @@
       actions.className = 'actions';
       const choose = document.createElement('button');
       choose.type = 'button';
-      choose.className = 'primary';
       choose.textContent = t("search.choose");
       choose.addEventListener('click', () => {
         document.querySelectorAll('.result-card.selected').forEach(node => node.classList.remove('selected'));
@@ -304,6 +310,7 @@
       externalLink.href = result.url || `https://jisho.org/search/${encodeURIComponent(word)}`;
       externalLink.target = '_blank';
       externalLink.rel = 'noopener noreferrer';
+      externalLink.className = 'quiet-button';
       externalLink.textContent = t("add.openJisho");
       actions.appendChild(externalLink);
       card.appendChild(actions);
@@ -447,7 +454,7 @@
   async function generateExample() {
     if (!selectedEntry) return;
     generateExampleButton.disabled = true;
-    sendToAddButton.classList.add('hidden');
+    showSendToAdd(false);
     exampleResult.classList.add('hidden');
     setStatus(exampleStatus);
     try {
@@ -460,7 +467,7 @@
       exampleJapanese.textContent = selectedEntry.example;
       exampleEnglish.textContent = selectedEntry.translation;
       exampleResult.classList.remove('hidden');
-      sendToAddButton.classList.remove('hidden');
+      showSendToAdd(true);
       setStatus(exampleStatus, t("search.exampleMade"), 'success');
     } catch (error) {
       if (error.shown) setStatus(exampleStatus);

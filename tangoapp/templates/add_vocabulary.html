@@ -114,7 +114,6 @@
     #example-status:empty { display: none; }
     #example-status { margin: 0 0 8px; }
     .save-actions { justify-content: space-between; }
-    .panel button.quiet-button { flex: 0 0 auto; width: auto; min-height: 44px; padding: 8px 12px; border-color: transparent; background: none; box-shadow: none; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
     @media (max-width: 650px) { .save-actions { flex-direction: column; gap: 16px; } .save-actions .primary { flex: none; } }
     .deck-picker-label { margin: 6px 0 6px; font-size: 13px; font-weight: 700; }
   </style>
@@ -149,8 +148,11 @@
       <div id="ai-progress" class="ai-progress hidden" aria-live="polite"></div>
       <div class="actions" id="generate-actions">
         <button id="generate-button" class="primary" type="submit">{{ t("add.genButton") }}</button>
-        <button id="jisho-button" type="button">{{ t("add.jishoButton") }}</button>
-        <button id="manual-button" type="button">{{ t("add.manualButton") }}</button>
+        <!-- The two other ways are quiet links, side by side. -->
+        <div class="quiet-row">
+          <button class="quiet-button" id="jisho-button" type="button">{{ t("add.jishoButton") }}</button>
+          <button class="quiet-button" id="manual-button" type="button">{{ t("add.manualButton") }}</button>
+        </div>
       </div>
       <div id="generate-status" class="status" role="status" aria-live="polite"></div>
     </form>
@@ -367,7 +369,6 @@
       meaning.textContent = item.meaning || t("add.noMeaning");
       const choose = document.createElement('button');
       choose.type = 'button';
-      choose.className = 'primary';
       choose.textContent = t("add.useSuggestion");
       choose.addEventListener('click', () => {
         wordInput.value = item.word;
@@ -548,6 +549,7 @@
         actions.className = 'actions';
         const useReading = document.createElement('button');
         useReading.type = 'button';
+        useReading.className = 'quiet-button';
         useReading.textContent = t("add.useReading");
         useReading.disabled = !result.reading;
         useReading.addEventListener('click', () => {
@@ -560,6 +562,7 @@
         });
         const useMeaning = document.createElement('button');
         useMeaning.type = 'button';
+        useMeaning.className = 'quiet-button';
         useMeaning.textContent = t("add.useMeaning");
         useMeaning.disabled = !result.meaning;
         useMeaning.addEventListener('click', () => {
@@ -572,7 +575,7 @@
         });
         const useBoth = document.createElement('button');
         useBoth.type = 'button';
-        useBoth.className = 'primary';
+        useBoth.className = 'small-button';
         useBoth.textContent = t("add.useBoth");
         useBoth.disabled = !result.reading && !result.meaning;
         useBoth.addEventListener('click', () => {
@@ -589,8 +592,12 @@
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.textContent = t("add.openJisho");
-        link.style.alignSelf = 'center';
-        actions.append(useReading, useMeaning, useBoth, link);
+        link.className = 'quiet-button';
+        // One button for the usual choice; the rest are links in a row under it.
+        const others = document.createElement('div');
+        others.className = 'quiet-row';
+        others.append(useReading, useMeaning, link);
+        actions.append(useBoth, others);
         card.appendChild(actions);
         jishoResults.appendChild(card);
       });

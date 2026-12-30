@@ -1,12 +1,12 @@
 """The mascot confirms (2026-12-30): saving, editing, moving, deleting, importing, exporting and failing each
 play their animation first and show the words after it, and 追加 has one big button.
 Needs `serve_acct.py 5071 owner@example.com`. Screenshots go to the folder given as the first argument.
-Parts, to run side by side: `cheertest.py <folder> add|deck|home`."""
+Parts, to run side by side: `cheertest.py <folder> add|deck|home|guide`."""
 from playwright.sync_api import sync_playwright
 import json, os, sys, tempfile
 CHROME = os.environ.get("CHROME", "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome")
 OUT = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
-PARTS = sys.argv[2:] or ["add", "deck", "home"]
+PARTS = sys.argv[2:] or ["add", "deck", "home", "guide"]
 URL = os.environ.get("TANGO_URL", "http://127.0.0.1:5071")
 fails = []
 # Print PASS or FAIL for one check.
@@ -103,5 +103,23 @@ with sync_playwright() as p:
         pg = page(); pg.goto(URL + "/settings"); pg.wait_for_timeout(1500); pg.click("#account-name"); pg.wait_for_timeout(400); pg.fill("#name-input", "さくら"); pg.click("#name-save"); cheer(pg, "name", "no-deck", "さくら", "name")
         pg.goto(URL + "/stats"); pg.wait_for_timeout(1200); pg.evaluate("document.getElementById('export-button').click()"); cheer(pg, "記録 saved", "no-deck", ".json", "stats")
         check(not pg.errors, "設定 and 記録: no script errors", pg.errors); pg.context.close()
+    # ----- The mascot explains, and one main button at a time (Jisho and the AI are made up) -----
+    if "guide" in PARTS:
+        WORD = {"word": "募金", "exact_word": "募金", "reading": "ぼきん", "meaning": "fund-raising", "url": "https://jisho.org"}
+        for width, height, lang in ((393, 793, "ja-JP"), (375, 667, "en-US"), (1280, 800, "ja-JP")):
+            pg = page(width, height, lang); name = f"{width} {lang[:2]}"
+            pg.route("**/api/vocabulary/search", lambda r: r.fulfill(json={"source": "jisho", "results": [WORD, WORD]})); pg.route("**/api/vocabulary/jisho", lambda r: r.fulfill(json={"results": [WORD, WORD]}))
+            pg.route("**/hint/start", lambda r: r.fulfill(json={"job_id": "j", "status_url": "/pretend"})); pg.route("**/pretend", lambda r: r.fulfill(json={"status": "completed", "result": {"example": "募金をする。", "translation": "I donate."}}))
+            main_buttons = lambda box: pg.evaluate("b => [...document.querySelectorAll(b + ' button.primary')].filter(e => e.offsetParent).map(e => e.id)", box)
+            pg.goto(URL + "/vocabulary-search"); pg.wait_for_timeout(900)
+            told = pg.evaluate("[...document.querySelectorAll('[data-guide]')].filter(e => e.offsetParent).map(e => { const m = e.parentElement.querySelector('.guide-mascot svg'), p = m && m.parentElement.getBoundingClientRect(); return !!m && p.height > p.width && e.innerText.length > 5; })")
+            check(told == [True], f"{name}: the whole mascot tells the explanation", told)
+            pg.fill("#search-word", "募金"); pg.click("#search-button"); pg.wait_for_selector(".result-card"); check(main_buttons("#results") == [], f"{name}: results have no big buttons")
+            pg.click(".result-card button >> nth=0"); check(main_buttons("#selected-section") == ["generate-example-button"], f"{name}: first the example is the main button")
+            pg.click("#generate-example-button"); pg.wait_for_selector("#send-to-add-button:not(.hidden)"); check(main_buttons("#selected-section") == ["send-to-add-button"], f"{name}: then sending it to 追加 is"); pg.wait_for_timeout(300)
+            pg.locator("#send-to-add-button").scroll_into_view_if_needed(); pg.screenshot(path=f"{OUT}/example-{width}.png")
+            pg.goto(URL + "/add-vocabulary"); pg.wait_for_timeout(600); check(main_buttons("main") == ["generate-button"], f"{name}: 追加 starts with one main button")
+            pg.fill("#word-input", "募金x"); pg.click("#jisho-button"); pg.wait_for_selector(".jisho-result"); pg.click(".jisho-result button >> nth=1"); cheer(pg, f"{name}: used from Jisho", "no-deck")
+            check(pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and not pg.errors, f"{name}: nothing sticks out, no script errors", pg.errors); pg.context.close()
     br.close()
 print("ALL PASS" if not fails else f"{len(fails)} FAILED"); sys.exit(bool(fails))

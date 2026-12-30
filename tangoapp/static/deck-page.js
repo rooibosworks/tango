@@ -118,7 +118,7 @@
                 ${fields}
                 <p class="edit-status" role="status" data-status></p>
                 <div class="edit-actions">
-                    <button type="button" class="tg-btn tg-btn-secondary tg-btn-sm" data-move>${esc(t("edit.move"))}</button>
+                    <button type="button" class="quiet-button" data-move>${esc(t("edit.move"))}</button>
                     <button type="button" class="edit-delete" data-delete>${esc(t("edit.delete"))}</button>
                     <button type="button" class="tg-btn tg-btn-primary" data-save>${esc(t("common.save"))}</button>
                 </div>

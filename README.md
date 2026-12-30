@@ -39,6 +39,7 @@ AI help.
   offline on decks you've opened, and fits the screen with no scrolling.
 - Japanese or English, following the phone's language.
 - When you save, move or delete a word, the card moves and your mascot cheers.
+- Your mascot also explains what each page does.
 - Six mascots in three styles (ふわふわ, 村のなかま, クラシック; pick on the マスコット page), a daily goal ring, seasons, sounds and the phone's Japanese voice.
 
 ## How it runs

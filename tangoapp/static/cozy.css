@@ -42,6 +42,16 @@ body {
 /* 検索 and 追加 have their own plain buttons. */
 .panel button:not(.primary):not(.icon-button):not(.quiet-button), .panel a.button { border-color: var(--edge); box-shadow: var(--puff-sm); }
 
+/* A page has one main button. Other choices are quiet, underlined links that are still easy to tap. */
+.quiet-button.quiet-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: auto; min-width: 0; min-height: 44px; padding: 8px 12px; border-color: transparent; background: none; box-shadow: none; color: var(--ink-muted); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.quiet-button:not(a, label) { border-width: 0; }
+.quiet-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; }
+@media (max-width: 650px) { .quiet-row { width: 100%; } }
+/* The results: while まちがえた単語を復習 is there, もう一度 is the quiet one. */
+#review-button:not(.hidden) + #repeat-level-button { border-color: transparent; background: none; box-shadow: none; color: var(--ink-muted); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+/* Home on a computer: 記録, ニュース and 検索 are plain menu words beside the one button. */
+.header-actions .tg-btn:not(.tg-btn-primary) { border-color: transparent; background: none; box-shadow: none; }
+
 /* ---------- Tab bar ---------- */
 .tg-tabbar { border: 3px solid var(--edge); padding: 6px; box-shadow: var(--puff); }
 
@@ -216,12 +226,12 @@ body { display: flow-root; }
 
 /* ---------- The mascot explains (guide.js) ---------- */
 .guide { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 14px; }
-.guide-mascot { flex: none; width: 60px; height: 60px; transform-origin: 50% 100%; animation: guide-hello .5s ease both; }
-.guide-mascot svg { display: block; width: 100%; height: 100%; }
+.guide-mascot { flex: none; display: flex; justify-content: center; width: 62px; height: 88px; overflow: hidden; transform-origin: 50% 100%; animation: guide-hello .5s ease both; }
+.guide-mascot svg { flex: none; display: block; height: 100%; width: auto; }
 .guide .guide-bubble { flex: 0 1 auto; min-width: 0; max-width: 620px; margin: 0; padding: 9px 14px 10px; border: 2px solid var(--edge); border-radius: 20px 20px 20px 6px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 21px; text-align: left; transform-origin: 0 100%; animation: cheer-words .3s ease .35s both; }
 /* 今日の分: the title is in the bubble too, so the page stays as high as it was. */
 .today-box .guide { align-items: center; margin: 0; }
-.today-box .guide-mascot { width: 52px; height: 52px; }
+.today-box .guide-mascot { width: 50px; height: 70px; }
 .today-box .guide .guide-bubble { padding: 3px 12px 4px; }
 .today-box .guide .today-sub { margin: 0; }
 @keyframes guide-hello { 0% { opacity: 0; transform: translateY(24px) scale(.8); } 60% { opacity: 1; transform: translateY(-5px) scale(1.04); } 100% { opacity: 1; transform: none; } }
