@@ -75,10 +75,10 @@ body {
     /* Home: the count stays in the middle, whatever is beside it. */
     #page-header.top-bar { display: grid; grid-template-columns: 1fr auto 1fr; }
     #page-header.top-bar .settings-link { grid-column: 3; justify-self: end; width: 40px; height: 40px; margin: 0; box-shadow: none; color: var(--ink); }
-    .bar-streak { justify-self: start; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--on-brand-fill) 18%, transparent); font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .bar-streak { display: inline-flex; justify-self: start; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--on-brand-fill) 18%, transparent); font-size: 14px; font-weight: 700; white-space: nowrap; }
     .bar-streak .tg-icon { width: 16px; height: 16px; }
     .bar-streak.is-empty { visibility: hidden; }
-    .bar-today { align-items: baseline; gap: 4px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .bar-today { display: inline-flex; align-items: baseline; gap: 4px; font-size: 14px; font-weight: 700; white-space: nowrap; }
     .bar-today strong { font-size: 23px; line-height: 28px; font-variant-numeric: tabular-nums; }
 }
 

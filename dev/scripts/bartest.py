@@ -50,6 +50,8 @@ with sync_playwright() as p:
     check("Today" in pg.inner_text("#bar-today") and pg.evaluate("(() => { const a = document.querySelector('.bar-streak').getBoundingClientRect(), t = document.querySelector('#bar-today').getBoundingClientRect(), g = document.querySelector('.settings-link').getBoundingClientRect(); return a.right <= t.left && t.right <= g.left })()"), "English on a small phone: nothing overlaps in the bar")
     ctx = br.new_context(locale="ja-JP", service_workers="block", viewport={"width": 1100, "height": 800}); ctx.add_init_script("sessionStorage.setItem('tango-splash-seen','1')"); pg = ctx.new_page()
     pg.goto("http://127.0.0.1:5071/"); pg.wait_for_timeout(1200); check(pg.is_visible("#bar-today") and pg.is_visible(".tg-tab-settings"), "a computer has the same bar, and the menu at the left")
+    off = pg.evaluate("(() => { const mid = r => (r.top + r.bottom) / 2, pill = document.getElementById('bar-streak'); return Math.abs(mid(pill.getBoundingClientRect()) - mid(document.getElementById('bar-streak-count').getBoundingClientRect())) })()")
+    check(off < 2, f"the streak is in the middle of its pill ({off})")
     br.close()
 print("ALL PASS" if not fails else f"{len(fails)} FAILED")
 raise SystemExit(1 if fails else 0)

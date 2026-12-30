@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-30 · The streak sits in the middle of its pill again
+- **Idea:** Seen on the finished pictures right after the push before.
+- **Asked for:** part of the same request.
+- **Changed:** the words in the bar at the top are centred again, on every device.
+
+---
+
 ## 2026-12-30 · Tango feels like an app on the Mac and iPad too
 - **Idea:** Something was missing that made Tango not feel like a real app; and on the Mac "Tango" was still at the top.
 - **Asked for:** streak and today's cards at the top on every device, and everything else that makes it feel like a well-designed app on a laptop or iPad.
