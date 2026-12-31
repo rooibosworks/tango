@@ -31,7 +31,7 @@ Every page starts with a solid bar in `brand-fill` with `on-brand-fill` text: 44
 The phone's bar and menu, placed for a wide screen, so Tango is one app everywhere.
 
 - **Menu:** the tab bar becomes a column at the left, under the bar, that always stays: `surface` with a 1px `--edge` line. ホーム comes first and 設定 sits at the bottom. 96px wide with the name under the icon; from 1100px wide 208px with the name beside it. The page you are on is `sakura-soft`. No "← back" links to Home.
-- **Pages:** every page has the same column, at most 880px wide, at the same place beside the menu. From 1100px, 記録 and 設定 put their cards in two columns.
+- **Pages:** every page has the same column, at most 880px wide, in the middle of the whole screen: the right side keeps as much room free as the menu takes at the left. The words in the top bar follow it. From 1100px, 記録 and 設定 put their cards in two columns.
 - **Home:** the same list of decks as on a phone, as wide as the page.
 - **Lesson:** the bar and the menu step aside; the card is half the screen high (at most 520px).
 

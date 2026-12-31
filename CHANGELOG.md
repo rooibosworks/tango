@@ -9,6 +9,11 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-31 · In the middle on iPad and desktop
+- **Idea:** on iPad and desktop every page sat to the right.
+- **Asked for:** center it.
+- **Changed:** pages and the words in the top bar are now in the middle of the whole screen, not of the space beside the menu. Short laptop windows no longer keep empty room for a menu at the bottom.
+
 ## 2026-12-31 · A soft glow instead of dots
 - **Idea:** the polka dots behind every page should go.
 - **Asked for:** other backgrounds to choose from; the glow was picked.

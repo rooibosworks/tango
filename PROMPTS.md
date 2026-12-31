@@ -340,3 +340,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Picked B (Apple's sizes and lists) → built on every page in `static/sizes.css`, tested on phones, iPad and Mac, docs and design system updated.
 - Do B, and suggest a different background than the polka dots → pushed B to main; four backgrounds (petals, glow, gingham, plain) in `dev/mockups/backgrounds/`, waiting for a pick.
 - Do the glow, and push → the glow replaced the dots on every page, tested, docs and design system updated, pushed to main.
+- Not centered on iPad or desktop; fix it and push → pages now sit in the middle of the whole screen instead of the space beside the menu; pushed to main.
