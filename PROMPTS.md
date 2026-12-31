@@ -338,3 +338,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Push → pushed the short buttons.
 - The interface looks enlarged next to other apps (LINE); mock up Tango with Apple's sizes → mockups A (Apple sizes, same layout) and B (Apple sizes and lists) of six screens in `dev/mockups/apple-size/`; the app itself is unchanged, waiting for a pick.
 - Picked B (Apple's sizes and lists) → built on every page in `static/sizes.css`, tested on phones, iPad and Mac, docs and design system updated.
+- Do B, and suggest a different background than the polka dots → pushed B to main; background mockups follow.
