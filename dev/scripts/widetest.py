@@ -35,7 +35,8 @@ def wide(browser):
             check(page.locator("h1:visible", has_text="Tango").count() == 0 and page.locator("#bar-today strong").is_visible(), at + "today's cards at the top, not the name")
             home = page.evaluate(EDGES)
             check(home["barLeft"] == 0 and home["barWidth"] == w, at + "the bar goes from edge to edge")
-            check(abs(home["left"] + home["width"] / 2 - w / 2) <= 1, at + "the page is in the middle of the screen")
+            menu = page.locator(".tg-tabbar").bounding_box()["width"]
+            check(abs((home["left"] - menu) - (w - home["left"] - home["width"])) <= 1, at + "the same gap at the left and right of the page")
             for path in PAGES:
                 page.evaluate(f"TangoNav.go('{path}')"); page.wait_for_selector(".nav-frame.is-shown"); page.wait_for_timeout(450)
                 now = page.evaluate(EDGES)

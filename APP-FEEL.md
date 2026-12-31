@@ -49,7 +49,7 @@ Each step lists the problem it fixed. They build on each other; do them in this 
 ### 2b. One frame on every device
 *Problem: on the Mac every page had its own width and title, and the menu disappeared: it felt like a website.*
 - The menu is one file (`templates/_tabbar.html`): a bar at the bottom on a phone, a column at the left above 720px. The page sets `tab` first.
-- The bar at the top, the page's width and its left edge are the same on every page (`cozy.css`, "Laptop and iPad"). Frames fill the window and leave room for the menu with `--side`, on both sides, so the page is in the middle of the screen.
+- The bar at the top, the page's width and its left edge are the same on every page (`cozy.css`, "Laptop and iPad"). Frames fill the window and leave room for the menu with `--side`; the page has the same gap at its left and right.
 - Home has one button for the main thing: today's cards.
 - Never `confirm()` or `alert()`: use `TangoAccount.ui.ask(question, yes)`.
 - The app calls you: a number on the icon and a reminder you choose (`reminder.js`, `reminders.py`).

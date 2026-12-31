@@ -109,9 +109,9 @@
  ],
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-31T05:07:01Z",
+  "at": "2026-12-31T05:27:22Z",
   "via": "Claude Code",
-  "note": "Pages sit in the middle of the whole screen on iPad and laptop (Patterns → Laptop and iPad)."
+  "note": "On iPad and laptop, pages have the same gap left and right beside the menu (Patterns → Laptop and iPad)."
  },
  "layout": "files",
  "libraries": [

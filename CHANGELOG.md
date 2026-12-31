@@ -9,6 +9,11 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-31 · No more empty space at the right
+- **Idea:** with pages in the middle of the whole screen, the right side was empty.
+- **Asked for:** suggestions that keep Tango the same on every device; the even split was picked from a mockup.
+- **Changed:** on iPad and desktop pages are wider, with the same gap left and right beside the menu. Nothing changes on iPhone.
+
 ## 2026-12-31 · In the middle on iPad and desktop
 - **Idea:** on iPad and desktop every page sat to the right.
 - **Asked for:** center it.

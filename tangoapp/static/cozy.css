@@ -87,14 +87,14 @@ body {
 /* The phone's bar and menu, placed for a wide screen: the bar across the top, the menu in a column
    at the left that always stays, and every page in the same place beside it. */
 @media (min-width: 721px) {
-    body:has(> .tg-tabbar) { --side: 96px; box-sizing: border-box; padding-left: var(--side); padding-right: var(--side); overflow-x: clip; }
-    /* Each page has the same width and sits in the middle of the screen: the right keeps as much room
-       free as the menu takes at the left. */
+    body:has(> .tg-tabbar) { --side: 96px; box-sizing: border-box; padding-left: var(--side); overflow-x: clip; }
+    /* Each page has the same width and sits in the middle of the space beside the menu, with the
+       same gap at its left and right. */
     body:has(> .tg-tabbar) > main { width: min(100% - 48px, 880px); }
     #page-header.top-bar, .top-bar.stats-header, .top-bar.top-bar {
         height: calc(60px + var(--sat, env(safe-area-inset-top, 0px)));
-        margin: 0 calc(50% - 50vw) 24px;
-        padding: var(--sat, env(safe-area-inset-top, 0px)) calc(50vw - 50%) 0;
+        margin: 0 calc(50% - 50vw + var(--side) / 2) 24px calc(50% - 50vw - var(--side) / 2);
+        padding: var(--sat, env(safe-area-inset-top, 0px)) calc(50vw - 50% - var(--side) / 2) 0 calc(50vw - 50% + var(--side) / 2);
     }
     .top-bar .top-bar-back.tg-mobile-only { display: none !important; }
     .top-bar .top-bar-back .tg-icon { display: block !important; }
