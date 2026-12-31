@@ -1,0 +1,102 @@
+/* Option A: Apple's sizes, Tango's look. Loaded after every other style, phones only.
+   Sizes come from Apple's Human Interface Guidelines: bar 44, tab bar 49, row and button 44,
+   text 17 (main), 15, 13 and 12 (smallest). */
+@media (max-width: 720px) {
+    /* Thinner edges: this is what made everything look big. */
+    :root { --puff: 0 2px 0 var(--edge); --puff-sm: 0 1px 0 var(--edge); --tabbar-space: calc(60px + var(--sab, 0px)); }
+    body { background-size: 40px 40px; background-position: 0 0, 20px 20px; background-image: radial-gradient(var(--dot) 2.5px, transparent 3px), radial-gradient(var(--dot) 2.5px, transparent 3px); }
+    .card:not(#flashcard), .panel, .news-list, .preview, .level-picker, .tg-sheet, .tg-dialog, .choice, .word-bubble, #flashcard { border-width: 1px; }
+    .panel, .level-picker, .card:not(#flashcard) { border-radius: 20px; }
+
+    /* The bar at the top: 44 high, title 17. */
+    #page-header.top-bar, .top-bar.stats-header, .top-bar.top-bar { height: 44px; margin-bottom: 12px; }
+    .top-bar::after { bottom: 3px; border-bottom-width: 1px; }
+    .top-bar h1 { font-size: 17px; line-height: 22px; }
+    .top-bar .top-bar-back .tg-icon { width: 22px; height: 22px; }
+    .bar-streak { height: 26px; padding: 0 10px; font-size: 13px; }
+    .bar-today { font-size: 13px; } .bar-today strong { font-size: 17px; line-height: 22px; }
+    #page-header.top-bar .settings-link { width: 44px; height: 44px; margin-right: -10px; background: none; color: inherit; border: 0; }
+    .settings-link .tg-icon { width: 22px; height: 22px; }
+
+    /* Tab bar: 49 high, sitting on the bottom edge. */
+    .tg-tabbar { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; transform: none; box-sizing: border-box; height: calc(50px + var(--sab, 0px)); padding: 0 8px var(--sab, 0px); border-width: 1px 0 0; border-radius: 0; box-shadow: none; }
+    .tg-tab { min-height: 49px; gap: 1px; font-weight: 500; border-radius: 0; }
+    .tg-tab .tg-icon { width: 24px; height: 24px; }
+    .tg-tab[aria-current="page"] { background: none; color: var(--sakura-ink); font-weight: 700; }
+
+    /* Buttons */
+    .tg-btn, .start-today, .start-session.start-session, button.primary.primary { min-height: 44px; height: 44px; font-size: 17px; line-height: 22px; }
+    .tg-btn-primary, button.primary.primary { box-shadow: 0 2px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); }
+    .tg-btn-sm { min-height: 34px; height: 34px; padding: 0 14px; font-size: 15px; }
+    .quiet-button.quiet-button { font-size: 15px; }
+
+    /* Home */
+    .home-word { margin-bottom: 14px !important; }
+    .home-mascot-wrap { width: 92px !important; height: 92px !important; }
+    .home-mascot { width: 72px !important; height: 72px !important; inset: 10px !important; }
+    .goal-tag { font-weight: 500; }
+    .word-bubble { border-radius: 20px 20px 20px 8px; padding: 8px 6px 10px 14px; }
+    .word-bubble-label { margin: -16px 0 0 -6px; padding: 2px 9px; font-weight: 500; rotate: -2deg; }
+    .word-bubble-word { font-size: 28px !important; line-height: 34px !important; }
+    .word-bubble-actions .tg-icon { width: 18px; height: 18px; }
+    .bubble-choice { font-size: 15px !important; font-weight: 500; box-shadow: none; }
+    .start-today { margin-bottom: 14px; }
+    /* Decks: 44 high, title 17, tucked under each other as now. */
+    .tg-deck { border-width: 1px; box-shadow: 0 1px 0 color-mix(in srgb, var(--deck-cocoa) 28%, transparent); }
+    .tg-deck::after { inset: 3px; border-width: 1px; }
+    .tg-deck-stack { --tuck: 12px; }
+    .deck-item > .tg-deck.tg-deck { min-height: 0; height: 56px; padding: 0 52px 12px 18px; border-radius: 22px; align-items: center; }
+    .tg-deck-stack .deck-item:last-child > .tg-deck.tg-deck { height: 44px; padding-bottom: 0; }
+    .tg-deck-stack > .deck-item + .deck-item { margin-top: -12px; }
+    .tg-deck-title.tg-deck-title { font-size: 17px; line-height: 22px; letter-spacing: 0; }
+    .tg-deck-foot .tg-chip.is-today.is-today { padding: 1px 9px; font-weight: 500; line-height: 18px; }
+    .deck-item .deck-more.deck-more { top: 0; right: 4px; width: 44px; height: 44px; background: none; font-size: 15px; }
+    .deck-new { min-height: 44px; font-size: 15px; font-weight: 500; border-width: 1px; border-radius: 22px; }
+
+    /* どう練習する？ */
+    #level-section { padding: 8px 16px 16px; }
+    #level-heading { font-size: 20px; line-height: 25px; font-weight: 700; }
+    .setup-tabs.setup-tabs { padding: 2px; border-radius: 18px; }
+    .setup-tabs button.setup-tabs button, .setup-tabs.setup-tabs button { min-height: 32px; height: 32px; font-size: 13px; }
+    .today-box.today-box { padding: 12px; border-radius: 16px; }
+    .today-num.today-num { padding: 8px 12px; border-radius: 12px; box-shadow: none; }
+    .today-num strong { font-size: 22px !important; line-height: 28px !important; }
+    .guide .guide-bubble { border-width: 1px; font-size: 15px; line-height: 20px; border-radius: 16px 16px 16px 5px; }
+    .today-box .guide .guide-bubble { padding: 6px 12px; }
+    .step-heading.step-heading { font-size: 13px; line-height: 18px; }
+    .mode-option.mode-option { min-height: 50px; padding: 6px 12px; border-width: 1px; border-radius: 12px; box-shadow: none; }
+
+    /* Lesson */
+    .progress-track.progress-track { height: 6px; box-shadow: 0 0 0 1px var(--edge); }
+    #flashcard { border-radius: 26px; box-shadow: var(--puff); }
+    #flashcard::before { inset: 6px; border-width: 1px; border-radius: 20px; }
+    .action-button.action-button { min-height: 44px; height: 44px; font-size: 17px; font-weight: 500; box-shadow: var(--puff-sm); }
+    .choice-button { border-width: 1px; border-radius: 16px; }
+
+    /* 追加 and 検索 */
+    .panel { padding: 16px !important; min-height: 0 !important; }
+    .panel label { font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; color: var(--ink-muted); }
+    .panel input:not([type="checkbox"]):not([type="range"]) { height: 44px; min-height: 44px; font-size: 17px; padding: 0 12px; border-radius: 12px; }
+    .panel button.primary { margin-top: 12px; }
+    .deck-picker { gap: 8px; margin-bottom: 14px; }
+    .deck-picker button.deck-picker button, .deck-picker button { min-height: 34px !important; height: 34px; padding: 0 14px !important; font-size: 15px; font-weight: 500; border-width: 1px; }
+
+    /* 設定 */
+    .settings-page { --row: 44px; }
+    .settings-page > .card.card { margin-top: 0; margin-bottom: 12px; padding: 10px 16px; }
+    .card-title.card-title { font-size: 15px; font-weight: 500; line-height: 20px; }
+    .settings-page .segment { padding: 2px; }
+    .settings-page .segment button { min-height: 30px; height: 30px; font-size: 13px; font-weight: 500; }
+    .account-avatar { width: 40px; height: 40px; }
+
+    /* A deck's words */
+    #deck-search { height: 44px; padding-top: 0; padding-bottom: 0; font-size: 17px; }
+    .deck-filter.deck-filter { height: 32px; min-height: 32px; font-weight: 500; }
+    .word-row.word-row { min-height: 44px; height: 44px; padding-top: 0; padding-bottom: 0; }
+    .deck-add .tg-btn { min-height: 44px; }
+    .panel form { margin-top: 0; padding-top: 0; }
+    .panel form > :first-child { margin-top: 0; }
+    .deck-item .deck-more.on-dark { color: var(--on-deck-cocoa) !important; }
+    /* The word on a card stays the biggest thing, a third smaller than now. */
+    #flashcard:not(.is-answered) .word { font-size: max(1.75rem, min(4rem, var(--fit))); }
+}

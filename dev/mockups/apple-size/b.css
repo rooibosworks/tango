@@ -1,0 +1,49 @@
+/* Option B: option A plus Apple's own layout: decks and settings become lists of 44-high rows,
+   like iPhone Settings or LINE. Loaded after a.css. */
+@media (max-width: 720px) {
+    /* Quieter top bar: the title in the middle, as in Apple's apps. */
+    .top-bar.top-bar:not(#page-header) { justify-content: center; }
+    .top-bar.top-bar:not(#page-header) h1 { flex: 1; text-align: center; }
+    .top-bar .top-bar-back + h1 { padding-right: 38px; }
+
+    /* Decks: one card, one row each; the deck's colour is the little square. */
+    .tg-deck-stack.tg-deck-stack { --tuck: 0px; display: block; overflow: hidden; border: 1px solid var(--edge); border-radius: 20px; background: var(--surface); box-shadow: var(--puff); }
+    .tg-deck-stack.tg-deck-stack > .deck-item + .deck-item { margin-top: 0; }
+    .tg-deck-stack .deck-item > .tg-deck.tg-deck.tg-deck.tg-deck { position: relative; height: 44px; padding: 0 48px 0 54px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); }
+    .tg-deck-stack .tg-deck::before { content: ""; position: absolute; left: 14px; top: 8px; width: 28px; height: 28px; border-radius: 8px; background: var(--swatch); }
+    .tg-deck-sakura { --swatch: var(--sakura); } .tg-deck-peach { --swatch: var(--deck-peach); }
+    .tg-deck-sand { --swatch: var(--deck-sand); } .tg-deck-cocoa { --swatch: var(--deck-cocoa); }
+    .tg-deck-stack .tg-deck.tg-deck::after { inset: 11px auto auto 17px; width: 22px; height: 22px; box-sizing: border-box; border: 1px dashed var(--stitch); border-radius: 5px; }
+    .deck-item + .deck-item::before { content: ""; position: absolute; z-index: 1; left: 54px; right: 0; top: 0; border-top: 1px solid var(--line); }
+    .tg-deck-title.tg-deck-title { font-weight: 500; }
+    .tg-deck-foot .tg-chip.is-today.is-today { padding: 0; background: none; color: var(--ink-muted); font-size: 15px; }
+    .deck-item .deck-more.deck-more { color: var(--ink-muted); }
+    .deck-item .deck-more.on-dark { color: var(--ink-muted) !important; }
+    .deck-new.deck-new { border: 0; background: var(--sakura-soft); box-shadow: none; }
+
+    /* どう練習する？: no card around it, and the four ways to study are list rows. */
+    #level-section { border: 0; background: none; box-shadow: none; padding: 14px 0 0; }
+    .mode-options.mode-options { display: block; overflow: hidden; border: 1px solid var(--edge); border-radius: 20px; background: var(--surface); box-shadow: var(--puff); }
+    .mode-option.mode-option { width: 100%; min-height: 44px; height: 44px; padding: 0 16px; border: 0; border-radius: 0; background: none; flex-direction: row; align-items: center; }
+    .mode-option.mode-option + .mode-option { border-top: 1px solid var(--line); }
+    .mode-option .mode-text { flex: 1; min-width: 0; flex-direction: row; align-items: center; justify-content: space-between; }
+    .mode-option.mode-option strong { font-size: 17px; font-weight: 500; }
+    .mode-option.mode-option .mode-text span { font-size: 13px; }
+    .mode-option[aria-checked="true"] strong { color: var(--sakura-ink); }
+    .mode-option[aria-checked="true"]::after { content: "✓"; margin-left: 10px; color: var(--sakura-ink); font-size: 17px; font-weight: 700; }
+
+    /* A deck's words: the title alone in the middle, the count at the right. */
+    .top-bar .deck-dot { display: none; }
+    .top-bar .deck-title { position: relative; justify-content: center; padding-right: 38px; }
+    .top-bar .deck-title h1 { padding-right: 0; }
+    .top-bar .deck-total { position: absolute; right: 0; }
+
+    /* 設定: the account is one card, everything else one list. */
+    .settings-page > .card.mascot-card:not(#flashcard), .settings-page > .card.sound-card:not(#flashcard), .settings-page > .card.study-card:not(#flashcard), .settings-page > .card.season-card:not(#flashcard) { margin: 0; border-radius: 0; border-bottom: 0; box-shadow: none; padding-top: 6px; padding-bottom: 6px; }
+    .settings-page > .card.mascot-card:not(#flashcard) { border-radius: 20px 20px 0 0; }
+    .settings-page > .card.season-card:not(#flashcard) { border-radius: 0 0 20px 20px; border-bottom: 1px solid var(--edge); box-shadow: var(--puff); margin-bottom: 12px; }
+    .settings-page > .card.sound-card:not(#flashcard), .settings-page > .card.study-card:not(#flashcard), .settings-page > .card.season-card:not(#flashcard) { border-top-color: var(--line); }
+    .settings-page .mascot-art, .settings-page .mascot-art svg { width: 44px !important; height: 44px !important; }
+    .settings-page .mascot-card :is(br, .mascot-kicker, .card-sub) { display: none; }
+    .settings-page .mascot-name { font-size: 15px; font-weight: 500; }
+}

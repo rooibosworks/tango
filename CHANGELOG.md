@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-31 · Mockup: Tango at Apple's sizes
+- **Idea:** Tango looks enlarged next to other iPhone apps.
+- **Asked for:** a mockup that follows Apple's design standards.
+- **Changed:** nothing in the app; two options on six screens in `dev/mockups/apple-size/`.
+
+---
+
 ## 2026-12-31 · Short buttons, nothing said twice
 - **Idea:** What bothered the owner was that the words on the screen repeat themselves (ステップ1・下書きを作る / AIで単語を作成 / AIで下書きを作成).
 - **Asked for:** a house rule against repetition and long buttons, and short names on 単語を追加.

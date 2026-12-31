@@ -336,3 +336,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Don't do missing stickers; push it → built 最近の単語 as a sticker book with every sticker stuck in, saved the date on new cards, updated docs and the design system; pushed to main.
 - The words on the screen repeat; add a house rule: no repetition, buttons never long; rename the buttons on 単語を追加 → rule added, that page and the long buttons on the other pages shortened, `buttontest.py` added.
 - Push → pushed the short buttons.
+- The interface looks enlarged next to other apps (LINE); mock up Tango with Apple's sizes → mockups A (Apple sizes, same layout) and B (Apple sizes and lists) of six screens in `dev/mockups/apple-size/`; the app itself is unchanged, waiting for a pick.
