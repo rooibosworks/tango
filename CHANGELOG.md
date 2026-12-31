@@ -9,10 +9,10 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
-## 2026-12-31 · Mockup: Tango at Apple's sizes
+## 2026-12-31 · Apple's sizes, and lists
 - **Idea:** Tango looks enlarged next to other iPhone apps.
-- **Asked for:** a mockup that follows Apple's design standards.
-- **Changed:** nothing in the app; two options on six screens in `dev/mockups/apple-size/`.
+- **Asked for:** a mockup that follows Apple's design standards; option B was picked (Apple's sizes, plus lists like iPhone Settings).
+- **Changed:** thinner edges, lighter lettering, and bars, rows and buttons 44 high on every page and device. The menu sits on the bottom edge. Decks, the ways to study and 設定 are lists. All in one new file, `static/sizes.css`.
 
 ---
 

@@ -26,7 +26,7 @@ with sync_playwright() as p:
     total = sum(int(n) for n in re.findall(r"今日 (\d+)枚", " ".join(pg.eval_on_selector_all(".tg-deck .is-today", "e => e.map(x => x.textContent)"))))
     check(total > 0 and pg.inner_text("#bar-today").replace(" ", "").replace("\n", "") == f"今日{total}枚", f"Home: today's cards from all decks ({total})")
     check(not pg.is_visible("h1"), "Home: no Tango title on a phone")
-    box = pg.evaluate("(() => { const a = document.querySelector('#page-header').getBoundingClientRect(), g = document.querySelector('.settings-link').getBoundingClientRect(), t = document.querySelector('#bar-today').getBoundingClientRect(); return [a.left, a.right, a.top, g.right, g.top >= a.top && g.bottom <= a.bottom, (t.left + t.right) / 2] })()")
+    box = pg.evaluate("(() => { const a = document.querySelector('#page-header').getBoundingClientRect(), g = document.querySelector('.settings-link').getBoundingClientRect(), icon = document.querySelector('.settings-link .tg-icon').getBoundingClientRect(), t = document.querySelector('#bar-today').getBoundingClientRect(); return [a.left, a.right, a.top, icon.right, g.top >= a.top && g.bottom <= a.bottom, (t.left + t.right) / 2] })()")
     check(box[:3] == [0, 393, 0] and box[3] <= 380 and box[4] and abs(box[5] - 196.5) < 3, f"Home: the bar goes edge to edge, ⚙ inside it, the count in the middle {box}")
     check(strip(pg) == brand, "Home: the clock strip has the bar's colour")
     pg.evaluate("renderBarToday(0, true)"); check(pg.inner_text("#bar-today") == JA["bar.done"], "Home: nothing left today says so")

@@ -78,7 +78,7 @@ The Azure version (until 2026-12-24) is kept on the `tango-azure` branch.
 ## Design and code
 
 - Colours, fonts and shared parts: `tangoapp/static/tango.css`, plus the cozy look in
-  `cozy.css`, following the Tango design system (colour names only, no text under 12px).
+  `cozy.css` and Apple's sizes in `sizes.css`, following the Tango design system (colour names only, no text under 12px).
 - Interface text in `tangoapp/i18n/ja.json` and `en.json`.
 - Written for a beginner to read: plain code, a one-line comment above every function.
 - How it should feel: `APP-FEEL.md`.

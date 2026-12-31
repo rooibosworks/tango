@@ -1,0 +1,213 @@
+/* Apple's sizes (2026-12-31): the owner picked option B from dev/mockups/apple-size/.
+   Loaded last, after cozy.css. cozy.css says how Tango looks; this file says how big things are,
+   and turns decks, study modes and settings into lists like the iPhone's own Settings.
+
+   The numbers come from Apple's Human Interface Guidelines, in points (1 point = 1px here):
+   - top bar 44, tab bar 49, one row in a list 44, a button 44
+   - text: 17 main, 15 second, 13 small, 12 the smallest Tango allows
+   - 16 at the sides of the page, thin 1px edges */
+
+/* Every rule sits inside this one line. ":not(#_)" makes these rules win over the pages' own
+   styles, so no rule below needs a trick of its own. */
+html:not(#_) {
+    & {
+        --puff: 0 2px 0 var(--edge);
+        --puff-sm: 0 1px 0 var(--edge);
+        --bar: 44px;
+        --row: 44px;
+        --round: 20px;
+    }
+
+    /* ---------- Background: smaller dots ---------- */
+    body {
+        background-image: radial-gradient(var(--dot) 2.5px, transparent 3px), radial-gradient(var(--dot) 2.5px, transparent 3px);
+        background-size: 40px 40px;
+        background-position: 0 0, 20px 20px;
+    }
+
+    /* ---------- Cards, sheets and pop-ups ---------- */
+    .card, .panel, .news-list, .preview, .level-picker, .tg-sheet, .tg-dialog, .choice, .word-bubble, .missed-dialog, .guide-bubble, .cheer-bubble, .book, .word-card, .host p { border-width: 1px; }
+    .card, .panel, .news-list, .preview, .level-picker { border-radius: var(--round); }
+    .tg-sheet, .tg-dialog, .missed-dialog, .word-card { border-radius: 26px; }
+    .tg-sheet h2, .tg-dialog h2 { font-size: 17px; line-height: 22px; }
+    .tg-menu-row { min-height: var(--row); padding: 6px 2px; font-size: 17px; line-height: 22px; font-weight: 500; }
+    .tg-menu-icon { width: 30px; height: 30px; border-radius: 8px; }
+
+    /* ---------- The bar at the top ---------- */
+    .top-bar { height: calc(var(--bar) + var(--sat, env(safe-area-inset-top, 0px))); margin-bottom: 12px; }
+    .top-bar::after { bottom: 3px; border-bottom-width: 1px; }
+    .top-bar h1 { font-size: 17px; line-height: 22px; }
+    .top-bar .top-bar-back .tg-icon { width: 22px; height: 22px; }
+    .bar-streak { height: 26px; padding: 0 10px; font-size: 13px; }
+    .bar-today { font-size: 13px; }
+    .bar-today strong { font-size: 17px; line-height: 22px; }
+
+    /* ---------- Buttons ---------- */
+    .tg-btn, .panel button.primary { min-height: 44px; font-size: 17px; line-height: 22px; }
+    .panel button.primary { height: 44px; padding: 0 22px; }
+    .tg-btn-primary, button.primary { box-shadow: 0 2px 0 color-mix(in srgb, var(--brand-fill) 65%, var(--on-deck)); }
+    .tg-btn-sm { min-height: 34px; padding: 0 14px; font-size: 15px; line-height: 20px; }
+    .quiet-button { font-size: 15px; }
+    .segment, .setup-tabs { padding: 2px; }
+    .segment button, .setup-tabs button { min-height: 32px; height: 32px; font-size: 13px; line-height: 18px; }
+
+    /* ---------- Home ---------- */
+    .home-word { margin-bottom: 14px; }
+    .word-bubble { border-radius: 20px 20px 20px 8px; }
+    .word-bubble-label { margin: -16px 0 0 -6px; padding: 2px 9px; font-weight: 500; rotate: -2deg; }
+    .word-bubble-actions .tg-icon { width: 18px; height: 18px; }
+    .bubble-choice { font-size: 15px; font-weight: 500; box-shadow: none; }
+    .goal-tag { font-weight: 500; }
+    .start-today { margin-bottom: 14px; }
+    .weak-deck { border-width: 1px; border-radius: var(--round); }
+
+    /* The decks: one card with a row for each. The deck's colour is the little square. */
+    .tg-deck-stack { --tuck: 0px; display: block; overflow: hidden; border: 1px solid var(--edge); border-radius: var(--round); background: var(--surface); box-shadow: var(--puff); }
+    .tg-deck-stack:empty { display: none; }
+    .tg-deck-stack.is-scrolling { overflow-y: auto; }
+    .tg-deck-stack > * + * { margin-top: 0; }
+    .tg-deck { display: flex; align-items: center; gap: 6px; height: var(--row); padding: 0 16px 0 54px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); }
+    .deck-item > .tg-deck { padding-right: 48px; }
+    .tg-deck:active { scale: 1; transform: none; background: var(--surface-sunken); }
+    .tg-deck::before { content: ""; position: absolute; left: 14px; top: 8px; width: 28px; height: 28px; border-radius: 8px; background: var(--swatch); }
+    .tg-deck::after { inset: 11px auto auto 17px; width: 22px; height: 22px; box-sizing: border-box; border: 1px dashed var(--stitch); border-radius: 5px; }
+    .tg-deck-sakura { --swatch: var(--sakura); }
+    .tg-deck-peach { --swatch: var(--deck-peach); }
+    .tg-deck-sand { --swatch: var(--deck-sand); }
+    .tg-deck-cocoa { --swatch: var(--deck-cocoa); }
+    /* The thin line between two rows starts where the names start. */
+    .tg-deck-stack > .deck-item + .deck-item::before { content: ""; position: absolute; z-index: 1; left: 54px; right: 0; top: 0; border-top: 1px solid var(--line); }
+    .tg-deck-head, .tg-deck-foot { display: contents; }
+    .tg-deck-title { order: 1; flex: 1; min-width: 0; overflow: hidden; font-size: 17px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
+    .tg-deck-foot .tg-chip { order: 2; flex: none; height: auto; min-height: 0; padding: 0; border: 0; background: none; color: var(--ink-muted); font-size: 15px; line-height: 20px; font-weight: 400; opacity: 1; }
+    .tg-deck-foot .tg-chip.is-today { padding: 0; background: none; color: var(--ink-muted); font-size: 15px; font-weight: 500; }
+    .tg-deck-pct { order: 3; flex: none; padding: 0; color: var(--ink-muted); font-size: 15px; font-weight: 400; opacity: 1; }
+    .tg-deck-arrow { display: none; }
+    .deck-more { top: 0; right: 2px; width: 44px; height: 44px; background: none; color: var(--ink-muted); font-size: 15px; }
+    .deck-new { min-height: 44px; margin-top: 12px; border: 0; border-radius: 22px; background: var(--sakura-soft); box-shadow: none; font-size: 15px; font-weight: 500; }
+
+    /* ---------- どう練習する？ ---------- */
+    .level-picker { padding: 14px 0 0; border: 0; background: none; box-shadow: none; }
+    .level-picker h2 { font-size: 20px; line-height: 25px; font-weight: 700; }
+    .today-box { padding: 12px; border-radius: 16px; }
+    .today-num { padding: 8px 12px; border-radius: 12px; box-shadow: none; }
+    .today-num strong { font-size: 22px; line-height: 28px; }
+    .step-heading { font-size: 13px; line-height: 18px; }
+    /* The ways to study: rows in one card, with a ✓ at the chosen one. */
+    .mode-options { display: block; overflow: hidden; border: 1px solid var(--edge); border-radius: var(--round); background: var(--surface); box-shadow: var(--puff); }
+    .mode-option { display: flex; flex-direction: row; align-items: center; gap: 10px; width: 100%; min-height: var(--row); height: var(--row); padding: 0 16px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+    .mode-option + .mode-option { border-top: 1px solid var(--line); }
+    .mode-option:active { scale: 1; background: var(--surface-sunken); }
+    .mode-text { flex: 1; min-width: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+    .mode-text strong { font-size: 17px; line-height: 22px; font-weight: 500; }
+    .mode-text span { font-size: 13px; line-height: 18px; }
+    .mode-option[aria-checked="true"] strong { color: var(--sakura-ink); }
+    .mode-option[aria-checked="true"]::after { content: "✓"; color: var(--sakura-ink); font-size: 17px; font-weight: 700; }
+
+    /* ---------- Lesson ---------- */
+    .progress-track { height: 6px; box-shadow: 0 0 0 1px var(--edge); }
+    #flashcard { border-width: 1px; border-radius: 26px; box-shadow: var(--puff); }
+    #flashcard::before { inset: 6px; border-width: 1px; border-radius: 20px; }
+    /* The word is a third smaller than before; with the keyboard open the page's own sizes stay. */
+    body:not(.kb-open) .word { font-size: max(1.75rem, min(4rem, var(--fit))); }
+    body:not(.kb-open) .card.is-answered .word { font-size: max(1.5rem, min(3.5rem, var(--fit) * .8)); }
+    .action-button { min-height: 44px; font-size: 17px; line-height: 22px; font-weight: 500; box-shadow: var(--puff-sm); }
+    .missed-dialog { box-shadow: var(--puff); }
+    .tip-button { box-shadow: var(--puff-sm); }
+    .choice-button { border-width: 1px; border-radius: 16px; }
+
+    /* ---------- 追加 and 検索 ---------- */
+    .panel { padding: 16px; }
+    main.tab-page .panel { min-height: 0; }
+    .panel form > :first-child { margin-top: 0; }
+    .panel label:not(.quiet-button) { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
+    .panel input:not([type="checkbox"], [type="range"], [type="file"]) { height: 44px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 17px; }
+    .deck-picker button { min-height: 34px; height: 34px; padding: 0 14px; border-width: 1px; font-size: 15px; font-weight: 500; }
+
+    /* ---------- 設定 ---------- */
+    .card-title { font-size: 15px; line-height: 20px; font-weight: 500; }
+    .account-avatar { width: 40px; height: 40px; }
+
+    /* ---------- A deck's words ---------- */
+    #deck-search { height: 44px; padding-top: 0; padding-bottom: 0; font-size: 17px; }
+    .deck-filter { height: 32px; min-height: 32px; font-weight: 500; }
+    .word-row { min-height: var(--row); height: var(--row); padding-top: 0; padding-bottom: 0; }
+
+    /* ---------- ニュース, 記録, 最近の単語, マスコット ---------- */
+    .news-chip { min-height: 32px; padding: 4px 11px; border-width: 1px; font-weight: 500; }
+    .news-row b { font-weight: 500; }
+    .news-sheet h2 { font-size: 20px; line-height: 28px; }
+    .streak-banner { padding: 12px 16px; border-radius: var(--round); }
+    .streak-flame { width: 40px; height: 40px; }
+    .streak-value { font-size: 20px; line-height: 25px; }
+    .months h2 { font-size: 17px; line-height: 22px; }
+    .round { border-width: 1px; }
+    .preview-name { font-size: 17px; line-height: 22px; }
+    .choice { border-radius: 14px; }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 720px) {
+    html:not(#_) {
+        & { --tabbar-space: calc(60px + var(--sab, env(safe-area-inset-bottom, 0px))); }
+
+        /* The title is in the middle, as in Apple's apps; ‹ is at the left. */
+        .top-bar:not(#page-header) h1 { text-align: center; }
+        .top-bar .top-bar-back + h1 { padding-right: 38px; }
+        .top-bar .deck-title { position: relative; justify-content: center; padding-right: 38px; }
+        .top-bar .deck-dot { display: none; }
+        .top-bar .deck-title h1 { flex: 0 1 auto; max-width: 70%; padding-right: 0; }
+        .top-bar .deck-total { position: absolute; right: 0; }
+        #page-header .settings-link { width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: inherit; }
+        .settings-link .tg-icon { width: 22px; height: 22px; }
+
+        /* The menu sits on the bottom edge, from side to side. */
+        .tg-tabbar { left: 0; bottom: 0; transform: none; box-sizing: border-box; width: 100%; max-width: none; height: calc(50px + var(--sab, env(safe-area-inset-bottom, 0px))); padding: 0 8px var(--sab, env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: 0; box-shadow: none; }
+        .tg-tab { min-height: 49px; gap: 1px; border-radius: 0; font-weight: 500; }
+        .tg-tab .tg-icon { width: 24px; height: 24px; }
+        .tg-tab[aria-current="page"] { background: none; color: var(--sakura-ink); font-weight: 700; }
+
+        .home-mascot-wrap { width: 92px; height: 92px; }
+        .home-mascot { inset: 10px; width: 72px; height: 72px; }
+        .word-bubble { padding: 8px 6px 10px 14px; }
+        .word-bubble-word { font-size: 28px; line-height: 34px; }
+
+        /* 設定: the account is one card, everything else is one list. */
+        .settings-page > .card { margin: 0 0 12px; padding: 10px 16px; }
+        .settings-page > :is(.mascot-card, .sound-card, .study-card, .season-card) { margin: 0; padding: 6px 16px; border-width: 0 1px; border-radius: 0; box-shadow: none; }
+        .settings-page > :is(.sound-card, .study-card, .season-card) { border-top: 1px solid var(--line); }
+        .settings-page > .mascot-card { border-top-width: 1px; border-radius: var(--round) var(--round) 0 0; }
+        .settings-page > .season-card { margin-bottom: 12px; border-bottom-width: 1px; border-radius: 0 0 var(--round) var(--round); box-shadow: var(--puff); }
+        .mascot-art, .mascot-art svg { width: 44px; height: 44px; }
+        /* マスコット, then the chosen one, in one row. */
+        .mascot-card :is(br, .card-sub) { display: none; }
+        .mascot-kicker { color: var(--ink); font-size: 15px; font-weight: 500; }
+        .mascot-name { margin-left: 8px; color: var(--ink-muted); font-size: 15px; font-weight: 400; }
+    }
+}
+
+/* ---------- Small iPhones ---------- */
+@media (max-width: 720px) and (max-height: 700px) {
+    html:not(#_) {
+        .level-picker { padding-top: 4px; }
+        .today-box { padding: 8px 12px; }
+        .today-num { padding: 4px 12px; }
+        /* マスコット: four in a row and a smaller friend, so everything fits. */
+        .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .preview { margin-top: 0; }
+        .preview-art { width: 84px; height: 84px; }
+        .choice { min-height: 84px; }
+        .choice > svg { width: 48px; height: 48px; }
+        .choice-icon { width: 36px; height: 36px; }
+    }
+}
+
+/* ---------- Laptop and iPad ---------- */
+/* The menu stays in its column at the left (cozy.css); its top follows the lower bar. */
+@media (min-width: 721px) {
+    html:not(#_) {
+        & { --bar: 50px; }
+        .tg-tabbar { top: calc(var(--bar) + var(--sat, env(safe-area-inset-top, 0px))); border-right-width: 1px; }
+        .tg-tab { min-height: 44px; border-radius: 12px; font-weight: 500; }
+    }
+}

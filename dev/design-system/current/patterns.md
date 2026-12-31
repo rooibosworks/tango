@@ -2,33 +2,42 @@
 
 Parts of the live app (`tangoapp/static/tango.css` and the page templates) that are not bundle components. Same tokens and rules as everywhere else: no raw hex, nothing below 12px, each phone screen fits without scrolling.
 
+## Apple's sizes
+
+Since 2026-12-31, in `tangoapp/static/sizes.css` (loaded last). `cozy.css` says how Tango looks; `sizes.css` says how big things are, after Apple's Human Interface Guidelines. Where a component's own page here shows a bigger size, this section wins.
+
+- **Heights:** top bar 44px (50px on a laptop and iPad), tab bar 50px, a row in a list 44px, a button 44px (small 34px), a choice switch 32px.
+- **Text:** 17px main (page names, buttons, decks, words, inputs), 15px second, 13px small, 12px the smallest. Names in lists are 500, page names and main buttons 700.
+- **Edges:** 1px, with a 2px ledge. Cards 20px round, sheets and the study card 26px.
+- **Lists:** things you choose from are rows in one card, divided by a 1px `line`: decks, ways to study, 設定 on a phone. No boxes inside boxes: どう練習する？ has no card around it.
+- **The word on a study card** is still the biggest thing: up to 64px, 56px once answered.
+
 ## Cozy look
 
 Since 2026-12-27, in `tangoapp/static/cozy.css` (loaded after each page's own styles). Original, in a cozy village spirit; Tango's own colours only.
 
-- **Puffy:** cards, sheets, buttons and the tab bar have a 3px soft edge (32% `sakura` in `line`) and a solid ledge of 3–6px below in the same colour. A pressed button sinks 2px into it. The main button is `brand-fill` with a darker ledge.
+- **Puffy:** cards, sheets, buttons and the tab bar have a 1px soft edge (32% `sakura` in `line`) and a solid ledge of 1–2px below in the same colour. A pressed button sinks 2px into it. The main button is `brand-fill` with a darker ledge.
 - **Background:** faint dots in `sakura-soft`, behind everything. (Hills at the bottom were tried on 2026-12-27 and removed the same day: the owner didn't want them.)
-- **Stitches:** a 2px dashed line inside each deck and the study card.
-- **Name tag:** この単語、覚えてる？ is a `brand-fill` pill, tilted 3°, stuck on the bubble's top left corner.
+- **Stitches:** a 1px dashed line in each deck's colour square and inside the study card.
+- **Name tag:** この単語、覚えてる？ is a `brand-fill` pill, tilted 2°, stuck on the bubble's top left corner.
 - **Round lettering** everywhere (M PLUS Rounded 1c).
-- Small iPhones (under 700px high) get 1px edges in 設定, so it still fits.
 
 ## The bar at the top
 
-Every page starts with a solid bar in `brand-fill` with `on-brand-fill` text: 56px high, edge to edge, sticky, with a dashed `--stitch` line 4px above its lower edge. **Home** never shows the app's name; it shows the streak (a 32px pill), 今日 *n* 枚 for all decks in the middle (number 23px), and on a phone ⚙ in a 40px `surface` circle. With nothing left: 今日の分は完了. **Other pages** show their name (21px, 700); pages one step deeper (設定, マスコット, a deck) have a 44px back arrow. The strip behind the clock takes the same colour (`theme-color`). Lessons have no bar, and the strip is `bg`; on a phone the same goes for どう練習する？ and the results. A laptop and an iPad have the same bar, 60px high, with its words above the page's column. Design phones for a page of 393×793.
+Every page starts with a solid bar in `brand-fill` with `on-brand-fill` text: 44px high, edge to edge, sticky, with a dashed `--stitch` line 3px above its lower edge. **Home** never shows the app's name; it shows the streak (a 26px pill), 今日 *n* 枚 for all decks in the middle (number 17px), and on a phone ⚙ at the right. With nothing left: 今日の分は完了. **Other pages** show their name (17px, 700), in the middle on a phone; pages one step deeper (設定, マスコット, a deck) have a 44px back arrow. The strip behind the clock takes the same colour (`theme-color`). Lessons have no bar, and the strip is `bg`; on a phone the same goes for どう練習する？ and the results. A laptop and an iPad have the same bar, 50px high, with its words above the page's column. Design phones for a page of 393×793.
 
 ## Laptop and iPad (wider than 720px)
 
 The phone's bar and menu, placed for a wide screen, so Tango is one app everywhere.
 
-- **Menu:** the tab bar becomes a column at the left, under the bar, that always stays: `surface` with a 3px `--edge` line. ホーム comes first and 設定 sits at the bottom. 96px wide with the name under the icon; from 1100px wide 208px with the name beside it. The page you are on is `sakura-soft`. No "← back" links to Home.
+- **Menu:** the tab bar becomes a column at the left, under the bar, that always stays: `surface` with a 1px `--edge` line. ホーム comes first and 設定 sits at the bottom. 96px wide with the name under the icon; from 1100px wide 208px with the name beside it. The page you are on is `sakura-soft`. No "← back" links to Home.
 - **Pages:** every page has the same column, at most 880px wide, at the same place beside the menu. From 1100px, 記録 and 設定 put their cards in two columns.
-- **Home:** decks side by side, two in a row, three from 1100px, each name on one line (24px).
+- **Home:** the same list of decks as on a phone, as wide as the page.
 - **Lesson:** the bar and the menu step aside; the card is half the screen high (at most 520px).
 
 ## Start today's cards
 
-Home's one main button, under the mascot: はじめる › (no number: the bar at the top already says 今日 33枚), full width, 54px (48px on a phone). It mixes today's cards from every deck, reviews first, at most 40 in a lesson, in the mode last used for 今日の分. It is gone when nothing is left today. Starting from a deck still works.
+Home's one main button, under the mascot: はじめる › (no number: the bar at the top already says 今日 33枚), full width, 44px. It mixes today's cards from every deck, reviews first, at most 40 in a lesson, in the mode last used for 今日の分. It is gone when nothing is left today. Starting from a deck still works.
 
 ## The number on the icon and the daily reminder
 
@@ -55,7 +64,7 @@ Explanations are told by the mascot with its whole body (92px, 村のなかま s
 
 ## One big button
 
-A page has one big button for its main action. A helper button sits next to the fields it fills in (自動入力 is on the 例文 line, small, 44px high). Other choices are quiet too: underlined 14px `ink-muted` links, 44px high (辞書, 手入力, 読み込む, 別のデッキへ移動, もう一度 while there are missed words). Throwing something away is a quiet underlined 14px `ink-muted` link, apart from the main button (破棄: 16px below 保存 on a phone, at the far right on a computer).
+A page has one big button for its main action. A helper button sits next to the fields it fills in (自動入力 is on the 例文 line, small, 44px high). Other choices are quiet too: underlined 15px `ink-muted` links, 44px high (辞書, 手入力, 読み込む, 別のデッキへ移動, もう一度 while there are missed words). Throwing something away is a quiet underlined 14px `ink-muted` link, apart from the main button (破棄: 16px below 保存 on a phone, at the far right on a computer).
 
 ## Say it once
 
@@ -94,7 +103,7 @@ Home loads once; every other page opens on top of it and stays loaded, so tabs s
 - **Swipe back:** in the installed app, a swipe from the left edge (first 24px) goes back one step, the same place as ‹. A 44px round bubble with ‹ follows the finger: `surface` with `shadow-float`, turning `inverse` / `on-inverse` once far enough (80px) to go. Off during a lesson, where the card uses swipes. On the five main tabs the edge swipe belongs to the tab swipe (previous tab).
 - **Pressed:** buttons, tabs and chips shrink to 96% while pressed (deck cards 98%), 120ms. No grey tap flash.
 - **Vibration:** a short tick on a right answer, two ticks on a wrong one.
-- **No zoom, no bounce:** pinch and double-tap zoom are off; pages don't stretch past their edges. The app fills the whole screen; the tab bar sits 16px above the home bar.
+- **No zoom, no bounce:** pinch and double-tap zoom are off; pages don't stretch past their edges. The app fills the whole screen; the tab bar sits on the bottom edge, from side to side, and fills the strip around the home bar.
 - Reduced motion: slides become quick fades.
 
 ## Reading field
@@ -157,17 +166,17 @@ Two tabs at the top in a `surface-sunken` pill: **今日の分** (the main one, 
 
 **今日の分** (spaced repetition): a `surface-sunken` box (radius-lg), without a title because the tab above says 今日の分, with two white number tiles, 復習 (cards due today) and 新しい単語 (new words, with a `sakura-ink` line such as 「世・向 でまとめて」 when new words share a kanji). Below it the mode step (カード is picked by default; 今日の分 remembers its own mode) and the big start button はじめる ›. When nothing is left the box says 今日の分はおわり and the button is greyed out.
 
-**Four modes** in two rows of two: 読み · 意味から, 漢字 · カード. **カード proves it** (2026-12-27): 覚えた on a card that wasn't flipped keeps the card and shows この単語の意味は？ with 4 English meanings below (15px, at most two short meanings each), わからない and ↶. Right: a moment of `ok`, then the next card. Wrong: the missed-word card. Wrong choices are about as long as the right one, verbs with verbs, and never share a meaning with it.
+**Four modes** as rows in one card: 読み, 意味から, 漢字, カード. The name is at the left (17px), what it does at the right (13px); the chosen one is `sakura-ink` with a ✓. **カード proves it** (2026-12-27): 覚えた on a card that wasn't flipped keeps the card and shows この単語の意味は？ with 4 English meanings below (15px, at most two short meanings each), わからない and ↶. Right: a moment of `ok`, then the next card. Wrong: the missed-word card. Wrong choices are about as long as the right one, verbs with verbs, and never share a meaning with it.
 
 **自由に練習**: numbered steps, **1** mode, **2** word count. The step numbers are 22px `brand-fill` circles with `on-brand-fill` numbers. おまかせ (random mode and count) is a text button at the bottom. Train-line decks add the line picker here as step 1.
 
-Home's deck rows show a white `surface` pill 「今日 34枚」 (ink, 13px bold) while today's cards wait, then the word count and ✓. In a lesson, a never-seen card has a 「✦ 新しい」 tag, the same shape as 「↻ もう一度」.
+Home's deck rows start with a 28px square in the deck's colour, then the name (17px), and at the right 「今日 34枚」 (15px, `ink-muted`) while today's cards wait, then the word count and ✓. In a lesson, a never-seen card has a 「✦ 新しい」 tag, the same shape as 「↻ もう一度」.
 
 ## Deck ⋯ menu and sheets
 
-With accounts on, each deck card has a 36px ⋯ button (a translucent white disc, or a stronger one on `deck-cocoa`). It opens a bottom **sheet**: a `surface` panel with a grab handle, a 19px heading and menu rows. On a page with the tab bar, a short sheet (ニュース, 設定's 名前) sits 4px above the tab bar (`.tg-sheet.above-tabbar`), so its buttons are never under it; tall sheets (the deck page's 単語を編集) keep their own room at the bottom instead.
+With accounts on, each deck row ends with a ⋯ button (44px to tap, `ink-muted`). It opens a bottom **sheet**: a `surface` panel with a grab handle, a 17px heading and menu rows. On a page with the tab bar, a short sheet (ニュース, 設定's 名前) sits 4px above the tab bar (`.tg-sheet.above-tabbar`), so its buttons are never under it; tall sheets (the deck page's 単語を編集) keep their own room at the bottom instead.
 
-- **Menu row:** 56px tall, a 34px `sakura-soft` icon tile, a 15px label and an optional `caption` note.
+- **Menu row:** at least 44px tall, a 30px `sakura-soft` icon tile, a 17px label and an optional `caption` note.
 - **Destructive row:** `miss-ink` text on a `tint-missing` icon tile.
 - **Switch** (路線モード): 48×28, `line` when off and `ok` when on.
 - **Colour picker:** four 40px deck-colour circles. The selected one gets a `surface` + `ink` double ring.

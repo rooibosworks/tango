@@ -160,6 +160,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 
 ---
 - **Save when something was added, from the first version.** Tango didn't, so "recently added words" later needed the dates rebuilt from Git history, and some words only have a month.
+- **"It looks enlarged" is rarely the text.** *Tango's text was already near Apple's sizes; thick 3px edges, 5px ledges, bold lettering everywhere, 56px bars and a floating menu made it look big.* → Start from Apple's numbers (bars, rows and buttons 44, main text 17, thin edges) and keep them in one file.
 
 ## 6. Working with Claude
 

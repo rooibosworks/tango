@@ -115,6 +115,7 @@ Each step lists the problem it fixed. They build on each other; do them in this 
 
 - [ ] Moving between pages in code? `TangoNav.go(url)`. Back links get `.back-link`, `.deck-back` or `data-nav-back`.
 - [ ] A new page? Add it to `slotOf`, `PARENT`, `DEPTH` (and `TAB`/`ROOT`) in `nav.js`, and to `PAGES` in `sw.js`. Say what saved data it shows in `WATCHES`.
+- [ ] Apple's sizes (`sizes.css`): bars, rows and buttons 44px, main text 17px, 1px edges; things to choose from are rows in a list. Check with `dev/scripts/sizeshots.py`.
 - [ ] A new script or style file? Add it to `FILES` in `sw.js`.
 - [ ] Nothing stays open for no reason: sound rests after playing, timers and background asking stop when the page or card is gone.
 - [ ] Every new `@keyframes` that moves something has a calm twin at the end of `cozy.css`, and the next thing waits until it's done.
