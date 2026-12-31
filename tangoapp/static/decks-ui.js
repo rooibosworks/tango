@@ -69,7 +69,8 @@
             stack.after(after);
         }
         const empty = list.length === 0 || (list.length === 1 && !list[0].count);
-        after.innerHTML = `<button type="button" class="deck-new" id="deck-new">＋ ${t("deck.new")}</button>` +
+        after.innerHTML = `<div class="deck-actions"><button type="button" class="deck-new" id="deck-new">＋ ${t("deck.new")}</button>` +
+            `<a class="deck-new deck-recent" href="/recent">${t("recent.title")}</a></div>` +
             (empty ? `<p class="deck-empty-hint">${t("deck.emptyHint1")}<br><a href="/add-vocabulary" style="color:var(--sakura-ink);font-weight:700">${t("tab.add")}</a> ${t("deck.emptyHint2")}</p>` : "");
         after.querySelector("#deck-new").addEventListener("click", openNewDeck);
         hooks.onChanged(null);

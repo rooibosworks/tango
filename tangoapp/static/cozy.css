@@ -176,6 +176,10 @@ body {
 /* The stitches along the inside of a deck. */
 .tg-deck::after { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--stitch); border-radius: calc(var(--radius-xl) - 9px); pointer-events: none; }
 .deck-new { border: 3px dashed var(--edge); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+/* 新しいデッキ and 最近の単語 share one row. */
+.deck-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.deck-actions .deck-new { white-space: nowrap; }
+.deck-new.deck-recent { border-style: solid; background: var(--surface); box-shadow: var(--puff-sm); text-decoration: none; }
 
 /* ---------- どう練習する？ ---------- */
 .today-box { border: 0; border-radius: 26px; background: var(--tint-changed); }

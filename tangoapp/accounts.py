@@ -19,6 +19,7 @@ Where data lives: one SQLite file, tango.db, in the data folder (ACCOUNTS_LOCAL_
     copies of imports next to it.
 """
 import hashlib
+from datetime import datetime, timedelta, timezone
 from i18n import t
 import json
 import os
@@ -392,6 +393,37 @@ def store():
     return _store
 
 
+# --------------------------------------------------------------------------- when a word was added
+
+# Cards only remember the day they were added since 2026-12-31 (in "added"). For the
+# owner's older words the day comes from the history of db.json, saved in this file.
+OLD_DATES_FILE = Path(__file__).parent / "added_dates.json"
+OLD_DATES = json.loads(OLD_DATES_FILE.read_text(encoding="utf-8")) if OLD_DATES_FILE.exists() else {}
+# Words too new for that history, but older than "added": only the month is known.
+OLD_MONTH = "2026-12"
+
+
+def today():
+    """Today's date in Japan, such as "2026-12-31"."""
+    return datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
+
+
+def added_date(user, deck_id, entry):
+    """The day (or only the month) a card was added, or None if nobody knows."""
+    if entry.get("added"):
+        return str(entry["added"])
+    if is_owner(user) and deck_id == "main":
+        return OLD_DATES.get(normalize_word(entry.get("word")), OLD_MONTH)
+    return None
+
+
+def keep_date(user, deck_id, entry):
+    """Write an older card's date on the card itself, before it is moved or renamed."""
+    date = added_date(user, deck_id, entry)
+    if date:
+        entry["added"] = date
+
+
 # --------------------------------------------------------------------------- decks and words
 
 def normalize_word(word):
@@ -607,7 +639,7 @@ def diff_words(current, incoming):
         before = current_by_key.get(key)
         if before is None:
             added.append(item)
-        elif before != item:
+        elif {**before, "added": None} != {**item, "added": None}:
             changed.append({"before": before, "after": item})
         else:
             unchanged += 1
@@ -786,6 +818,8 @@ def api_create_deck(user):
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     if clean:
+        for item in clean:
+            item.setdefault("added", today())
         write_deck_words(user["id"], row["RowKey"], clean)
     return jsonify(_deck_out(get_deck(user["id"], row["RowKey"]), len(clean))), 201
 
@@ -867,6 +901,14 @@ def api_import_apply(user, deck_id):
     incoming_keys = {normalize_word(item["word"]) for item in clean}
     kept = [item for item in current
             if normalize_word(item.get("word")) not in incoming_keys and normalize_word(item.get("word")) not in remove]
+    # Cards that were already here keep their date; new ones are from today.
+    before_by_key = {normalize_word(item.get("word")): item for item in current}
+    for item in clean:
+        before = before_by_key.get(normalize_word(item["word"]))
+        if before is None:
+            item.setdefault("added", today())
+        elif before.get("added"):
+            item["added"] = before["added"]
     final = clean + kept
     write_deck_words(user["id"], row["RowKey"], final)
     return jsonify({"count": len(final), "undo": True})
@@ -954,7 +996,10 @@ def api_add_deck_word(user, deck_id):
     row, error = _deck_or_404(user, deck_id)
     if error:
         return error
-    entry, missing = _clean_entry((request.get_json(silent=True) or {}).get("entry") or {})
+    sent = (request.get_json(silent=True) or {}).get("entry") or {}
+    entry, missing = _clean_entry(sent)
+    if re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", str(sent.get("added", ""))):
+        entry["added"] = sent["added"]
     if missing:
         return jsonify({"error": t("edit.required")}), 400
     # Only this deck: other decks may already share a word (older lists did).
@@ -980,6 +1025,10 @@ def api_update_deck_word(user, deck_id, word_id):
         return jsonify({"error": t("edit.required")}), 400
     new_id = word_key(entry["word"])
     if new_id != old["RowKey"]:
+        # A renamed card keeps the date of its old name.
+        date = added_date(user, row["RowKey"], before)
+        if date:
+            entry["added"] = date
         other = _taken_elsewhere(user["id"], entry["word"], skip=(row["RowKey"], old["RowKey"]))
         if other:
             return jsonify({"error": t("edit.duplicate", word=entry["word"], deck=other["name"])}), 409
@@ -1021,10 +1070,25 @@ def api_move_deck_word(user, deck_id, word_id):
     entry = _row_entry(old)
     if store().get("words", _words_pk(user["id"], target["RowKey"]), old["RowKey"]):
         return jsonify({"error": t("edit.duplicate", word=entry["word"], deck=target.get("name", ""))}), 409
+    keep_date(user, row["RowKey"], entry)
     add_word(user["id"], target["RowKey"], entry)
     store().delete_many("words", pk, [old["RowKey"]])
     _recount(user["id"], row["RowKey"])
     return jsonify({"entry": entry, "to": _deck_out(target)})
+
+
+@bp.route("/api/recent")
+@login_required
+def api_recent(user):
+    """Every word with a known date, from all decks, newest first (for 最近の単語)."""
+    words = []
+    for deck in list_decks(user["id"]):
+        for entry in list_words(user["id"], deck["id"]):
+            date = added_date(user, deck["id"], entry)
+            if date:
+                words.append(dict(entry, added=date, deck=deck["name"]))
+    words.sort(key=lambda item: item["added"], reverse=True)
+    return jsonify({"words": words})
 
 
 # Progress (study log, settings, mascot) is one JSON file per person. The "etag" is

@@ -51,6 +51,7 @@ All are in `CLAUDE.md`. The ones that bit before:
 
 ## Current state (2026-12-30)
 
+- **最近の単語 (2026-12-31):** `/recent` (`templates/recent.html`, `static/recent.js`, `/api/recent`). Cards carry `added` ("2026-12-31", Japan time) since then; for the owner's My vocabulary, older cards are dated from `tangoapp/added_dates.json` (from `db.json`'s history, else "2026-12"), looked up when read, never written except when a card is moved or renamed. Mockups tried first: `dev/mockups/recent-words/`. Not yet tried on the owner's iPhone.
 - **One frame on every device (2026-12-30):** `templates/_tabbar.html` is the menu for all pages (bottom bar on phones, column at the left above 720px); the rules are in `cozy.css`, "Laptop and iPad". Home's 今日の◯枚をはじめる runs a lesson with `activeDeckId = "today"`, where each card carries its own `deck`.
 
 - App code last changed with straight-line navigation (option D, see `CHANGELOG.md`). Mockups in `dev/mockups/navprev/`, test in `dev/scripts/navtest.py`.

@@ -278,6 +278,11 @@ def mascot_page():
     return render_template("mascot.html")
 
 
+@app.route("/recent")
+def recent_page():
+    return render_template("recent.html")
+
+
 @app.route("/settings")
 def settings_page():
     return render_template("settings.html")
@@ -393,6 +398,7 @@ def save_vocabulary_entry():
                         "deck": deck["id"],
                         "existing": existing,
                     }), 409
+                entry["added"] = accounts.today()
                 accounts.add_word(user["id"], deck_id, entry)
             return jsonify({"success": True, "destination": "account", "deck": deck_id, "entry": entry})
         except Exception as exc:

@@ -29,6 +29,7 @@ AI help.
 - **Edit any card,** move it between decks, or delete it (with undo).
 - **Export and import** a deck as JSON, with a preview before anything changes.
 - **Search** by word, reading or meaning.
+- **最近の単語:** the words you added lately, as puffy stickers in a sticker book. Peel one to read it.
 
 **Read**
 - **ニュース:** today's NHK headlines. Words from your decks are marked; select an

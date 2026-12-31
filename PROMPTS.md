@@ -330,3 +330,7 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - None of the stamps feel right → drew four different styles (駅スタンプ, ぷっくりシール, 墨の丸, マステ), without the count bubbles; waiting for a pick; nothing changed in the app.
 - What are cute calendar ideas, like シール交換? I still don't like the ordered look → suggested a sticker book, sticker trading, a decorated planner and jumbled pouches; nothing built.
 - Mockup → built a working puffy sticker book with シール交換 (answer the meaning to win a sticker) in `dev/mockups/recent-words/book.html`; waiting for their view; nothing changed in the app.
+
+## 2026-12-31
+
+- Don't do missing stickers; push it → built 最近の単語 as a sticker book with every sticker stuck in, saved the date on new cards, updated docs and the design system; pushed to main.

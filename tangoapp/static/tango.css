@@ -64,6 +64,19 @@
     --space-8: 32px;
     --space-12: 48px;
 
+    /* Puffy stickers (最近の単語): the same in light and dark, with dark words on them. */
+    --sticker-pink: #FF9DB4;
+    --sticker-yellow: #FFD86B;
+    --sticker-red: #FF8F8F;
+    --sticker-blue: #A9DDF5;
+    --sticker-brown: #E5C09A;
+    --sticker-purple: #C9B6F2;
+    --sticker-green: #B9E4C0;
+    --sticker-leaf: #6DBB74;
+    --sticker-orange: #FFC196;
+    --sticker-edge: #FFFFFF;
+    --sticker-ink: #2A2022;
+
     --radius-sm: 12px;
     --radius-md: 16px;
     --radius-lg: 28px;

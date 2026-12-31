@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+{% include "_i18n.html" %}
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <title>{{ t("recent.title") }} | Tango</title>
+    <meta name="theme-color" content="#FFF5F5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#161214" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+    <link rel="stylesheet" href="/static/tango.css">
+    <style>
+        /* 最近の単語: a sticker book. The whole page is one screen; the book takes the room that is left. */
+        body.recent-page { overflow: hidden; }
+        .recent-wrap { display: flex; flex-direction: column; box-sizing: border-box; width: min(100% - 2 * var(--space-3), 460px); height: calc(100dvh - var(--tabbar-space)); margin: 0 auto; padding-bottom: var(--space-2); }
+        .recent-back { color: inherit; }
+        .months, .pages { display: flex; flex: none; align-items: center; justify-content: center; gap: var(--space-2); }
+        .round { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; }
+        .round:disabled { opacity: .35; }
+        .months h2 { min-width: 180px; margin: 0; font-size: 20px; line-height: 28px; text-align: center; white-space: nowrap; }
+        .months h2 small { margin-left: 6px; color: var(--ink-muted); font-size: 14px; }
+        .pages { min-height: 44px; color: var(--ink-muted); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .pages.is-single { visibility: hidden; }
+        .pages span { min-width: 76px; text-align: center; }
+
+        /* The binder page with its rings and two bits of tape. */
+        .book { position: relative; flex: 1; min-height: 0; max-height: 560px; margin: var(--space-2) 0; border: 3px solid var(--line); border-radius: 26px; background: var(--surface) radial-gradient(var(--sakura-soft) 1.5px, transparent 2px) 0 0 / 22px 22px; transform-origin: 0 50%; touch-action: pan-y; }
+        .rings { position: absolute; left: -9px; top: 36px; bottom: 36px; z-index: 6; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+        .rings i { width: 26px; height: 10px; border-radius: 8px; background: linear-gradient(var(--surface), var(--line) 50%, var(--ink-muted)); }
+        .tape { position: absolute; width: 70px; height: 22px; opacity: .8; pointer-events: none; background: repeating-linear-gradient(45deg, var(--tape) 0 8px, color-mix(in srgb, var(--tape) 45%, var(--sticker-edge)) 8px 14px); }
+        .tape.is-top { --tape: var(--sakura); right: 16px; top: -10px; rotate: 14deg; }
+        .tape.is-bottom { --tape: var(--ok); right: 34px; bottom: -8px; rotate: -10deg; }
+
+        /* One puffy sticker with its word. */
+        .sticker { position: absolute; display: grid; aspect-ratio: 100 / 92; padding: 0; border: 0; background: none; color: var(--sticker-ink); font: inherit; cursor: pointer; }
+        .sticker svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 4px color-mix(in srgb, var(--sticker-ink) 25%, transparent)); }
+        .sticker b { position: absolute; left: 6%; right: 6%; top: var(--word-top); translate: 0 -50%; line-height: 1.15; text-align: center; overflow-wrap: anywhere; text-shadow: 0 0 3px var(--sticker-edge), 0 0 3px var(--sticker-edge), 0 0 5px var(--sticker-edge); }
+
+        /* The mascot under the book. */
+        .host { display: flex; flex: none; align-items: center; gap: var(--space-2); min-height: 76px; }
+        .host-mascot { flex: none; width: 76px; }
+        .host-mascot svg { display: block; }
+        .host p { flex: 1; margin: 0; padding: 9px 14px 10px; border: 2px solid var(--line); border-radius: 20px 20px 20px 6px; background: var(--surface); font-size: 14px; line-height: 21px; }
+
+        /* The sticker you peeled off, with everything about its word. */
+        .peeled { position: fixed; inset: 0; z-index: 960; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-4); background: color-mix(in srgb, var(--sticker-ink) 45%, transparent); }
+        .word-card { display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; width: min(100%, 330px); max-height: 80%; overflow: hidden; padding: 20px 18px; border: 3px solid var(--line); border-radius: 34px; background: var(--surface); color: var(--ink); text-align: center; }
+        .word-card .sticker { position: relative; flex: none; width: 160px; }
+        .word-card p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); overflow-wrap: anywhere; }
+        .word-card p.read { color: var(--sakura-ink); font-size: 16px; font-weight: 700; }
+        .word-card p.mean { color: var(--ink); font-size: 19px; line-height: 26px; font-weight: 800; }
+        .word-card p.example { color: var(--ink); }
+        .peeled .tg-btn { min-width: 210px; min-height: 50px; }
+        /* Small iPhones: a smaller mascot and sticker, so there is room for the book. */
+        @media (max-height: 700px) {
+            .host, .host-mascot { min-height: 60px; }
+            .host-mascot { width: 56px; }
+            .host-mascot svg { width: 56px; height: 60px; }
+            .word-card .sticker { width: 120px; }
+        }
+    </style>
+    <link rel="stylesheet" href="/static/cozy.css">
+</head>
+<body class="recent-page">
+    <main class="recent-wrap">
+        <header class="top-bar">
+            <a class="recent-back top-bar-back" href="/" data-nav-back aria-label="{{ t("nav.home") }}"><svg class="tg-icon tg-mobile-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="tg-desktop-only">← {{ t("nav.home") }}</span></a>
+            <h1>{{ t("recent.title") }}</h1>
+        </header>
+        <div class="months">
+            <button type="button" class="round" id="older" aria-label="{{ t("recent.older") }}" disabled><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <h2 id="month"></h2>
+            <button type="button" class="round" id="newer" aria-label="{{ t("recent.newer") }}" disabled><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="book" id="book" data-no-tab-swipe></div>
+        <div class="pages" id="pages">
+            <button type="button" class="round" id="prev-page" aria-label="{{ t("recent.prevPage") }}" disabled><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <span id="page-number"></span>
+            <button type="button" class="round" id="next-page" aria-label="{{ t("recent.nextPage") }}" disabled><svg class="tg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="host"><div class="host-mascot" id="mascot"></div><p id="says" aria-live="polite"></p></div>
+    </main>
+
+{% set tab = "home" %}{% include "_tabbar.html" %}
+
+    <script src="/static/settings.js"></script>
+    <script src="/static/mascot.js"></script>
+    <script src="/static/recent.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/sw.js").catch(() => {});
+        }
+    </script>
+</body>
+</html>

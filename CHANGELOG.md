@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-31 · 最近の単語, a sticker book of your newest words
+- **Idea:** A way to look back at words added lately that is more fun than scrolling a list.
+- **Asked for:** one month back, or the month before when this month has none; after trying sushi, capsules, a stamp calendar and stickers, a puffy sticker book with every sticker already stuck in.
+- **Changed:** 最近の単語 on Home opens a binder of stickers, nine a page, one month at a time; peel one for its reading, meaning, example, deck and date. Every new card now saves the day it was added; older words in My vocabulary get theirs from the history of `db.json` (words after 2026-12-08 show under December without a day). New `recent.html`, `recent.js`, `added_dates.json`, `recenttest.py`.
+
+---
+
 ## 2026-12-30 · The streak sits in the middle of its pill again
 - **Idea:** Seen on the finished pictures right after the push before.
 - **Asked for:** part of the same request.

@@ -159,6 +159,7 @@ Each point: **what to do**, then *why* in a few words. Newest lessons are added 
 - **A Flask server started without debug mode keeps its first copy of each page.** Restart it after editing a template before you test, or you test the old page.
 
 ---
+- **Save when something was added, from the first version.** Tango didn't, so "recently added words" later needed the dates rebuilt from Git history, and some words only have a month.
 
 ## 6. Working with Claude
 

@@ -61,6 +61,15 @@ A page has one big button for its main action. A helper button sits next to the 
 
 Animations finish before the next thing appears and always take the same time, however fast things load; the splash is about 2.8 s. With "Reduce Motion" every animation keeps its pace but only fades: pages and cards cross-fade, the mascot breathes (3 to 5% larger and back), snow and petals glow where they are. Nothing slides, turns or bounces, and nothing is ever simply switched off.
 
+## 最近の単語 (the sticker book)
+
+Opened from 最近の単語 on Home, beside ＋ 新しいデッキ (`/recent`). The words added lately as puffy stickers in a binder, one month at a time, newest first. It opens on the newest month that has words, so an empty month goes back by itself and the mascot says so. One screen, no scrolling.
+
+- **Book:** `surface` page with a dot grid, seven rings at the left, two strips of washi tape. It takes the height that is left.
+- **Stickers:** nine a page, scattered and tilted on purpose, never in a grid. Eight shapes (heart, star, strawberry, cloud, bear, cat, flower, round), each with a white die-cut edge, a shine and a soft shadow. Colours are the `sticker-*` tokens, the same in light and dark, with `sticker-ink` words (13 to 22px) and a white glow round them. A word always gets the same shape.
+- **Turning:** swipe the book or use the ‹ › under it; arrows at the top change the month.
+- **Peeling:** tapping a sticker peels it off and shows reading, meaning, example, deck and the day it was added. はりなおす puts it back.
+
 ## Navigation (a straight line)
 
 Studying goes in one line: **ホーム → どう練習する？ → lesson → results**. Every step has a way back exactly one step, and a way to Home.

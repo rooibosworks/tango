@@ -13,7 +13,7 @@ const CACHE = "tango-app-" + BUILD;
 const RUNTIME = "tango-runtime-v1";   // deck pages, other saved pages and deck word lists
 const CDN = "tango-cdn-v1";           // fonts and the two CDN scripts
 const REMINDER = "tango-reminder-v1"; // the coming days' numbers for the daily reminder (reminder.js)
-const PAGES = ["/", "/stats", "/news", "/vocabulary-search", "/add-vocabulary", "/settings", "/mascot"];
+const PAGES = ["/", "/stats", "/news", "/vocabulary-search", "/add-vocabulary", "/settings", "/mascot", "/recent"];
 const FILES = [
     "/static/nav.js",
     "/static/i18n.js",
@@ -31,6 +31,7 @@ const FILES = [
     "/static/accounts.js",
     "/static/decks-ui.js",
     "/static/deck-page.js",
+    "/static/recent.js",
     "/static/manifest.json",
     "/static/icons/icon-192.png",
     "/static/icons/apple-touch-icon.png",
@@ -158,7 +159,7 @@ self.addEventListener("fetch", event => {
 
     if (url.origin === self.location.origin) {
         if (ALWAYS_NETWORK.test(url.pathname)) return;
-        if (url.pathname === "/api/vocabulary") { event.respondWith(networkFirst(request, event)); return; }
+        if (url.pathname === "/api/vocabulary" || url.pathname === "/api/recent") { event.respondWith(networkFirst(request, event)); return; }
         if (url.pathname.startsWith("/api/")) return;
         event.respondWith(appFile(request, event));
         return;
