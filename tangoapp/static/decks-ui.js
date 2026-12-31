@@ -319,12 +319,11 @@
             </div>
             <div class="tg-import-foot">
                 <p>${t("import.undoNote")}</p>
-                <button type="button" class="tg-btn tg-btn-primary" style="width:100%;min-height:50px" data-apply>${t("import.apply", { n: total })}</button>
+                <button type="button" class="tg-btn tg-btn-primary" style="width:100%;min-height:50px" data-apply>${t("import.apply")}</button>
             </div>`, { tall: true, label: t("import.title") });
         const applyButton = element.querySelector("[data-apply]");
         const updateCount = () => {
             const removing = element.querySelectorAll("[data-remove]:checked").length;
-            applyButton.textContent = t("import.apply", { n: total + removing });
             applyButton.disabled = total + removing === 0;
         };
         element.addEventListener("change", updateCount);

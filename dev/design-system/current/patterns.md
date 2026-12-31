@@ -28,7 +28,7 @@ The phone's bar and menu, placed for a wide screen, so Tango is one app everywhe
 
 ## Start today's cards
 
-Home's one main button, under the mascot: 今日の33枚をはじめる, full width, 54px (48px on a phone). It mixes today's cards from every deck, reviews first, at most 40 in a lesson, in the mode last used for 今日の分. It is gone when nothing is left today. Starting from a deck still works.
+Home's one main button, under the mascot: はじめる › (no number: the bar at the top already says 今日 33枚), full width, 54px (48px on a phone). It mixes today's cards from every deck, reviews first, at most 40 in a lesson, in the mode last used for 今日の分. It is gone when nothing is left today. Starting from a deck still works.
 
 ## The number on the icon and the daily reminder
 
@@ -55,7 +55,11 @@ Explanations are told by the mascot with its whole body (92px, 村のなかま s
 
 ## One big button
 
-A page has one big button for its main action. A helper button sits next to the fields it fills in (AIで例文・英訳を作成 is on the 例文 line, small, 44px high). Other choices are quiet too: underlined 14px `ink-muted` links, 44px high (Jishoのみで検索, 手動で入力, 記録を読み込む, 別のデッキへ移動, もう一度 while there are missed words). Throwing something away is a quiet underlined 14px `ink-muted` link, apart from the main button (下書きを破棄: 16px below 保存 on a phone, at the far right on a computer).
+A page has one big button for its main action. A helper button sits next to the fields it fills in (自動入力 is on the 例文 line, small, 44px high). Other choices are quiet too: underlined 14px `ink-muted` links, 44px high (辞書, 手入力, 読み込む, 別のデッキへ移動, もう一度 while there are missed words). Throwing something away is a quiet underlined 14px `ink-muted` link, apart from the main button (破棄: 16px below 保存 on a phone, at the far right on a computer).
+
+## Say it once
+
+No repetition on a screen: a button, heading, label or line never says what another one there already says. Buttons are one or two words: at most 6 Japanese characters or 14 English ones, with no number or mode that shows elsewhere (はじめる, 保存, 復習, もう一度, AIで作成, 使う). 単語を追加 has no heading above its form, because the bar and the button already say it.
 
 ## Motion
 
@@ -151,7 +155,7 @@ Every style has the same four faces (うれしい, やった！ with sparkles, �
 
 Two tabs at the top in a `surface-sunken` pill: **今日の分** (the main one, always open first) and **自由に練習**. The picked tab is a `surface` pill with `ink` text; the other is `ink-muted`.
 
-**今日の分** (spaced repetition): a `surface-sunken` box (radius-lg) titled 今日の分 with two white number tiles, 復習 (cards due today) and 新しい単語 (new words, with a `sakura-ink` line such as 「世・向 でまとめて」 when new words share a kanji). Below it the mode step (カード is picked by default; 今日の分 remembers its own mode) and the big start button 「カードで今日の分をはじめる（34枚）」. When nothing is left the box says 今日の分はおわり and the button is greyed out.
+**今日の分** (spaced repetition): a `surface-sunken` box (radius-lg), without a title because the tab above says 今日の分, with two white number tiles, 復習 (cards due today) and 新しい単語 (new words, with a `sakura-ink` line such as 「世・向 でまとめて」 when new words share a kanji). Below it the mode step (カード is picked by default; 今日の分 remembers its own mode) and the big start button はじめる ›. When nothing is left the box says 今日の分はおわり and the button is greyed out.
 
 **Four modes** in two rows of two: 読み · 意味から, 漢字 · カード. **カード proves it** (2026-12-27): 覚えた on a card that wasn't flipped keeps the card and shows この単語の意味は？ with 4 English meanings below (15px, at most two short meanings each), わからない and ↶. Right: a moment of `ok`, then the next card. Wrong: the missed-word card. Wrong choices are about as long as the right one, verbs with verbs, and never share a meaning with it.
 
@@ -181,7 +185,7 @@ Opened from a deck's ⋯ menu (単語を見る・編集 / View and edit words, t
 
 **Edit sheet** (a tall sheet): 単語, 読み方, 意味 (textarea), 例文 and 例文の英訳 (textareas), all at 16px.
 
-- **AI example:** while 例文 is empty, a secondary pill ✦ AIで例文を作成 sits under it. Tapping it fills the example and translation for you to check, and nothing is saved until 保存. Offline it is disabled and says オンライン時のみ.
+- **AI example:** while 例文 is empty, a secondary pill ✦ AIで作成 sits under it. Tapping it fills the example and translation for you to check, and nothing is saved until 保存. Offline it is disabled and says オンライン時のみ.
 - **Actions row:** secondary 別のデッキへ移動, a `miss-ink` text button 削除, and the primary 保存 on the right.
 - **Status line:** a 13px line under the fields shows errors in `miss-ink`, such as a missing required field or a word already in a deck.
 - **Move** opens a second sheet listing the other decks with their colour dots.

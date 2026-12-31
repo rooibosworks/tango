@@ -9,6 +9,13 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-31 · Short buttons, nothing said twice
+- **Idea:** What bothered the owner was that the words on the screen repeat themselves (ステップ1・下書きを作る / AIで単語を作成 / AIで下書きを作成).
+- **Asked for:** a house rule against repetition and long buttons, and short names on 単語を追加.
+- **Changed:** 単語を追加 lost its double headings, and its buttons are AIで作成 / 辞書 / 手入力 / 自動入力 / 保存 / 破棄. The long buttons on the other pages are short too (はじめる, 復習, もう一度, おまかせ, 追加 …). The rule is in `CLAUDE.md` and the design system, and the new `buttontest.py` measures every button.
+
+---
+
 ## 2026-12-31 · 最近の単語, a sticker book of your newest words
 - **Idea:** A way to look back at words added lately that is more fun than scrolling a list.
 - **Asked for:** one month back, or the month before when this month has none; after trying sushi, capsules, a stamp calendar and stickers, a puffy sticker book with every sticker already stuck in.

@@ -57,7 +57,6 @@
       margin-top: 18px;
       box-shadow: var(--shadow-card);
     }
-    .section-kicker { display: inline-block; margin-bottom: 8px; color: var(--muted); font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
     label { display: block; font-weight: 600; margin: 0 0 7px; }
     input, textarea {
       width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm);
@@ -135,9 +134,7 @@
   <div class="deck-picker" id="deck-picker" role="radiogroup" aria-labelledby="deck-picker-label"></div>
 {% endif %}
   <p class="muted intro tg-desktop-only" data-guide>{{ t("add.intro") }}</p>
-  <section class="panel" aria-labelledby="generate-heading">
-    <span class="section-kicker">{{ t("add.step1") }}</span>
-    <h2 id="generate-heading">{{ t("add.genHeading") }}</h2>
+  <section class="panel" aria-label="{{ t("nav.addWords") }}">
     <form id="generate-form">
       <div class="field">
         <label for="word-input">{{ t("add.wordLabel") }}</label>
@@ -157,21 +154,18 @@
     </form>
   </section>
   <section id="suggest-section" class="panel hidden" aria-labelledby="suggest-heading">
-    <span class="section-kicker">{{ t("add.altKicker") }}</span>
     <h2 id="suggest-heading">{{ t("add.suggestHeading") }}</h2>
     <p class="muted" data-guide>{{ t("add.suggestNote") }}</p>
     <div id="suggest-status" class="status" role="status" aria-live="polite"></div>
     <div id="suggest-results"></div>
   </section>
   <section id="jisho-section" class="panel hidden" aria-labelledby="jisho-heading">
-    <span class="section-kicker">{{ t("add.dictKicker") }}</span>
     <h2 id="jisho-heading">{{ t("add.jishoHeading") }}</h2>
     <p class="muted" data-guide>{{ t("add.jishoNote") }}</p>
     <div id="jisho-status" class="status" role="status" aria-live="polite"></div>
     <div id="jisho-results"></div>
   </section>
   <section id="preview-section" class="panel hidden" aria-labelledby="preview-heading">
-    <span class="section-kicker">{{ t("add.step2") }}</span>
     <h2 id="preview-heading">{{ t("add.reviewHeading") }}</h2>
     <p class="muted" data-guide>{{ t("add.reviewNote") }}</p>
     <form id="save-form">

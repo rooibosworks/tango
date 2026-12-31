@@ -241,7 +241,6 @@ body { display: flow-root; }
 .ai-wait.is-small .ai-wait-mascot, .ai-wait.is-small .ai-wait-mascot svg { width: 60px; height: 60px; }
 /* 追加 on a phone: when the AI was stopped, the reason, the tip and the buttons fit on one screen. */
 @media (max-width: 720px) {
-    .panel:has(#generate-form .ai-wait[data-state="failed"]) > :is(.section-kicker, h2) { display: none; }
     #generate-form .ai-progress { margin-bottom: 6px; padding: 8px 12px; }
     .panel:has(#generate-form .ai-wait[data-state="failed"]) { padding-top: 10px; padding-bottom: 10px; }
 }

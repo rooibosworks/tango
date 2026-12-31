@@ -2057,7 +2057,7 @@
             </div>
             <div class="today-box today-only" id="today-box">
                 <div class="today-words" data-guide>
-                    <p class="today-title" id="today-title">{{ t("today.title") }}</p>
+                    <p class="today-title" id="today-title"></p>
                     <p class="today-sub" id="today-sub">{{ t("today.sub") }}</p>
                 </div>
                 <div class="today-nums">
@@ -2323,7 +2323,7 @@
 
         <section id="summary-section" class="summary hidden" aria-labelledby="summary-title">
             <div class="summary-nav">
-                <button type="button" class="tg-btn tg-btn-ghost tg-btn-sm summary-back" id="summary-back-button"><svg class="tg-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>{{ t("setup.heading") }}</button>
+                <button type="button" class="tg-btn tg-btn-ghost tg-btn-sm summary-back" id="summary-back-button"><svg class="tg-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>{{ t("common.back") }}</button>
                 <button type="button" class="icon-button" id="summary-home-button" aria-label="{{ t("nav.home") }}"><svg class="tg-icon" aria-hidden="true"><use href="#i-home"/></svg></button>
             </div>
             <p class="summary-streak hidden" id="summary-streak"><svg class="tg-icon" aria-hidden="true"><use href="#i-flame"/></svg><span id="summary-streak-count">0</span>{{ t("home.streakDays") }}</p>
@@ -3552,12 +3552,12 @@
             if (window.TangoReminder && anyLoaded) TangoReminder.update(sizes, allToday, newPerDay());
         }
 
-        // The one big button on Home: 「今日の33枚をはじめる」. Gone when nothing is left today.
+        // The one big button on Home, はじめる. The number is already in the bar at the top. Gone when nothing is left today.
         function renderStartToday(count) {
             const button = document.getElementById("start-today");
             button.classList.toggle("hidden", count === 0);
             button.disabled = false;
-            button.innerHTML = `${escapeTutorHtml(t("home.startToday", { n: count }))} <span aria-hidden="true">›</span>`;
+            button.innerHTML = `${escapeTutorHtml(t("home.startToday"))} <span aria-hidden="true">›</span>`;
         }
 
         // Today's cards of every deck in one pile: the ones to review first, then the new words.
@@ -4828,7 +4828,6 @@
                     : t("summary.partial", { total, remembered });
 
             renderSummaryMascot(accuracy);
-            reviewButton.textContent = t("summary.reviewN", { n: missedFirstRound.length });
             reviewButton.classList.toggle("hidden", missedFirstRound.length === 0);
 
             if (!sessionCounted && window.TangoLog) {
@@ -5207,16 +5206,14 @@
                 button.setAttribute("aria-checked", String(Number(button.dataset.size) === pickedSize));
             });
             if (setupTab === "today") {
-                // 今日の分: "カードで今日の分をはじめる（34枚）", or greyed out when today's cards are done.
+                // 今日の分: はじめる, or greyed out when today's cards are done.
                 const count = todayPile ? Math.min(TODAY_MAX, todayPile.due.length + todayPile.fresh.length) : 0;
                 startSessionButton.disabled = count === 0;
-                startSessionButton.innerHTML = count
-                    ? `${escapeTutorHtml(t("today.start", { mode: MODES[todayMode].label, n: count }))} <span aria-hidden="true">›</span>`
-                    : escapeTutorHtml(t("today.done"));
+                startSessionButton.innerHTML = `${escapeTutorHtml(t("setup.start"))} <span aria-hidden="true">›</span>`;
                 return;
             }
             startSessionButton.disabled = false;
-            startSessionButton.innerHTML = `${escapeTutorHtml(t("setup.startWith", { mode: MODES[selectedMode] ? MODES[selectedMode].label : "", n: pickedSize }))} <span aria-hidden="true">›</span>`;
+            startSessionButton.innerHTML = `${escapeTutorHtml(t("setup.start"))} <span aria-hidden="true">›</span>`;
         }
 
         // ---------------------------------------------------------------- 今日の分 (spaced repetition)
@@ -5239,7 +5236,8 @@
             document.getElementById("today-new").textContent = todayPile.fresh.length;
             document.getElementById("today-kanji").textContent = todayPile.kanji.length
                 ? t("today.groups", { kanji: todayPile.kanji.join("・") }) : "";
-            document.getElementById("today-title").textContent = total ? t("today.title") : t("today.done");
+            // The tab above already says 今日の分, so there is only a title when everything is done.
+            document.getElementById("today-title").textContent = total ? "" : t("today.done");
             document.getElementById("today-sub").textContent = total ? t("today.sub") : t("today.doneSub");
             document.querySelector(".today-nums").classList.toggle("hidden", total === 0);
             renderLevelChoice();

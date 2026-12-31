@@ -43,7 +43,8 @@ Restart the server after editing templates (they are cached).
 | `aitest.py` | The AI with a pretend Cloudflare on this computer: streamed answers, the 30-second limit, every failure's reason and tip. Needs nothing |
 | `calmtest.py` | Splash time, "Reduce Motion" (fades only, nothing slides), and the AI's waiting mascot, which finishes before the answer. Parts: `splash` (run it alone: it measures time), `app`, `ai`. Needs `serve_acct.py 5071` |
 | `cheertest.py` | The mascot confirms: save, edit, move, delete, undo, import, export and failures play first and show their words after; one big button on 追加; both languages, small phone, computer, "Reduce Motion". `cheertest.py <screenshot folder> add\|deck\|home\|guide` runs one part (run them side by side with `TANGO_URL`, each on its own server). Needs `serve_acct.py 5071` |
-| `widetest.py` | Laptop and iPad: the menu stays, every page in the same place, both languages. Also 今日の◯枚をはじめる, Tango's own question boxes, and the reminder setting on a pretend phone. `widetest.py wide\|today\|reminder` runs one part. Needs `serve_acct.py 5071` |
+| `widetest.py` | Laptop and iPad: the menu stays, every page in the same place, both languages. Also はじめる on Home, Tango's own question boxes, and the reminder setting on a pretend phone. `widetest.py wide\|today\|reminder` runs one part. Needs `serve_acct.py 5071` |
+| `buttontest.py` | Buttons are short: at most 6 Japanese characters or 14 English ones, on every page. |
 | `remindertest.py` | The daily reminder on the server: whose turn it is, never twice, quiet after studying, which addresses are accepted, and the locked message against the web standard's own example. Sends nothing. Needs nothing |
 | `recenttest.py` | 最近の単語: new, moved, renamed, restored and imported cards keep the right date; the sticker book fits phones and a computer; an empty month goes back. Needs `serve_acct.py 5071` on a fresh `ACCT_STORE` |
 | `bartest.py` | The bar at the top of every page, the clock strip's colour, no English on a Japanese phone, and that pages fit the real iPhone page. Needs `serve_acct.py 5071` |
@@ -79,7 +80,7 @@ How `tangoapp/i18n/en.json` and `ja.json` were first built: `strings.json` (key 
 
 Local copies of the Tango design system page and other canvases made in Claude (`ds`, `ds2`, `tds`, `tsc`, `canvas`, `loadcanvas`). The live design system is the "Tango design system" artifact in the owner's Claude account.
 
-**`current/`** is an exact backup of the live design system's own files (taken 2026-12-30, version `1798637196-769c`); see `current/BACKUP.md`. The other folders are older working copies.
+**`current/`** is an exact backup of the live design system's own files (taken 2026-12-30, version `1798688530-0e38`); see `current/BACKUP.md`. The other folders are older working copies.
 
 ## stations-builder/
 

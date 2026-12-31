@@ -65,7 +65,7 @@ with sync_playwright() as p:
     check(pg.get_attribute("#setup-tabs [data-tab='today']", "aria-selected") == "true", "opens on 今日の分")
     check(pg.get_attribute(".mode-option[data-mode='flip']", "aria-checked") == "true", "カード is picked for 今日の分")
     check(pg.inner_text("#today-due") == "3" and pg.inner_text("#today-new") == "9", "box shows 復習 3 · 新しい 9")
-    check("12枚" in pg.inner_text("#start-session"), f"start button: {pg.inner_text('#start-session')!r}")
+    check(pg.inner_text("#start-session").startswith("はじめる"), f"start button: {pg.inner_text('#start-session')!r}")
     check(not pg.is_visible(".level-options") and not pg.is_visible("#random-start"), "word counts and おまかせ are only in 自由に練習")
     check(pg.evaluate("document.documentElement.scrollHeight <= innerHeight"), "今日の分 fits without scrolling")
 
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     pg.click("#setup-tabs [data-tab='free']"); pg.wait_for_timeout(200)
     check(pg.is_visible(".level-options") and not pg.is_visible("#today-box"), "自由に練習 shows word counts, hides the 今日の分 box")
     pg.click(".mode-option[data-mode='meaning']")
-    check("意味から" in pg.inner_text("#start-session"), "free tab start button follows its mode")
+    check(pg.is_enabled("#start-session"), "free tab start button works")
     pg.click("#setup-tabs [data-tab='today']"); pg.wait_for_timeout(200)
     check(pg.get_attribute(".mode-option[data-mode='flip']", "aria-checked") == "true", "今日の分 still on カード after changing the free mode")
     pg.click(".mode-option[data-mode='reading']"); pg.click(".mode-option[data-mode='flip']")
