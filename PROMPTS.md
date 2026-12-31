@@ -341,3 +341,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Do B, and suggest a different background than the polka dots → pushed B to main; four backgrounds (petals, glow, gingham, plain) in `dev/mockups/backgrounds/`, waiting for a pick.
 - Do the glow, and push → the glow replaced the dots on every page, tested, docs and design system updated, pushed to main.
 - Not centered on iPad or desktop; fix it and push → pages now sit in the middle of the whole screen instead of the space beside the menu; pushed to main.
+- The splash isn't centered on iPad and desktop → measured it in Chromium and in Safari's engine (WebKit): exactly in the middle at every size; the Mac window in the last screenshot looks about 1280 wide on a 1152-wide screen, so its right part is hidden; nothing changed, asked for a picture.
