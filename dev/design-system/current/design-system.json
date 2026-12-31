@@ -109,9 +109,9 @@
  ],
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-31T04:34:50Z",
+  "at": "2026-12-31T04:46:05Z",
   "via": "Claude Code",
-  "note": "Apple's sizes: thinner edges, 44px bars, rows and buttons, decks and settings as lists (Patterns → Apple's sizes)."
+  "note": "The background is a soft glow instead of dots (Patterns → Cozy look)."
  },
  "layout": "files",
  "libraries": [

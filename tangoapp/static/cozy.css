@@ -1,4 +1,4 @@
-/* The cozy look (2026-12-27): puffy buttons and cards, round lettering, dots and stitches.
+/* The cozy look (2026-12-27): puffy buttons and cards, round lettering, a soft glow and stitches.
    Loaded after each page's own styles. Colours are Tango's own names from tango.css; take this
    file (and its <link> lines) away and Tango looks as it did before. */
 
@@ -8,18 +8,19 @@
     --puff: 0 5px 0 var(--edge);
     --puff-sm: 0 3px 0 var(--edge);
     --stitch: color-mix(in srgb, var(--on-brand-fill) 55%, transparent);
-    --dot: color-mix(in srgb, var(--sakura-soft) 60%, var(--bg));
+    --glow: color-mix(in srgb, var(--sakura-soft) 95%, var(--bg));
 }
 
 /* Buttons use the round lettering too (browsers give them their own font otherwise). */
 button, input, select, textarea { font-family: inherit; }
 
-/* ---------- Background: dots ---------- */
+/* ---------- Background: a soft glow ---------- */
+/* Pink at the top that fades into the page's own colour, on every page (the owner's pick, 2026-12-31). */
 body {
     background-color: var(--bg);
-    background-image: radial-gradient(var(--dot) 4px, transparent 4.5px), radial-gradient(var(--dot) 4px, transparent 4.5px);
-    background-size: 52px 52px;
-    background-position: 0 0, 26px 26px;
+    background-image: linear-gradient(var(--glow), var(--bg));
+    background-size: 100% 62vh;
+    background-repeat: no-repeat;
 }
 
 /* ---------- Cards and panels ---------- */
@@ -161,7 +162,10 @@ body {
 }
 .settings-link { background: var(--surface); border-radius: 50%; box-shadow: var(--puff-sm); }
 .goal-ring circle { stroke-width: 8; }
-.goal-ring-track { stroke: var(--sakura-soft); }
+/* White on the glow; sakura-soft would disappear in it. */
+.goal-ring-track { stroke: var(--surface); }
+/* The deck page's filters too, for the same reason. */
+.deck-filter[aria-checked="false"] { background: var(--surface); }
 .word-bubble { border: 3px solid var(--edge); border-radius: 32px 32px 32px 14px; box-shadow: var(--puff); overflow: visible; }
 /* この単語、覚えてる？ is a little name tag stuck on the bubble. */
 .word-bubble-label { flex: none; margin: -18px 0 0 -10px; padding: 4px 11px; border-radius: var(--radius-pill); background: var(--brand-fill); color: var(--on-brand-fill); rotate: -3deg; }

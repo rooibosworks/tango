@@ -18,13 +18,6 @@ html:not(#_) {
         --round: 20px;
     }
 
-    /* ---------- Background: smaller dots ---------- */
-    body {
-        background-image: radial-gradient(var(--dot) 2.5px, transparent 3px), radial-gradient(var(--dot) 2.5px, transparent 3px);
-        background-size: 40px 40px;
-        background-position: 0 0, 20px 20px;
-    }
-
     /* ---------- Cards, sheets and pop-ups ---------- */
     .card, .panel, .news-list, .preview, .level-picker, .tg-sheet, .tg-dialog, .choice, .word-bubble, .missed-dialog, .guide-bubble, .cheer-bubble, .book, .word-card, .host p { border-width: 1px; }
     .card, .panel, .news-list, .preview, .level-picker { border-radius: var(--round); }
@@ -195,8 +188,10 @@ html:not(#_) {
         /* マスコット: four in a row and a smaller friend, so everything fits. */
         .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .preview { margin-top: 0; }
-        .preview-art { width: 84px; height: 84px; }
+        .preview-art { width: 72px; height: 72px; }
         .choice { min-height: 84px; }
+        .note { margin-top: 6px; }
+        #grid-label { margin-top: 8px; margin-bottom: 4px; }
         .choice > svg { width: 48px; height: 48px; }
         .choice-icon { width: 36px; height: 36px; }
     }

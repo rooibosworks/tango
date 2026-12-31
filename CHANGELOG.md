@@ -9,6 +9,11 @@ Root `.md` and `.json` files don't trigger a deploy, so updating this file is fr
 
 ---
 
+## 2026-12-31 · A soft glow instead of dots
+- **Idea:** the polka dots behind every page should go.
+- **Asked for:** other backgrounds to choose from; the glow was picked.
+- **Changed:** every page is pink at the top and fades down, in light and dark. The ring around the mascot and the filters on the deck page are white, so they stay easy to see. The mascot page fits on small iPhones in English too.
+
 ## 2026-12-31 · Apple's sizes, and lists
 - **Idea:** Tango looks enlarged next to other iPhone apps.
 - **Asked for:** a mockup that follows Apple's design standards; option B was picked (Apple's sizes, plus lists like iPhone Settings).

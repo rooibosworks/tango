@@ -17,7 +17,7 @@ Since 2026-12-31, in `tangoapp/static/sizes.css` (loaded last). `cozy.css` says 
 Since 2026-12-27, in `tangoapp/static/cozy.css` (loaded after each page's own styles). Original, in a cozy village spirit; Tango's own colours only.
 
 - **Puffy:** cards, sheets, buttons and the tab bar have a 1px soft edge (32% `sakura` in `line`) and a solid ledge of 1–2px below in the same colour. A pressed button sinks 2px into it. The main button is `brand-fill` with a darker ledge.
-- **Background:** faint dots in `sakura-soft`, behind everything. (Hills at the bottom were tried on 2026-12-27 and removed the same day: the owner didn't want them.)
+- **Background:** a soft glow: `sakura-soft` at the top of every page, fading into `bg` by about 60% of the screen. Pieces that sit straight on it are `surface`, not `sakura-soft`, or they disappear (the goal ring's track, the deck page's filters). It replaced faint dots on 2026-12-31. (Hills at the bottom were tried on 2026-12-27 and removed the same day: the owner didn't want them.)
 - **Stitches:** a 1px dashed line in each deck's colour square and inside the study card.
 - **Name tag:** この単語、覚えてる？ is a `brand-fill` pill, tilted 2°, stuck on the bubble's top left corner.
 - **Round lettering** everywhere (M PLUS Rounded 1c).
