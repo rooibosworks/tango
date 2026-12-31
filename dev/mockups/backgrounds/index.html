@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>Tango backgrounds</title>
+<meta name="claude:search" content="A mockup comparing four backgrounds for a Japanese vocabulary app with today's polka dots: petals, glow, gingham and plain. Switch between them on four screens, shown at real phone size.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: light; --bg: #FFF5F5; --surface: #FFFFFF; --soft: #F2DDE0; --ink: #1F1A1C; --muted: #6B5A5E; --brand: #A84D5B; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/20px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif; }
+nav { position: sticky; top: 0; z-index: 2; padding: 6px 16px; background: var(--surface); border-bottom: 1px solid var(--soft); }
+.row { display: flex; gap: 2px; max-width: 560px; margin: 0 auto; }
+.row button { flex: 1; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; white-space: nowrap; }
+#screens button { font-size: 13px; }
+#screens button[aria-pressed="true"] { color: var(--brand); font-weight: 700; }
+#versions { border-radius: 22px; background: var(--soft); }
+#versions button { margin: 2px; min-height: 40px; border-radius: 20px; }
+#versions button[aria-pressed="true"] { background: var(--brand); color: #FFFFFF; font-weight: 700; }
+button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+main { display: flex; justify-content: center; }
+figure { display: none; margin: 0; width: 100%; max-width: 393px; }
+figure.on { display: block; }
+figcaption { padding: 8px 0; text-align: center; font-weight: 700; }
+img { display: block; width: 100%; aspect-ratio: 393 / 793; }
+/* A computer has room for all of them at once. */
+@media (min-width: 900px) {
+  #versions { display: none; }
+  main { gap: 16px; padding: 0 24px 32px; }
+  figure { display: block; }
+  img { border-radius: 28px; box-shadow: 0 0 0 1px var(--soft); }
+}
+</style></head><body>
+<nav><div class="row" id="versions" role="group" aria-label="Version"></div><div class="row" id="screens" role="group" aria-label="Screen"></div></nav>
+<main id="phones"></main>
+<script>
+{
+const versions = { now: "Dots", a: "A", b: "B", c: "C", d: "D" };
+const names = { now: "Dots (now)", a: "A · Petals", b: "B · Glow", c: "C · Gingham", d: "D · Plain" };
+const screens = { home: "ホーム", search: "検索", deck: "デッキ", dark: "ダーク" };
+let version = "a", screen = "home";
+// All pictures are loaded at the start, so switching is instant.
+const picture = (v, s) => `shots/${v}-${s}.webp`;
+const pictures = Object.keys(versions).flatMap(v => Object.keys(screens).map(s => { const i = new Image(); i.src = picture(v, s); return i; }));
+const buttons = (list, id) => document.getElementById(id).innerHTML = Object.entries(list).map(([key, text]) => `<button type="button" data-key="${key}">${text}</button>`).join("");
+buttons(versions, "versions"); buttons(screens, "screens");
+document.getElementById("phones").innerHTML = Object.keys(versions).map(v => `<figure data-v="${v}"><figcaption>${names[v]}</figcaption><img alt=""></figure>`).join("");
+// Shows the chosen version and screen.
+function show() {
+  document.querySelectorAll("#versions button").forEach(b => b.setAttribute("aria-pressed", b.dataset.key === version));
+  document.querySelectorAll("#screens button").forEach(b => b.setAttribute("aria-pressed", b.dataset.key === screen));
+  document.querySelectorAll("figure").forEach(f => { f.classList.toggle("on", f.dataset.v === version); const i = f.querySelector("img"); i.src = picture(f.dataset.v, screen); i.alt = `${screens[screen]}, ${names[f.dataset.v]}`; });
+}
+document.getElementById("versions").addEventListener("click", e => { if (e.target.dataset.key) { version = e.target.dataset.key; show(); } });
+document.getElementById("screens").addEventListener("click", e => { if (e.target.dataset.key) { screen = e.target.dataset.key; show(); } });
+show();
+}
+</script></body></html>

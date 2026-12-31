@@ -68,6 +68,7 @@ All are in `CLAUDE.md`. The ones that bit before:
 
 ## Waiting on the owner
 
+- **Pick a background (2026-12-31):** A petals, B glow, C gingham or D plain, to replace the polka dots. Mockups and their CSS in `dev/mockups/backgrounds/`.
 - **incusapp-deploy (2026-12-25):** the general version of this setup for any app, site or portfolio, in `rooibosworks/incusapp-deploy` (ten guides, `mac/2-install-app.ps1 -App <name>`, per-app Terraform). Tango itself keeps its own `mac/` and `terraform/`; that repo's install reuses Tango's Colima login item on the iMac.
 - **Daily reminder (2026-12-30):** built and tested with pretend phones only; no real notification has been sent yet. The owner turns it on in 設定 → 毎日のお知らせ on each device and says whether it arrives. Sent by the timer in `tangoapp/reminders.py`; devices are in the `reminders` table of `tango.db`, Tango's key is in its file `app/push-key.pem`.
 - **Tango runs on the iMac (2026-12-25):** https://tango.rooibosworks.com, sign-in at rooibosworks.cloudflareaccess.com (Zero Trust team rooibosworks; its old display name brizz is unused), container `tango` in Colima/Incus, data from the phone backup, first backup in `rooibosworks/tango-backup` (daily 04:00 UTC). Waiting on the owner: sign in on the iPhone and add the new address to the Home Screen (keep the old Azure one until the new one is checked), restart test (pull the plug once), a restore test (`tango-backup` README). The sudo helper `/tmp/tango-sudo` was deleted.
