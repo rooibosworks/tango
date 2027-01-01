@@ -345,3 +345,7 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 - Picture of the Mac splash; I won't use full screen; the iPad is centered; it was just a window problem → explained that the window hung past the edge of the screen; lesson added to `LEARNINGS.md`; Tango itself unchanged.
 - What to do with the empty space at the right, the same on every device; show it → mockup with the page centred in the space beside the menu (Mac and iPad) in `dev/mockups/empty-space/`; the app is unchanged, waiting for a yes.
 - Picked the even split, and push → built on every page, tested, docs and design system updated, pushed to main.
+
+## 2027-01-01
+
+- I can't reach 戻る or home; move all the top buttons to the bottom → mockups of two ways (A the whole bar moves down, B 戻る and 設定 in the menu) on six screens in `dev/mockups/thumb-reach/`; the app is unchanged, waiting for a pick.
