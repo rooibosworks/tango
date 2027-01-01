@@ -1,12 +1,12 @@
-"""Puts the pictures from shoot.py side by side (today, A, B), with a ring around every moved button."""
+"""Puts the pictures from shoot.py side by side (today, A, C), with a ring around every moved button."""
 import json
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 OUT = Path(__file__).parent / "shots"
 font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 44)
-LOOKS = {"now": "Today", "a": "A  Bar moves down", "b": "B  In the menu"}
+LOOKS = {"now": "Today", "a": "A  Bar moves down", "c": "C  Round button"}
 W, H, GAP = 786, 1586, 50
-for number, names in enumerate([["results", "home"], ["lesson", "settings"], ["setup", "deck"]], 1):
+for number, names in enumerate([["results", "home"], ["lesson", "settings"], ["setup", "deck"], ["recent", "mascot"]], 1):
     sheet = Image.new("RGB", (3 * W + 4 * GAP, 110 + len(names) * (H + GAP)), "#FFFFFF")
     draw = ImageDraw.Draw(sheet)
     for column, (look, title) in enumerate(LOOKS.items()):

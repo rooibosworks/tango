@@ -349,3 +349,4 @@ Older history (before 2026-12-09, accounts work) is in `CHANGELOG.md`. The 2026-
 ## 2027-01-01
 
 - I can't reach 戻る or home; move all the top buttons to the bottom → mockups of two ways (A the whole bar moves down, B 戻る and 設定 in the menu) on six screens in `dev/mockups/thumb-reach/`; the app is unchanged, waiting for a pick.
+- Not as a button in the bottom menu → B dropped; drew C, a round ‹ just above the menu (the gear joins the row under the decks on Home), next to A in `dev/mockups/thumb-reach/`; the app is unchanged, waiting for a pick.
